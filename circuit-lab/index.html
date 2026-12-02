@@ -123,6 +123,36 @@
 
 <div class="lessons" id="lessons"></div>
 
+<!-- ── Checkpoint: celebrate + record a build, nudge to the Club ── -->
+<style>
+  .tw-ck{max-width:1180px;margin:12px auto 0;padding:0 16px}
+  .tw-ck-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--white);border:1.5px solid var(--border-strong);border-radius:var(--radius-sm,12px);padding:10px 14px}
+  .tw-ck-btn{font-family:var(--font-display);font-weight:700;font-size:14px;border:2px solid var(--ink);background:var(--green,#8BD450);color:var(--ink);border-radius:var(--radius-pill,99px);padding:9px 18px;cursor:pointer;transition:transform .12s,filter .12s}
+  .tw-ck-btn:hover{transform:translateY(-1px);filter:brightness(1.05)}
+  .tw-ck-btn.is-done{background:var(--white);color:var(--text-2)}
+  .tw-ck-count{font-family:var(--font-mono,monospace);font-size:12.5px;font-weight:700;color:var(--text-2)}
+  .tw-ck-bar{flex:1;min-width:120px;height:9px;background:var(--blue-soft,#e7eefc);border:1.5px solid var(--border-strong);border-radius:99px;overflow:hidden}
+  .tw-ck-bar i{display:block;height:100%;width:0;background:var(--orange);transition:width .4s}
+  .tw-ck-nudge{margin-top:10px;font-size:14px;line-height:1.5;background:var(--ink);color:#fff;border-radius:var(--radius-sm,12px);padding:11px 15px}
+  .tw-ck-nudge b{color:#FFD23F}
+  .tw-ck-nudge a{color:#fff;font-weight:700;white-space:nowrap}
+  .lesson-btn.done .dot{background:var(--green,#8BD450)}
+  .lesson-btn.done::after{content:'✓';font-weight:800;color:var(--green-deep,#5E8700);margin-left:2px}
+  .lesson-btn.active.done::after{color:#fff}
+  .tw-ck-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(140px);background:var(--ink);color:#fff;font-weight:700;font-size:14px;padding:12px 20px;border-radius:99px;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;transition:transform .3s,opacity .3s;z-index:60}
+  .tw-ck-toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+  @media(prefers-reduced-motion:reduce){.tw-ck-bar i,.tw-ck-toast{transition:none}}
+</style>
+<div class="tw-ck" id="twCheckpoint" hidden>
+  <div class="tw-ck-row">
+    <button class="tw-ck-btn" id="twCkBtn" type="button">🎉 I built it!</button>
+    <span class="tw-ck-count" id="twCkCount">0 built</span>
+    <div class="tw-ck-bar" aria-hidden="true"><i id="twCkFill"></i></div>
+  </div>
+  <div class="tw-ck-nudge" id="twCkNudge" hidden>🎉 <b>Nice — you're building!</b> Ready to build live with a Kenyan trainer and show off what you make? <a href="/membership.html">Join the Club →</a></div>
+</div>
+<div class="tw-ck-toast" id="twCkToast" role="status" aria-live="polite"></div>
+
 <main class="stage">
   <!-- LEFT: live circuit -->
   <section class="panel">
@@ -671,6 +701,7 @@ async function compileAndRun(){
     const data=await res.json().catch(()=>({}));
     if(!res.ok || data.error){ setStatus('err','✗ '+((data.error||('HTTP '+res.status)).split('\n')[0])); return; }
     setStatus('ok','✓ Compiled'+(data.cached?' (cached)':'')+' — running on the Uno R3.');
+    if(window.twMarkDone) twMarkDone();   // a successful compile = a passed checkpoint
     runCompiledHex(data.hex);
   }catch(e){ setStatus('err','✗ Could not reach the compile backend.'); }
 }
@@ -873,6 +904,46 @@ initPush();
 selectLesson('blink');
 $('#backendHint').innerHTML = COMPILE_ENDPOINT ? '' : 'Code mode needs the compile backend. Guided mode works right now, offline.';
 requestAnimationFrame(frame);
+
+/* ── Checkpoints: celebrate + record a completed build, nudge to the Club ── */
+(function(){
+  var KEY='tw-cl-done-v1';
+  var box=document.getElementById('twCheckpoint'),
+      btn=document.getElementById('twCkBtn'),
+      count=document.getElementById('twCkCount'),
+      fill=document.getElementById('twCkFill'),
+      nudge=document.getElementById('twCkNudge'),
+      toast=document.getElementById('twCkToast'),
+      bar=document.getElementById('lessons');
+  if(!box||!bar) return;
+  function load(){ try{ return JSON.parse(localStorage.getItem(KEY)||'[]')||[]; }catch(e){ return []; } }
+  function save(a){ try{ localStorage.setItem(KEY,JSON.stringify(a)); }catch(e){} }
+  function total(){ return document.querySelectorAll('.lesson-btn').length||1; }
+  function active(){ return document.querySelector('.lesson-btn.active'); }
+  function render(){
+    var done=load(), n=done.length, t=total();
+    document.querySelectorAll('.lesson-btn').forEach(function(b){ b.classList.toggle('done',done.indexOf(b.dataset.id)>=0); });
+    count.textContent=n+' of '+t+' built';
+    fill.style.width=Math.round(n/t*100)+'%';
+    var a=active(), isDone=a&&done.indexOf(a.dataset.id)>=0;
+    btn.textContent=isDone?'✓ Built — try another':'🎉 I built it!';
+    btn.classList.toggle('is-done',!!isDone);
+    if(n>=1){ nudge.hidden=false; }
+  }
+  window.twMarkDone=function(){
+    var a=active(); if(!a) return;
+    var done=load();
+    if(done.indexOf(a.dataset.id)<0){
+      done.push(a.dataset.id); save(done);
+      if(toast){ toast.textContent='🎉 Built: '+a.textContent.trim()+'!'; toast.classList.add('show'); setTimeout(function(){toast.classList.remove('show');},2300); }
+    }
+    render();
+  };
+  btn.addEventListener('click',window.twMarkDone);
+  bar.addEventListener('click',function(){ setTimeout(render,0); });   // refresh label when lesson changes
+  box.hidden=false;
+  render();
+})();
 </script>
 </body>
 </html>

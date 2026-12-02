@@ -32,6 +32,37 @@ _Added 10 Nov 2026. Goal: rebuild the homepage to cut selection fatigue (34 cour
 
 **Status (10 Nov):** tackling the most urgent now — (1) ethical urgency + (2) single dominant CTA on the concept — then wire Concept C into `index.html` (keep the existing footer/nav) + add a `site_content` table and a "Homepage/Site content" tab in `admin.html`.
 
+## 🎓 Testable free lessons → membership funnel (JTBD, 2 Dec)
+
+**Thesis:** the free lessons *are* the taster. A paid taster asks parents to pay before proof; instead make the free lessons produce **visible, testable proof of learning**, then ask for the upgrade at the moment of proven engagement. Answers the JTBD pains directly — 🇰🇪 "want to see results first" / doubts online works for a 7-yr-old; 🌍 no brand/reviews (the proof is their own child's); social job "show it off"; emotional "am I a good parent?".
+
+**Funnel:** `LAND → TRY → CHECKPOINT → REWARD → RECORD → TRIGGER → CONVERT`
+
+| Stage | What happens | Reuse / build |
+|---|---|---|
+| 0 Land | Homepage promises "free lessons that *prove* it" | Concept C copy |
+| 1 Try | Child does a free lesson | exists |
+| 2 Checkpoint | Pass verified: **auto** (Circuit Lab compiles+runs), **quiz** (courses/journal), **score** (train-an-ai /12), **result** (career quiz) | 3 of 4 exist |
+| 3 Reward | Certificate + shareable **badge** (social-job payoff: WhatsApp / family abroad) | certs exist in `course.html` + `train-an-ai.html`; add to Circuit Lab & crossword |
+| 4 Record | Per-child **"proof profile"**: checkpoints passed, badges, Builds Wall entries | **new** — extend `lms_complete_lesson` to Circuit Lab + standalone tests |
+| 5 Trigger | At a milestone (1st certificate / 3 checkpoints / 1st Circuit Lab pass) fire upgrade nudge + **parent results card/email** | **new** (the conversion engine) |
+| 6 Convert | Club join | `membership.html` |
+
+**Audit — already testable (don't rebuild, connect):**
+- `course.html` (incl. 3 free courses): lesson **quizzes gate completion** (`quiz_count`), progress line, auto-complete, **printable certificate** + name, progress persisted via `LMS.rpc('lms_complete_lesson')`. ✅ — just needs the completion → Club nudge.
+- `train-an-ai.html`: real **scored test** (score /12 + bar) + its own certificate. ✅
+- `career-quiz.html`: 10-Q → career-match **result**. ◑ point result at a free course + Club.
+- `ai-careers-crossword.html`: answer-checking. ◑ add a "solved!" badge + completion event.
+- **Circuit Lab** (`circuit-lab/index.html`): compiles + runs = auto-verifiable, but **records/celebrates nothing**. ❌→ add checkpoint + badge (build #1).
+- 34 Arduino projects (`project_content/ar*.json`): instructions only, no quiz field → make the **Circuit Lab run the checkpoint** for the Arduino ones; 3-Q check / "show your build" for the rest.
+- Coloring book: not scoreable → soft "I made it" → Builds Wall.
+
+**The real gap** is connective tissue, not tests: (1) Circuit Lab doesn't record/celebrate a pass; (2) no per-child proof profile spanning lessons; (3) nothing surfaces results **to the parent** (the exact "see results first" need).
+
+**Build order:** (1) **Circuit Lab checkpoint + badge** [in progress] → (2) milestone nudge after 1st cert / 3rd checkpoint (reuse LMS progress) → (3) parent results card (reuse cert styling; works for diaspora family-back-home) → (4) crossword checkpoint + point Arduino projects at Circuit Lab → (5) reframe Concept C free ladder as *try → pass → certificate → results → Club*.
+
+**Metrics:** checkpoint completion rate → certificate earns → nudge CTR → free-to-Club conversion.
+
 ## 🗂️ Backlog (priority order)
 
 ### Teachers / tutors (continue #25)
