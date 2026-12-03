@@ -63,6 +63,38 @@ _Added 10 Nov 2026. Goal: rebuild the homepage to cut selection fatigue (34 cour
 
 **Metrics:** checkpoint completion rate → certificate earns → nudge CTR → free-to-Club conversion.
 
+## 📲 "Send to my parent" share + homepage-build handoff (3 Dec)
+
+> Handoff note so the homepage/funnel build can resume in a fresh session. The kid becomes the salesperson: build → share proof to a parent on WhatsApp → parent redeems a discount for a live session.
+
+**Decisions locked:**
+- **Keystone offer = a KES 500 _discount_ off a live group session** (NOT a KES 500 session). The share hands the parent this discount; it's the trust-bridge between free proof and Club membership.
+- **Build-sheet share = a richer _generated image card_** (canvas), not just text.
+
+**"Send to my parent" — share from the Circuit Lab checkpoint (reusable on other testable lessons later):**
+- CTA lives in the checkpoint nudge: primary **"📲 Send to my parent"**, secondary "or join the Club →".
+- Share chain (no server, no accounts): `navigator.share({files:[png], text, url})` when `navigator.canShare({files})` → else `https://wa.me/?text=<message + link>` → else download the image + "now send it".
+- Kid-voiced message: *"Look what I built! 🤖 I made a real Arduino &lt;lesson&gt; in the browser on TinkerWith. Come see → &lt;link&gt;"*
+- **Build sheet image** (~1080×1080 canvas): "I built &lt;lesson&gt;! 🤖" + a circuit motif + "TinkerWith_ Circuit Lab" + **"KES 500 off a live group session"** + a **QR** to the tagged link. No face, no surname (first name optional) — reinforces the safeguarding promise.
+- **Tagged link per export** (lets us track without accounts):
+  `https://tinkerwith.me/taster.html?ref=cl-<lesson>-<rand4>&utm_source=whatsapp&utm_medium=kid-share&utm_campaign=circuit-lab`
+- **Tracking:** GA4 (`G-26H8GCM572`), already sitewide. Events: `share_to_parent {lesson, method}`, `taster_view`, `taster_book_click`. `ref` encodes the lesson → see which builds drive shares; distinct `ref` = exports (kids who shared); landings = parents who clicked.
+- **QR lib:** `qrcode-generator` 1.4.4 via cdnjs (CSP already allows cdnjs — CodeMirror loads from there).
+
+**Taster/discount landing — new `taster.html`:**
+- Offer: **KES 500 off a live group session** they can book and join (small group, ~45–60 min, Kenyan trainer, no kit).
+- Shell: `brand.css` + `analytics.js` + Jost/Space Mono + copy `tw-nav` / `tw-footer` from `career-quiz.html`.
+- Reads `?ref`/`utm` → shows *"They just built: &lt;lesson&gt; 🎉"* and frames the 500-off.
+- Primary CTA: **Book on WhatsApp** → `https://wa.me/254117784724?text=...` prefilled with the 500-off ask + the `ref`. Secondary: full membership link. QR for desktop→phone. Trust line (safeguarding; 500+ since 2020).
+- **Open question for owner:** how the KES 500-off actually redeems — a code to quote on WhatsApp? auto-applied at a Paystack one-off? And what's the live-group-session price it discounts?
+
+**Funnel:** kid builds → ✓ checkpoint → 📲 Send to my parent → WhatsApp proof + **KES 500 off** → parent books a live group session → experiences it → Club.
+
+**Status / prerequisites:**
+- **Circuit Lab checkpoint: BUILT + committed** on `claude/serene-gauss-9x9db2` (commit `8d7d219`), **not pushed** — force-push to the stale dev branch was denied, and `CLAUDE.md` requires a PR, so ship via a **fresh branch + PR**.
+- **"Send to my parent" + `taster.html`: NOT built yet** — next session.
+- **Homepage (Concept C v4 → `index.html`):** artifact `https://claude.ai/artifact/38XfoqzWtaneL8VHLG9PzN`. To wire in: namespace under `#cc`, rebase on current `main`, keep the real footer/nav, and reframe the free ladder as *try → pass → certificate → results → KES 500 off a live session → Club*. Still pending from owner: **USD prices**, the **Fireside 70-kids video**, and **consented parent quotes**.
+
 ## 🗂️ Backlog (priority order)
 
 ### Teachers / tutors (continue #25)
