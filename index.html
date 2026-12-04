@@ -401,17 +401,6 @@
 .router-upsell{display:block;margin-top:16px;background:var(--cream);border:2px dashed var(--orange);border-radius:var(--radius-sm);padding:14px 16px;text-decoration:none;color:var(--text-2);font-size:14.5px}
 .router-upsell:hover{background:var(--orange-soft)}.router-upsell b{color:var(--orange-deep)}
 
-/* Future-ready free-AI grid */
-.ai-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem}
-@media(max-width:860px){.ai-grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:460px){.ai-grid{grid-template-columns:1fr}}
-.ai-card{display:flex;flex-direction:column;gap:6px;background:var(--white);border:2px solid var(--ink);border-radius:var(--radius-lg);box-shadow:6px 6px 0 var(--ink);padding:1.3rem;text-decoration:none;color:var(--ink);border-top:7px solid var(--accent,var(--orange));transition:transform .12s,box-shadow .12s}
-.ai-card:hover{transform:translate(3px,3px);box-shadow:3px 3px 0 var(--ink)}
-.ai-card .ic{font-size:30px}
-.ai-card b{font-size:16px;font-weight:600}
-.ai-card p{font-size:13.5px;color:var(--text-2)}
-.ai-card i{font-style:normal;font-weight:700;font-size:14px;color:var(--blue);margin-top:auto;padding-top:6px}
-
 /* Plans comparison + ethical urgency */
 .club-urgency{display:inline-block;background:#FFD23F;border:2px solid var(--ink);color:var(--ink);font-size:14px;font-weight:600;padding:9px 15px;border-radius:var(--radius-pill);box-shadow:3px 3px 0 var(--ink);margin-top:1.2rem}
 .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;align-items:stretch;margin-top:1.4rem}
@@ -558,7 +547,6 @@
     <span class="trust-item"><span class="em">👩🏽‍🏫</span> <b>Live Kenyan trainers</b> &mdash; a team available</span>
     <span class="trust-item"><span class="em">🏫</span> <b>Taught in schools &amp; camps</b> since 2020</span>
     <span class="trust-item"><span class="em">🛡️</span> <b>Safeguarding</b> &mdash; small groups, every photo checked</span>
-    <span class="trust-item"><span class="em">🌍</span> <b>Online worldwide</b> &amp; in Nairobi</span>
   </div>
 </section>
 
@@ -613,27 +601,6 @@
         <img src="assets/courses/free/robots-smart-builds.svg" alt="A friendly orange robot from the free Robots &amp; Smart Builds course" loading="lazy">
         <span>34 projects. Zero boredom.</span>
       </a>
-    </div>
-  </div>
-</section>
-
-<!-- ── CHOOSE HOW TO LEARN ─────────────────────────────── -->
-<section class="tw-section tw-section-tight" id="choose">
-  <div class="tw-container">
-    <div class="tw-section-head">
-      <span class="tw-eyebrow">Start here</span>
-      <h2 class="tw-h2"><span class="tw-squiggle">Where do you fit in?</span></h2>
-      <p class="tw-lede">Pick the one that sounds like you and we'll point you the right way.</p>
-    </div>
-    <div class="choose">
-      <a class="choose-card" href="#free" style="--accent:var(--green)"><span class="ch-icon">👩</span><b>I'm a parent</b>
-        <span>Find the right learning journey for your child &mdash; start with a free course.</span><i>Start free &darr;</i></a>
-      <a class="choose-card" href="teachers.html" style="--accent:var(--orange)" data-ga="choose-teacher"><span class="ch-icon">🧑&zwj;🏫</span><b>I'm a teacher</b>
-        <span>Teach robotics &amp; AI with what you have &mdash; curriculums, planners and free projects.</span><i>Open the Workbench &rarr;</i></a>
-      <a class="choose-card" href="schools.html" style="--accent:var(--blue)"><span class="ch-icon">🏫</span><b>I'm a school</b>
-        <span>Bring AI, robotics &amp; engineering to your classroom or holiday camp.</span><i>See school programmes &rarr;</i></a>
-      <a class="choose-card" href="organisation.html" style="--accent:#7A3FB0"><span class="ch-icon">🤝</span><b>I'm an organisation</b>
-        <span>Sponsor or run a STEM programme with real, measurable impact.</span><i>Partner with us &rarr;</i></a>
     </div>
   </div>
 </section>
@@ -741,18 +708,58 @@
       </a>
     </div>
     <p style="margin-top:1.2rem"><a class="tw-link-arrow" href="free-for-kids.html">All free activities <span aria-hidden="true">&rarr;</span></a></p>
+  </div>
+</section>
 
-    <div class="tw-section-head" style="margin-top:3rem">
-      <span class="tw-eyebrow">⚡ Future-ready skills</span>
-      <h3 class="tw-h2" style="font-size:clamp(22px,3vw,30px)">The world they&rsquo;ll work in runs on AI. Let them start now &mdash; free.</h3>
-      <p class="tw-lede">No sign-up, no cost. A few minutes of hands-on play turns &ldquo;AI&rdquo; from something scary into something your child can actually do.</p>
+<!-- ── MEMBERSHIP ───────────────────────────────────────── -->
+<section class="tw-section tw-section-tight" id="membership">
+  <div class="tw-container">
+    <div class="tw-section-head">
+      <span class="tw-eyebrow">New — Membership</span>
+      <h2 class="tw-h2"><span class="tw-squiggle">Build real robots &amp; AI, together.</span></h2>
+      <p class="tw-lede">Live sessions with local trainers and a cohort of young makers — building with <strong>what you already have</strong>, no expensive kit required. Start <strong>free</strong>, then join <strong>Club</strong> or <strong>Premium</strong>. One account covers the whole family.</p>
     </div>
-    <div class="ai-grid">
-      <a class="ai-card" style="--accent:var(--blue)" href="ai-careers-crossword.html" data-ga="home-ai-crossword"><span class="ic">🧩</span><b>AI careers puzzle</b><p>Discover the new jobs AI is creating &mdash; and the skills they&rsquo;ll need.</p><i>Play free &rarr;</i></a>
-      <a class="ai-card" style="--accent:var(--green)" href="train-an-ai.html" data-ga="home-ai-train"><span class="ic">🤖</span><b>Train your own AI</b><p>Teach a machine to recognise things in minutes.</p><i>Try it free &rarr;</i></a>
-      <a class="ai-card" style="--accent:var(--orange)" href="coloring-book.html" data-ga="home-ai-colour"><span class="ic">🎨</span><b>Colour a robot</b><p>A free robot colouring book for younger makers.</p><i>Open free &rarr;</i></a>
-      <a class="ai-card" style="--accent:#7A3FB0" href="course.html?c=what-is-ai" data-ga="home-ai-whatis"><span class="ic">💬</span><b>What is AI? &middot; free course</b><p>See how chatbots really work &mdash; ages 10+.</p><i>Start free &rarr;</i></a>
+    <p class="club-urgency">⏳ Premium cohorts stay small &mdash; <strong>max 8 kids</strong> per group, so spots are limited. New cohorts open by age &amp; level.</p>
+    <div class="plans">
+      <div class="plan">
+        <h3>Free</h3>
+        <div class="pr">KES 0</div>
+        <div class="yr">Forever &middot; no card</div>
+        <ul>
+          <li>34 build-along projects + Builds Wall</li>
+          <li>A certificate for each</li>
+          <li>Self-paced AI games to try</li>
+        </ul>
+        <a class="tw-btn tw-btn-outline" href="#router">Start free</a>
+      </div>
+      <div class="plan is-feat">
+        <span class="pop">★ Most popular</span>
+        <h3>Club</h3>
+        <div class="pr">KES 3,000 <small>/mo</small></div>
+        <div class="yr">or 30,000/yr &middot; one account for the family</div>
+        <ul>
+          <li>Everything in Free</li>
+          <li>Monthly live group session with a Kenyan trainer</li>
+          <li>All AI self-paced courses &mdash; no kit, in the browser</li>
+          <li>A new build each month + the maker community</li>
+        </ul>
+        <a class="tw-btn tw-btn-orange" href="membership.html" data-ga="home-membership-club">Join the Club <span aria-hidden="true">&rarr;</span></a>
+      </div>
+      <div class="plan">
+        <h3>Premium</h3>
+        <div class="pr">KES 9,500 <small>/mo</small></div>
+        <div class="yr">or 95,000/yr</div>
+        <ul>
+          <li>Everything in Club</li>
+          <li>Small live cohort &mdash; max 8 + your own trainer, 2&times;/month</li>
+          <li>All 17 courses incl. the robotics lab (kit-optional)</li>
+          <li>Parent progress reports + termly demo day</li>
+        </ul>
+        <a class="tw-btn tw-btn-ink" href="membership.html" data-ga="home-membership-premium">Go Premium <span aria-hidden="true">&rarr;</span></a>
+      </div>
     </div>
+    <p class="plans-foot">Pay by card (auto-renews) or M-Pesa &middot; full refund within 10 days if you haven&rsquo;t completed a course or joined a live session. <a class="tw-link-arrow" href="membership.html" data-ga="home-membership" style="display:inline-flex">See full membership <span aria-hidden="true">&rarr;</span></a></p>
+    <div id="tt-public" style="margin-top:1.6rem"></div>
   </div>
 </section>
 
@@ -821,58 +828,6 @@
   </div>
 </section>
 
-<!-- ── MEMBERSHIP ───────────────────────────────────────── -->
-<section class="tw-section tw-section-tight" id="membership">
-  <div class="tw-container">
-    <div class="tw-section-head">
-      <span class="tw-eyebrow">New — Membership</span>
-      <h2 class="tw-h2"><span class="tw-squiggle">Build real robots &amp; AI, together.</span></h2>
-      <p class="tw-lede">Live sessions with local trainers and a cohort of young makers — building with <strong>what you already have</strong>, no expensive kit required. Start <strong>free</strong>, then join <strong>Club</strong> or <strong>Premium</strong>. One account covers the whole family.</p>
-    </div>
-    <p class="club-urgency">⏳ Premium cohorts stay small &mdash; <strong>max 8 kids</strong> per group, so spots are limited. New cohorts open by age &amp; level.</p>
-    <div class="plans">
-      <div class="plan">
-        <h3>Free</h3>
-        <div class="pr">KES 0</div>
-        <div class="yr">Forever &middot; no card</div>
-        <ul>
-          <li>34 build-along projects + Builds Wall</li>
-          <li>A certificate for each</li>
-          <li>Self-paced AI games to try</li>
-        </ul>
-        <a class="tw-btn tw-btn-outline" href="#router">Start free</a>
-      </div>
-      <div class="plan is-feat">
-        <span class="pop">★ Most popular</span>
-        <h3>Club</h3>
-        <div class="pr">KES 3,000 <small>/mo</small></div>
-        <div class="yr">or 30,000/yr &middot; one account for the family</div>
-        <ul>
-          <li>Everything in Free</li>
-          <li>Monthly live group session with a Kenyan trainer</li>
-          <li>All AI self-paced courses &mdash; no kit, in the browser</li>
-          <li>A new build each month + the maker community</li>
-        </ul>
-        <a class="tw-btn tw-btn-orange" href="membership.html" data-ga="home-membership-club">Join the Club <span aria-hidden="true">&rarr;</span></a>
-      </div>
-      <div class="plan">
-        <h3>Premium</h3>
-        <div class="pr">KES 9,500 <small>/mo</small></div>
-        <div class="yr">or 95,000/yr</div>
-        <ul>
-          <li>Everything in Club</li>
-          <li>Small live cohort &mdash; max 8 + your own trainer, 2&times;/month</li>
-          <li>All 17 courses incl. the robotics lab (kit-optional)</li>
-          <li>Parent progress reports + termly demo day</li>
-        </ul>
-        <a class="tw-btn tw-btn-ink" href="membership.html" data-ga="home-membership-premium">Go Premium <span aria-hidden="true">&rarr;</span></a>
-      </div>
-    </div>
-    <p class="plans-foot">Pay by card (auto-renews) or M-Pesa &middot; full refund within 10 days if you haven&rsquo;t completed a course or joined a live session. <a class="tw-link-arrow" href="membership.html" data-ga="home-membership" style="display:inline-flex">See full membership <span aria-hidden="true">&rarr;</span></a></p>
-    <div id="tt-public" style="margin-top:1.6rem"></div>
-  </div>
-</section>
-
 <!-- ── HOW IT WORKS ─────────────────────────────────────── -->
 <section class="tw-section tw-section-ink">
   <div class="tw-container">
@@ -898,11 +853,30 @@
   </div>
 </section>
 
+<!-- ── TEACHERS / SCHOOLS / PARTNERS DOOR ──────────────── -->
+<section class="tw-section tw-section-tight" id="choose">
+  <div class="tw-container">
+    <div class="tw-section-head">
+      <span class="tw-eyebrow">Not shopping for your own child?</span>
+      <h2 class="tw-h2"><span class="tw-squiggle">Teachers, schools &amp; partners.</span></h2>
+      <p class="tw-lede">Bring robotics &amp; AI to a classroom, camp or programme &mdash; with what you already have.</p>
+    </div>
+    <div class="choose">
+      <a class="choose-card" href="teachers.html" style="--accent:var(--orange)" data-ga="choose-teacher"><span class="ch-icon">🧑&zwj;🏫</span><b>I'm a teacher</b>
+        <span>Teach robotics &amp; AI with what you have &mdash; curriculums, planners and free projects.</span><i>Open the Workbench &rarr;</i></a>
+      <a class="choose-card" href="schools.html" style="--accent:var(--blue)"><span class="ch-icon">🏫</span><b>I'm a school</b>
+        <span>Bring AI, robotics &amp; engineering to your classroom or holiday camp.</span><i>See school programmes &rarr;</i></a>
+      <a class="choose-card" href="organisation.html" style="--accent:#7A3FB0"><span class="ch-icon">🤝</span><b>I'm an organisation</b>
+        <span>Sponsor or run a STEM programme with real, measurable impact.</span><i>Partner with us &rarr;</i></a>
+    </div>
+  </div>
+</section>
+
 <!-- ── FOR PARENTS, TUTORS & SCHOOLS ──────────────────── -->
 <section class="tw-section" id="tools">
   <div class="tw-container">
     <div class="tw-section-head">
-      <span class="tw-eyebrow">For parents, tutors &amp; schools</span>
+      <span class="tw-eyebrow">Free planning tools</span>
       <h2 class="tw-h2">Plan sessions, camps and school programmes.</h2>
       <p class="tw-lede">The planning tools we use ourselves &mdash; free to use, no account needed. Schools in Nairobi: we run holiday camps and term programmes with 6 partner schools.</p>
     </div>
@@ -1013,7 +987,7 @@
     <h2 class="tw-h2">Ready to start building?</h2>
     <p>Start a free course today, or tell us your child's age and what they're curious about and we'll suggest the right course.</p>
     <div class="cta-btns">
-      <a class="tw-btn tw-btn-white" href="#free" data-ga="cta-free-course">Start a free course</a>
+      <a class="tw-btn tw-btn-white" href="#router" data-ga="cta-free-course">Find your free project</a>
       <a class="tw-btn tw-btn-ink" href="https://wa.me/254117784724?text=Hi%20Anne%2C%20I%27d%20like%20to%20find%20out%20more%20about%20TinkerWith_%20sessions%20for%20my%20child." target="_blank" rel="noopener">Chat with Anne on WhatsApp</a>
       <a class="tw-btn tw-btn-white" href="mailto:tinkerwithanne@gmail.com">Email us</a>
     </div>
