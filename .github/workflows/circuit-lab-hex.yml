@@ -1,0 +1,65 @@
+name: Circuit Lab — build lesson hex
+
+# Compiles each Circuit Lab lesson sketch to an Intel-HEX file so the page can
+# run the canned lessons on avr8js with no runtime compile server. Generates
+# the .ino files from circuit-lab/lessons.js (single source of truth), compiles
+# them with arduino-cli, and commits the hex back to the same branch.
+
+on:
+  push:
+    paths:
+      - 'circuit-lab/lessons.js'
+      - '.github/workflows/circuit-lab-hex.yml'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: circuit-lab-hex-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Generate .ino sketches from lessons.js
+        run: node circuit-lab/build/gen-sketches.cjs
+
+      - name: Install arduino-cli + AVR core
+        uses: arduino/setup-arduino-cli@v2
+      - run: |
+          arduino-cli core update-index
+          arduino-cli core install arduino:avr
+          arduino-cli lib install Servo
+
+      - name: Compile every lesson sketch to hex
+        run: |
+          set -e
+          mkdir -p circuit-lab/hex
+          for dir in circuit-lab/sketches/*/; do
+            id="$(basename "$dir")"
+            echo "Compiling $id…"
+            arduino-cli compile --fqbn arduino:avr:uno --warnings none \
+              --output-dir "/tmp/cl-build/$id" "$dir"
+            cp "/tmp/cl-build/$id/$id.ino.hex" "circuit-lab/hex/$id.hex"
+          done
+          ls -la circuit-lab/hex
+
+      - name: Commit hex (and regenerated sketches) if changed
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add circuit-lab/hex circuit-lab/sketches
+          if git diff --cached --quiet; then
+            echo "No hex changes."
+          else
+            git commit -m "Circuit Lab: rebuild lesson hex [skip ci]"
+            git push
+          fi
