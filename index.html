@@ -328,6 +328,106 @@
   .promo-art{order:-1}
 }
 .stories-cta{max-width:60ch;font-size:17px;margin-bottom:1rem}
+
+/* ── CONCEPT C: audience toggle · trust strip · circuit lab · router · plans ── */
+/* Hero audience toggle (Kenya / diaspora) */
+.aud-toggle{display:inline-flex;gap:4px;background:var(--white);border:2px solid var(--ink);border-radius:var(--radius-pill);padding:4px;margin-bottom:16px;box-shadow:3px 3px 0 var(--ink)}
+.aud-btn{font-family:var(--font-mono);font-weight:700;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--text-2);background:none;border:0;padding:8px 15px;border-radius:var(--radius-pill);cursor:pointer;transition:background .12s,color .12s}
+.aud-btn.is-on{background:var(--ink);color:var(--white)}
+.hero-modeline{display:flex;gap:8px;align-items:flex-start;font-size:14px;font-weight:600;color:var(--text-hero);margin-top:16px}
+
+/* Trust / authority strip */
+.trust-strip{background:var(--white);border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.trust-strip .tw-container{display:flex;flex-wrap:wrap;gap:14px 30px;justify-content:center;padding-top:16px;padding-bottom:16px}
+.trust-item{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:600;color:var(--text-2)}
+.trust-item b{color:var(--ink);font-weight:600}
+.trust-item .em{font-size:20px;line-height:1}
+@media(max-width:620px){.trust-strip .tw-container{gap:10px 16px}.trust-item{font-size:12.5px}.trust-item .em{font-size:16px}}
+
+/* Circuit Lab feature band */
+.cl-band{display:grid;grid-template-columns:1.05fr .95fr;gap:3rem;align-items:center}
+@media(max-width:900px){.cl-band{grid-template-columns:1fr;gap:2rem}}
+.cl-pts{list-style:none;display:flex;flex-direction:column;gap:9px;margin:18px 0 0;font-size:15.5px;color:var(--ink)}
+.cl-pts li::before{content:'✓';color:var(--green-deep);font-weight:700;margin-right:10px}
+.cl-cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:24px}
+.cl-ladder{display:grid;gap:12px}
+.cl-rung{display:flex;gap:14px;align-items:center;background:var(--white);border:2px solid var(--ink);border-radius:var(--radius);box-shadow:4px 4px 0 var(--ink);padding:14px 16px}
+.cl-rung .n{flex:0 0 auto;width:34px;height:34px;border-radius:10px;background:var(--orange);color:#fff;display:grid;place-items:center;font-family:var(--font-mono);font-weight:700}
+.cl-rung b{display:block;font-size:15px}
+.cl-rung span{font-size:13px;color:var(--text-2)}
+
+/* Course router */
+.router{background:var(--white);border:2px solid var(--ink);border-radius:var(--radius-lg);box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.router-head{background:var(--ink);color:#fff;padding:22px clamp(18px,3vw,30px)}
+.router-head .tw-eyebrow{color:var(--orange);margin-bottom:6px}
+.router-head h3{color:#fff;font-size:clamp(20px,3vw,26px);font-weight:600}
+.router-head p{color:var(--on-ink);margin-top:5px;font-size:15px}
+.router-body{padding:clamp(20px,3.5vw,32px)}
+.router-steps{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.pips{display:flex;gap:6px}
+.pip{width:26px;height:6px;border-radius:99px;background:var(--cream-dim)}
+.pip.on{background:var(--orange)}.pip.done{background:var(--green)}
+.step-count{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-3)}
+.router .q{font-size:clamp(19px,2.6vw,23px);font-weight:600}
+.router .q-sub{color:var(--text-2);font-size:14.5px;margin:4px 0 18px}
+.opts{display:grid;gap:12px}
+.opts.age{grid-template-columns:repeat(4,1fr)}.opts.int{grid-template-columns:repeat(2,1fr)}
+@media(max-width:620px){.opts.age{grid-template-columns:repeat(2,1fr)}.opts.int{grid-template-columns:1fr}}
+.opt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:var(--cream);border:2px solid var(--ink);border-radius:var(--radius);padding:15px;cursor:pointer;font-family:inherit;color:var(--ink);box-shadow:4px 4px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.opt:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.opt .big{font-size:22px;font-weight:700;font-family:var(--font-mono)}
+.opt .ico{font-size:26px;line-height:1}.opt .lbl{font-size:16px;font-weight:600}.opt .hint{font-size:13px;color:var(--text-2)}
+.router .back{margin-top:16px;background:none;border:0;color:var(--text-2);font-family:var(--font-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;padding:0}
+.router .back:hover{color:var(--orange-deep)}
+.result-tag{display:inline-block;font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--green-deep);background:var(--green-soft);border:1.5px solid var(--green-deep);padding:4px 11px;border-radius:99px;margin-bottom:14px}
+.rec{display:flex;gap:18px;align-items:flex-start;border:2px solid var(--ink);background:var(--orange-soft);border-radius:var(--radius);box-shadow:5px 5px 0 var(--ink);padding:20px}
+@media(max-width:560px){.rec{flex-direction:column;gap:12px}}
+.rec .rico{flex:0 0 auto;width:56px;height:56px;border-radius:14px;background:var(--white);border:2px solid var(--ink);display:grid;place-items:center}
+.rec h4{font-size:20px;font-weight:600}
+.rec .meta{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--orange-deep);margin:4px 0 8px}
+.rec .why{font-size:15px;color:var(--text-2);margin-bottom:14px}
+.rec-cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.free-badge{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--green-deep);background:var(--green-soft);border:1.5px solid var(--green-deep);padding:5px 11px;border-radius:99px}
+.alts{margin-top:18px}
+.alts summary{cursor:pointer;font-weight:600;font-size:15px;color:var(--text-2);list-style:none}
+.alts summary::-webkit-details-marker{display:none}
+.alts summary::before{content:'▸ ';color:var(--orange-deep)}.alts[open] summary::before{content:'▾ '}
+.alt-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media(max-width:560px){.alt-grid{grid-template-columns:1fr}}
+.alt{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--ink);border-radius:var(--radius-sm);padding:14px;text-decoration:none;background:var(--white);box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.alt:hover{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.alt .aico{flex:0 0 auto;width:40px;height:40px;border-radius:10px;background:var(--cream);display:grid;place-items:center}
+.alt b{font-size:15px;color:var(--ink)}.alt span{display:block;font-size:13px;color:var(--text-2)}
+.router-upsell{display:block;margin-top:16px;background:var(--cream);border:2px dashed var(--orange);border-radius:var(--radius-sm);padding:14px 16px;text-decoration:none;color:var(--text-2);font-size:14.5px}
+.router-upsell:hover{background:var(--orange-soft)}.router-upsell b{color:var(--orange-deep)}
+
+/* Future-ready free-AI grid */
+.ai-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem}
+@media(max-width:860px){.ai-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:460px){.ai-grid{grid-template-columns:1fr}}
+.ai-card{display:flex;flex-direction:column;gap:6px;background:var(--white);border:2px solid var(--ink);border-radius:var(--radius-lg);box-shadow:6px 6px 0 var(--ink);padding:1.3rem;text-decoration:none;color:var(--ink);border-top:7px solid var(--accent,var(--orange));transition:transform .12s,box-shadow .12s}
+.ai-card:hover{transform:translate(3px,3px);box-shadow:3px 3px 0 var(--ink)}
+.ai-card .ic{font-size:30px}
+.ai-card b{font-size:16px;font-weight:600}
+.ai-card p{font-size:13.5px;color:var(--text-2)}
+.ai-card i{font-style:normal;font-weight:700;font-size:14px;color:var(--blue);margin-top:auto;padding-top:6px}
+
+/* Plans comparison + ethical urgency */
+.club-urgency{display:inline-block;background:#FFD23F;border:2px solid var(--ink);color:var(--ink);font-size:14px;font-weight:600;padding:9px 15px;border-radius:var(--radius-pill);box-shadow:3px 3px 0 var(--ink);margin-top:1.2rem}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;align-items:stretch;margin-top:1.4rem}
+@media(max-width:860px){.plans{grid-template-columns:1fr}}
+.plan{position:relative;display:flex;flex-direction:column;background:var(--white);border:2px solid var(--ink);border-radius:var(--radius-lg);box-shadow:6px 6px 0 var(--ink);padding:1.6rem}
+.plan.is-feat{background:var(--orange-soft)}
+.plan .pop{position:absolute;top:-15px;left:50%;transform:translateX(-50%) rotate(-2deg);background:var(--orange);color:#fff;font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border:2px solid var(--ink);padding:5px 14px;border-radius:99px;white-space:nowrap}
+.plan h3{font-size:20px;font-weight:600}
+.plan .pr{font-family:var(--font-mono);font-weight:700;font-size:26px;margin:6px 0 2px;color:var(--ink)}
+.plan .pr small{font-size:13px;font-weight:400;color:var(--text-2)}
+.plan .yr{font-size:13px;color:var(--text-3);margin-bottom:14px}
+.plan ul{list-style:none;display:flex;flex-direction:column;gap:9px;margin:0 0 18px}
+.plan li{display:flex;gap:9px;align-items:flex-start;font-size:14px;color:var(--text-2)}
+.plan li::before{content:'✓';color:var(--green-deep);font-weight:700;flex:0 0 auto}
+.plan .tw-btn{margin-top:auto;align-self:stretch}
+.plans-foot{text-align:center;font-size:14px;color:var(--text-2);margin-top:1.2rem}
 </style>
 <script src="analytics.js"></script>
 <script src="price.js"></script>
@@ -414,12 +514,17 @@
 <header class="hero" id="top">
   <div class="tw-container hero-grid">
     <div>
-      <span class="tw-eyebrow-pill">Ages 5&ndash;16 &middot; Online worldwide &amp; in Nairobi</span>
+      <div class="aud-toggle" role="tablist" aria-label="Where are you?">
+        <button class="aud-btn is-on" data-aud="ke" role="tab" aria-selected="true" type="button">🇰🇪 In Kenya</button>
+        <button class="aud-btn" data-aud="dia" role="tab" aria-selected="false" type="button">🌍 Outside Kenya</button>
+      </div>
+      <span class="tw-eyebrow-pill" id="heroEyebrow">Ages 5&ndash;16 &middot; Online worldwide &amp; in Nairobi</span>
       <h1 class="tw-h1">Build robots.<br>Break things.<br>Learn everything.</h1>
-      <p class="hero-lede">Hands-on robotics, electronics and AI courses where kids build real projects &mdash; live with a trainer online from anywhere in the world, or at their own pace.</p>
+      <p class="hero-lede" id="heroLede">Hands-on robotics, electronics and AI for ages 5&ndash;16. Your child builds real things with <strong>everyday parts &mdash; no expensive kit</strong>. Online across Kenya &amp; live in Nairobi.</p>
+      <p class="hero-modeline" id="heroMode">🛡️ We never ask for your child&rsquo;s surname or photos &mdash; safe by design.</p>
       <div class="hero-btns">
-        <a class="tw-btn tw-btn-ink" href="#free" data-ga="hero-free-course">Start a free course <span aria-hidden="true">&rarr;</span></a>
-        <a class="tw-btn tw-btn-white" href="#live" data-ga="hero-live-courses">See live courses</a>
+        <a class="tw-btn tw-btn-ink" href="#router" data-ga="hero-free-course">Start a free project <span aria-hidden="true">&rarr;</span></a>
+        <a class="tw-btn tw-btn-white" href="#membership" data-ga="hero-club">See the club</a>
       </div>
       <p class="hero-note">34 free projects + games for ages 5&ndash;16 &middot; no card needed &middot; start in 2 minutes</p>
       <ul class="hero-trust">
@@ -446,6 +551,44 @@
     </div>
   </div>
 </header>
+
+<!-- ── TRUST / AUTHORITY STRIP ──────────────────────────── -->
+<section class="trust-strip">
+  <div class="tw-container">
+    <span class="trust-item"><span class="em">👩🏽‍🏫</span> <b>Live Kenyan trainers</b> &mdash; a team of 10</span>
+    <span class="trust-item"><span class="em">🏫</span> <b>Taught in schools &amp; camps</b> since 2020</span>
+    <span class="trust-item"><span class="em">🛡️</span> <b>Safeguarding</b> &mdash; small groups, every photo checked</span>
+    <span class="trust-item"><span class="em">🌍</span> <b>Online worldwide</b> &amp; in Nairobi</span>
+  </div>
+</section>
+
+<!-- ── CIRCUIT LAB: build a real Arduino project in the browser ── -->
+<section class="tw-section tw-section-tight" id="circuit-lab">
+  <div class="tw-container">
+    <div class="cl-band">
+      <div>
+        <span class="tw-eyebrow">⚡ New &middot; free &middot; nothing to install</span>
+        <h2 class="tw-h2"><span class="tw-squiggle">Build a real Arduino project &mdash; in your browser.</span></h2>
+        <p class="tw-lede">Wire up an LED, write a line of Arduino code, and watch it blink on a simulated board &mdash; the very same code that runs on a real Uno. No kit to buy, nothing to download. This is the &ldquo;whoa, I made that&rdquo; moment, and it&rsquo;s free.</p>
+        <ul class="cl-pts">
+          <li>Real Arduino code &mdash; truly compiled, not faked</li>
+          <li>Works on a phone, cheap tablet or Chromebook</li>
+          <li>Guided lessons: blink &rarr; traffic lights &rarr; sensors &rarr; robot</li>
+        </ul>
+        <div class="cl-cta">
+          <a class="tw-btn tw-btn-orange" href="circuit-lab/" data-ga="home-circuit-lab">Open the Circuit Lab <span aria-hidden="true">&rarr;</span></a>
+          <a class="tw-link-arrow" href="makerbreaker.html" data-ga="home-makerbreaker">or take apart a real gadget in MakerBreaker <span aria-hidden="true">&rarr;</span></a>
+        </div>
+      </div>
+      <div class="cl-ladder" aria-hidden="true">
+        <div class="cl-rung"><span class="n">1</span><div><b>Blink an LED</b><span>Your first line of code &mdash; on in half a second.</span></div></div>
+        <div class="cl-rung"><span class="n">2</span><div><b>Traffic lights</b><span>Three LEDs, timed &mdash; real sequencing logic.</span></div></div>
+        <div class="cl-rung"><span class="n">3</span><div><b>Sensors &amp; sound</b><span>Potentiometer, buzzer, RGB &mdash; make it react.</span></div></div>
+        <div class="cl-rung"><span class="n">&rarr;</span><div><b>Then build it for real</b><span>Same code, real parts &mdash; live in the Club.</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
 
 <!-- ── HOLIDAY PROMO: 34 FREE PROJECTS ──────────────────── -->
 <section class="promo">
@@ -495,6 +638,69 @@
   </div>
 </section>
 
+<!-- ── COURSE ROUTER: give your child their first win today ── -->
+<section class="tw-section tw-section-tight" id="router">
+  <div class="tw-container">
+    <div class="tw-section-head">
+      <span class="tw-eyebrow">Not sure where to start?</span>
+      <h2 class="tw-h2"><span class="tw-squiggle">Give your child their first win today.</span></h2>
+      <p class="tw-lede">Two quick taps and we&rsquo;ll pick the perfect free first project &mdash; no card, no guesswork.</p>
+    </div>
+    <div class="router">
+      <div class="router-head">
+        <span class="tw-eyebrow">Tell us about your child</span>
+        <h3>Two quick taps &mdash; free, no card.</h3>
+        <p>We&rsquo;ll match the right free first project to their age and what they&rsquo;re into.</p>
+      </div>
+      <div class="router-body">
+        <div class="router-steps">
+          <div class="pips"><span class="pip on" id="pip0"></span><span class="pip" id="pip1"></span><span class="pip" id="pip2"></span></div>
+          <span class="step-count" id="stepCount">Step 1 of 2</span>
+        </div>
+        <div id="step-age">
+          <div class="q">How old is your child?</div>
+          <div class="q-sub">We tune the build to their level.</div>
+          <div class="opts age">
+            <button class="opt" type="button" data-age="5-7"><span class="big">5&ndash;7</span><span class="hint">Early builders</span></button>
+            <button class="opt" type="button" data-age="8-10"><span class="big">8&ndash;10</span><span class="hint">Getting hands-on</span></button>
+            <button class="opt" type="button" data-age="11-13"><span class="big">11&ndash;13</span><span class="hint">Ready for code</span></button>
+            <button class="opt" type="button" data-age="14-16"><span class="big">14&ndash;16</span><span class="hint">Going deeper</span></button>
+          </div>
+        </div>
+        <div id="step-int" hidden>
+          <div class="q">What sounds most fun?</div>
+          <div class="q-sub">Pick one &mdash; you can always explore the rest later.</div>
+          <div class="opts int">
+            <button class="opt" type="button" data-int="robots"><span class="ico">🤖</span><span class="lbl">Robots &amp; builds</span><span class="hint">Circuits, sensors, moving things</span></button>
+            <button class="opt" type="button" data-int="games"><span class="ico">🎮</span><span class="lbl">Games &amp; AI</span><span class="hint">Make a game, train a model</span></button>
+            <button class="opt" type="button" data-int="ai"><span class="ico">🧠</span><span class="lbl">How AI works</span><span class="hint">Chatbots, machine learning, safety</span></button>
+            <button class="opt" type="button" data-int="notsure"><span class="ico">✨</span><span class="lbl">Not sure yet</span><span class="hint">Surprise us with a great first one</span></button>
+          </div>
+          <button class="back" id="back1" type="button">&larr; Change age</button>
+        </div>
+        <div id="step-result" hidden>
+          <span class="result-tag">Your match</span>
+          <div class="rec">
+            <div class="rico" id="recIco"></div>
+            <div style="min-width:0">
+              <h4 id="recTitle"></h4>
+              <div class="meta" id="recMeta"></div>
+              <div class="why" id="recWhy"></div>
+              <div class="rec-cta">
+                <a class="tw-btn tw-btn-orange" id="recStart" href="#">Start free <span aria-hidden="true">&rarr;</span></a>
+                <span class="free-badge">Free &middot; no card</span>
+              </div>
+            </div>
+          </div>
+          <details class="alts"><summary>See 2 other good options</summary><div class="alt-grid" id="altGrid"></div></details>
+          <a class="router-upsell" href="courses.html"><b>When they&rsquo;re hooked &rarr;</b> keep the momentum with a premium, multi-part course in the same track.</a>
+          <button class="back" id="back2" type="button">&larr; Start over</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ── FREE FOR KIDS ───────────────────────────────────── -->
 <section class="tw-section tw-section-tight" id="free">
   <div class="tw-container">
@@ -535,6 +741,18 @@
       </a>
     </div>
     <p style="margin-top:1.2rem"><a class="tw-link-arrow" href="free-for-kids.html">All free activities <span aria-hidden="true">&rarr;</span></a></p>
+
+    <div class="tw-section-head" style="margin-top:3rem">
+      <span class="tw-eyebrow">⚡ Future-ready skills</span>
+      <h3 class="tw-h2" style="font-size:clamp(22px,3vw,30px)">The world they&rsquo;ll work in runs on AI. Let them start now &mdash; free.</h3>
+      <p class="tw-lede">No sign-up, no cost. A few minutes of hands-on play turns &ldquo;AI&rdquo; from something scary into something your child can actually do.</p>
+    </div>
+    <div class="ai-grid">
+      <a class="ai-card" style="--accent:var(--blue)" href="ai-careers-crossword.html" data-ga="home-ai-crossword"><span class="ic">🧩</span><b>AI careers puzzle</b><p>Discover the new jobs AI is creating &mdash; and the skills they&rsquo;ll need.</p><i>Play free &rarr;</i></a>
+      <a class="ai-card" style="--accent:var(--green)" href="train-an-ai.html" data-ga="home-ai-train"><span class="ic">🤖</span><b>Train your own AI</b><p>Teach a machine to recognise things in minutes.</p><i>Try it free &rarr;</i></a>
+      <a class="ai-card" style="--accent:var(--orange)" href="coloring-book.html" data-ga="home-ai-colour"><span class="ic">🎨</span><b>Colour a robot</b><p>A free robot colouring book for younger makers.</p><i>Open free &rarr;</i></a>
+      <a class="ai-card" style="--accent:#7A3FB0" href="course.html?c=what-is-ai" data-ga="home-ai-whatis"><span class="ic">💬</span><b>What is AI? &middot; free course</b><p>See how chatbots really work &mdash; ages 10+.</p><i>Start free &rarr;</i></a>
+    </div>
   </div>
 </section>
 
@@ -611,22 +829,46 @@
       <h2 class="tw-h2"><span class="tw-squiggle">Build real robots &amp; AI, together.</span></h2>
       <p class="tw-lede">Live sessions with local trainers and a cohort of young makers — building with <strong>what you already have</strong>, no expensive kit required. Start <strong>free</strong>, then join <strong>Club</strong> or <strong>Premium</strong>. One account covers the whole family.</p>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-top:1.2rem">
-      <div style="background:var(--cream);border:2px solid var(--ink);border-radius:var(--radius-lg);box-shadow:5px 5px 0 var(--ink);padding:1.2rem 1.3rem">
-        <b style="font-size:19px">Free</b><div style="font-family:var(--font-mono);font-weight:700;font-size:22px;margin:4px 0">KES 0</div>
-        <p style="font-size:14.5px;color:var(--text-2)">The 34 build-along projects, games and a certificate for each. No card.</p>
+    <p class="club-urgency">⏳ Premium cohorts stay small &mdash; <strong>max 8 kids</strong> per group, so spots are limited. New cohorts open by age &amp; level.</p>
+    <div class="plans">
+      <div class="plan">
+        <h3>Free</h3>
+        <div class="pr">KES 0</div>
+        <div class="yr">Forever &middot; no card</div>
+        <ul>
+          <li>34 build-along projects + Builds Wall</li>
+          <li>A certificate for each</li>
+          <li>Self-paced AI games to try</li>
+        </ul>
+        <a class="tw-btn tw-btn-outline" href="#router">Start free</a>
       </div>
-      <div style="background:var(--white);border:2px solid var(--ink);border-radius:var(--radius-lg);box-shadow:5px 5px 0 var(--ink);padding:1.2rem 1.3rem">
-        <b style="font-size:19px">Club</b><div style="font-family:var(--font-mono);font-weight:700;font-size:22px;margin:4px 0">KES 3,000<span style="font-size:13px;font-weight:400;color:var(--text-2)"> / mo</span></div>
-        <p style="font-size:14.5px;color:var(--text-2)">A monthly live group session, the maker community and the AI self-paced courses — no kit needed, all in the browser.</p>
+      <div class="plan is-feat">
+        <span class="pop">★ Most popular</span>
+        <h3>Club</h3>
+        <div class="pr">KES 3,000 <small>/mo</small></div>
+        <div class="yr">or 30,000/yr &middot; one account for the family</div>
+        <ul>
+          <li>Everything in Free</li>
+          <li>Monthly live group session with a Kenyan trainer</li>
+          <li>All AI self-paced courses &mdash; no kit, in the browser</li>
+          <li>A new build each month + the maker community</li>
+        </ul>
+        <a class="tw-btn tw-btn-orange" href="membership.html" data-ga="home-membership-club">Join the Club <span aria-hidden="true">&rarr;</span></a>
       </div>
-      <div style="background:var(--orange-soft,#FFE3CF);border:2px solid var(--ink);border-radius:var(--radius-lg);box-shadow:5px 5px 0 var(--ink);padding:1.2rem 1.3rem">
-        <b style="font-size:19px">Premium</b><div style="font-family:var(--font-mono);font-weight:700;font-size:22px;margin:4px 0">KES 9,500<span style="font-size:13px;font-weight:400;color:var(--text-2)"> / mo</span></div>
-        <p style="font-size:14.5px;color:var(--text-2)">A small live cohort (max 8 + your own trainer), all 17 courses incl. the robotics lab (no kit to buy — everyday parts + a free simulator), and parent progress reports.</p>
+      <div class="plan">
+        <h3>Premium</h3>
+        <div class="pr">KES 9,500 <small>/mo</small></div>
+        <div class="yr">or 95,000/yr</div>
+        <ul>
+          <li>Everything in Club</li>
+          <li>Small live cohort &mdash; max 8 + your own trainer, 2&times;/month</li>
+          <li>All 17 courses incl. the robotics lab (kit-optional)</li>
+          <li>Parent progress reports + termly demo day</li>
+        </ul>
+        <a class="tw-btn tw-btn-ink" href="membership.html" data-ga="home-membership-premium">Go Premium <span aria-hidden="true">&rarr;</span></a>
       </div>
     </div>
-    <p style="margin-top:1.2rem"><a class="tw-btn tw-btn-orange" href="membership.html" data-ga="home-membership">See membership <span aria-hidden="true">&rarr;</span></a></p>
-    <p style="margin-top:.7rem;font-size:14.5px;color:var(--text-2)">Pay by card (auto-renews) or M-Pesa. Risk-free: full refund within 10 days if you haven&rsquo;t completed a course or joined a live session.</p>
+    <p class="plans-foot">Pay by card (auto-renews) or M-Pesa &middot; full refund within 10 days if you haven&rsquo;t completed a course or joined a live session. <a class="tw-link-arrow" href="membership.html" data-ga="home-membership" style="display:inline-flex">See full membership <span aria-hidden="true">&rarr;</span></a></p>
     <div id="tt-public" style="margin-top:1.6rem"></div>
   </div>
 </section>
@@ -1036,6 +1278,70 @@ document.addEventListener('tw:currency', () => { renderLive(); loadHomeOnline();
     }
     if (line) { x.fillText(line, left, yy); yy += lh; }
     return yy;
+  }
+})();
+</script>
+<script>
+/* Hero audience toggle — Kenya vs diaspora (keeps the signature H1; swaps lede + mode line). */
+(function(){
+  var AUD={
+    ke:{eye:"Ages 5–16 · Online worldwide & in Nairobi",
+        lede:"Hands-on robotics, electronics and AI for ages 5–16. Your child builds real things with <strong>everyday parts — no expensive kit</strong>. Online across Kenya &amp; live in Nairobi.",
+        mode:"🛡️ We never ask for your child’s surname or photos — safe by design."},
+    dia:{eye:"Ages 5–16 · Live in your time zone · taught by Kenyans",
+        lede:"Live robotics &amp; AI for ages 5–16, taught by Kenyan trainers in your time zone. Your child builds real things, meets other Kenyan kids, and stays connected to home — <strong>no expensive kit</strong>.",
+        mode:"🕑 Weekend &amp; evening slots across time zones · prices in US$ · taught by Kenyan trainers."}
+  };
+  var btns=document.querySelectorAll('.aud-btn'), b=document.body;
+  var eye=document.getElementById('heroEyebrow'),lede=document.getElementById('heroLede'),mode=document.getElementById('heroMode');
+  function set(a){
+    var d=AUD[a]||AUD.ke; b.setAttribute('data-aud',a);
+    if(eye)eye.textContent=d.eye; if(lede)lede.innerHTML=d.lede; if(mode)mode.innerHTML=d.mode;
+    btns.forEach(function(x){var on=x.getAttribute('data-aud')===a;x.classList.toggle('is-on',on);x.setAttribute('aria-selected',on?'true':'false');});
+  }
+  btns.forEach(function(x){x.addEventListener('click',function(){set(x.getAttribute('data-aud'));});});
+  set('ke');
+})();
+
+/* Course router — age + interest → one free recommendation + 2 alternates. */
+(function(){
+  if(!document.getElementById('router')) return;
+  var ICONS={
+    robot:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#E0641B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="14" height="11" rx="2.5"/><path d="M12 8V4M9 4h6M9 13h.01M15 13h.01M9.5 16.5h5"/></svg>',
+    ai:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#004C97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a4 4 0 0 1 4 4 3.5 3.5 0 0 1 0 7 4 4 0 0 1-8 0 3.5 3.5 0 0 1 0-7 4 4 0 0 1 4-4z"/><path d="M12 3v18M8 10h8"/></svg>',
+    spark:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#5E8700" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/><circle cx="12" cy="12" r="3"/></svg>',
+    art:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#7A3FB0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.3"/><circle cx="15.5" cy="10" r="1.3"/><circle cx="9.5" cy="15" r="1.3"/><path d="M12 3c2 3 7 2 7 7"/></svg>'
+  };
+  var C={
+    'ai-skills-for-kids':{t:'AI Skills for Kids',age:'Ages 7–9',mins:'20 min',url:'course.html?c=ai-skills-for-kids',why:'A gentle intro to how AI works — and how to use it kindly and safely.',ico:'ai'},
+    'what-is-ai':{t:'What is Artificial Intelligence?',age:'Ages 10+',mins:'25 min',url:'course.html?c=what-is-ai',why:'Spot the AI all around them and see how chatbots actually work.',ico:'ai'},
+    'robotics-101':{t:'Robotics 101',age:'Ages 8–14',mins:'45 min',url:'course.html?c=robotics-101',why:'Build real Arduino traffic lights, one guided step at a time.',ico:'robot'},
+    'robots-smart-builds':{t:'Robots & Smart Builds',age:'Ages 5–9',mins:'self-paced',url:'free-for-kids.html',why:'A friendly track of starter builds made for younger makers.',ico:'robot'},
+    'train-an-ai':{t:'Train Your Own AI',age:'Ages 9+',mins:'15 min',url:'train-an-ai.html',why:'Teach a machine to recognise things — hands-on and instant.',ico:'spark'},
+    'creative-tech':{t:'Create with Tech',age:'Ages 5–8',mins:'self-paced',url:'coloring-book.html',why:'Colour, draw and play a first path into tech.',ico:'art'}
+  };
+  var MAP={
+    '5-7':{robots:['robots-smart-builds','robotics-101','ai-skills-for-kids'],games:['ai-skills-for-kids','robots-smart-builds','train-an-ai'],ai:['ai-skills-for-kids','train-an-ai','robots-smart-builds'],notsure:['robots-smart-builds','ai-skills-for-kids','creative-tech']},
+    '8-10':{robots:['robotics-101','robots-smart-builds','train-an-ai'],games:['train-an-ai','ai-skills-for-kids','robotics-101'],ai:['ai-skills-for-kids','train-an-ai','what-is-ai'],notsure:['robotics-101','ai-skills-for-kids','train-an-ai']},
+    '11-13':{robots:['robotics-101','train-an-ai','what-is-ai'],games:['train-an-ai','what-is-ai','robotics-101'],ai:['what-is-ai','train-an-ai','robotics-101'],notsure:['what-is-ai','robotics-101','train-an-ai']},
+    '14-16':{robots:['robotics-101','what-is-ai','train-an-ai'],games:['train-an-ai','what-is-ai','robotics-101'],ai:['what-is-ai','train-an-ai','robotics-101'],notsure:['what-is-ai','robotics-101','train-an-ai']}
+  };
+  var state={age:null,int:null};
+  var el=function(id){return document.getElementById(id);};
+  function show(id){['step-age','step-int','step-result'].forEach(function(s){el(s).hidden=(s!==id);});}
+  function setPips(nn){for(var k=0;k<3;k++){var p=el('pip'+k);p.className='pip'+(k<nn?' done':(k===nn?' on':''));}el('stepCount').textContent=nn>=2?'Done':'Step '+(nn+1)+' of 2';}
+  Array.prototype.forEach.call(document.querySelectorAll('[data-age]'),function(b){b.onclick=function(){state.age=b.getAttribute('data-age');show('step-int');setPips(1);};});
+  Array.prototype.forEach.call(document.querySelectorAll('[data-int]'),function(b){b.onclick=function(){state.int=b.getAttribute('data-int');render();show('step-result');setPips(2);};});
+  el('back1').onclick=function(){show('step-age');setPips(0);};
+  el('back2').onclick=function(){state={age:null,int:null};show('step-age');setPips(0);el('router').scrollIntoView({behavior:'smooth',block:'start'});};
+  function render(){
+    var ids=(MAP[state.age]||{})[state.int]||['ai-skills-for-kids','robotics-101','train-an-ai'];
+    var top=C[ids[0]];
+    el('recIco').innerHTML=ICONS[top.ico]; el('recTitle').textContent=top.t;
+    el('recMeta').textContent=top.age+' · '+top.mins+' · Free'; el('recWhy').textContent=top.why;
+    el('recStart').href=top.url;
+    var grid=el('altGrid'); grid.innerHTML='';
+    ids.slice(1).forEach(function(id){var c=C[id];var a=document.createElement('a');a.className='alt';a.href=c.url;a.innerHTML='<span class="aico">'+ICONS[c.ico]+'</span><span style="min-width:0"><b>'+c.t+'</b><span>'+c.age+' · '+c.mins+'</span></span>';grid.appendChild(a);});
   }
 })();
 </script>
