@@ -119,6 +119,9 @@
   .export-actions button.primary{background:var(--orange);color:#fff;border-color:var(--orange)}
   .modal-close{position:absolute;top:12px;right:14px;background:none;border:none;font-size:18px;line-height:1;cursor:pointer;color:var(--text-3)}
   .ex-note{font-size:12.5px;color:var(--green-deep);margin-top:12px;min-height:16px}
+  .choice-btn{font-family:var(--font-display);font-weight:700;font-size:13px;border:1.5px solid var(--border-strong);background:var(--white);color:var(--text);padding:7px 12px;border-radius:var(--radius-pill);cursor:pointer;transition:all .12s}
+  .choice-btn:hover{border-color:var(--orange)}
+  .choice-btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
   .hidden{display:none !important}
 </style>
 </head>
@@ -263,6 +266,41 @@
           <text x="352" y="302" fill="#8a7d84" font-size="8" font-family="monospace" text-anchor="middle">DHT11</text>
         </g>
 
+        <!-- Robot floor (covers the breadboard for driving lessons) -->
+        <g id="robotFloor"><rect x="44" y="212" width="432" height="106" rx="8" fill="#eef3e3" stroke="#cdd9b5"/></g>
+
+        <!-- Obstacle wall -->
+        <g id="obstacle">
+          <rect id="obstacleWall" x="420" y="224" width="12" height="82" rx="3" fill="#b42318"/>
+          <text x="426" y="232" fill="#8a7d84" font-size="8" font-family="monospace" text-anchor="middle">WALL</text>
+        </g>
+
+        <!-- Robot car (drawn facing +x; positioned by JS) -->
+        <g id="robot">
+          <rect x="-20" y="-13" width="40" height="26" rx="4" fill="#0b6b6b" stroke="#064d4d"/>
+          <rect x="-20" y="-17" width="12" height="6" rx="2" fill="#222"/><rect x="8" y="-17" width="12" height="6" rx="2" fill="#222"/>
+          <rect x="-20" y="11" width="12" height="6" rx="2" fill="#222"/><rect x="8" y="11" width="12" height="6" rx="2" fill="#222"/>
+          <polygon points="20,-7 30,0 20,7" fill="#ffd21f"/>
+        </g>
+
+        <!-- L298N motor driver -->
+        <g id="l298n">
+          <rect x="140" y="226" width="96" height="58" rx="6" fill="#1b7a3a" stroke="#0f5527"/>
+          <rect x="150" y="234" width="30" height="20" rx="2" fill="#0d4a22"/>
+          <text x="188" y="262" fill="#cfeedd" font-size="9" font-family="monospace" text-anchor="middle">L298N</text>
+          <circle cx="150" cy="276" r="2.5" fill="#d9c43a"/><circle cx="160" cy="276" r="2.5" fill="#d9c43a"/><circle cx="170" cy="276" r="2.5" fill="#d9c43a"/><circle cx="180" cy="276" r="2.5" fill="#d9c43a"/>
+          <text x="188" y="302" fill="#8a7d84" font-size="8" font-family="monospace" text-anchor="middle">MOTOR DRIVER</text>
+        </g>
+
+        <!-- DC motor -->
+        <g id="motorA">
+          <circle cx="360" cy="256" r="26" fill="#2a2a2a" stroke="#555"/>
+          <circle cx="360" cy="256" r="20" fill="#3a3a3a"/>
+          <g id="mArotor"><rect x="357" y="236" width="6" height="40" rx="2" fill="#ffd21f"/></g>
+          <circle cx="360" cy="256" r="4" fill="#666"/>
+          <text x="360" y="300" fill="#8a7d84" font-size="8" font-family="monospace" text-anchor="middle">DC MOTOR</text>
+        </g>
+
         <!-- OLED -->
         <g id="oledWrap">
           <rect x="52" y="214" width="150" height="86" rx="6" fill="#111"/>
@@ -363,7 +401,7 @@ const BOARD = 'arduino:avr:uno';
 
 /* ── State ── */
 let current=LESSONS[0], params={}, io={}, running=true, startTime=performance.now(), mode='guided', cm5=null, editorDirty=false, engine='sim';
-const ALL_COMPONENTS=['ledBoard','ledRed','ledYellow','ledGreen','wireRed','wireYellow','wireGreen','rgbLed','servo','buzzer','pot','button','dice','ldr','pir','ultrasonic','dht','oledWrap'];
+const ALL_COMPONENTS=['ledBoard','ledRed','ledYellow','ledGreen','wireRed','wireYellow','wireGreen','rgbLed','servo','buzzer','pot','button','dice','ldr','pir','ultrasonic','dht','l298n','motorA','robotFloor','robot','obstacle','oledWrap'];
 
 const $=s=>document.querySelector(s);
 const codeEl=$('#code'), paramsEl=$('#params'), inputsWrap=$('#inputsWrap'), blurbEl=$('#blurb'), serialEl=$('#serial'), statusEl=$('#status');
@@ -378,7 +416,8 @@ function selectLesson(id){
   current=LESSONS.find(l=>l.id===id); params={}; io={};
   for(const k in current.params) params[k]=current.params[k].value;
   for(const k in (current.inputs||{})) io[k]=current.inputs[k].value;
-  diceAnim.rolling=false; diceAnim.shown=1;
+  diceAnim.rolling=false; diceAnim.shown=1; motorAngle={A:0,B:0};
+  if(current.components.includes('robot')) resetRobot();
   curBtnKey=Object.keys(current.inputs||{}).find(k=>current.inputs[k].type==='button')||null;
   startTime=performance.now(); editorDirty=false;
   document.querySelectorAll('.lesson-btn').forEach(b=>b.classList.toggle('active',b.dataset.id===id));
@@ -450,6 +489,16 @@ function renderInputs(){
       const cb=document.createElement('input'); cb.type='checkbox'; cb.id='in-'+key; cb.checked=!!io[key]; cb.style.cssText='width:20px;height:20px;accent-color:var(--orange)';
       cb.onchange=()=>{ io[key]=cb.checked?1:0; };
       row.append(lab, cb); inputsWrap.appendChild(row); continue;
+    }
+    if(def.type==='choice'){
+      const row=document.createElement('div'); row.className='param';
+      const lab=document.createElement('label'); lab.textContent=def.label; lab.style.gridColumn='1/-1'; row.appendChild(lab);
+      const bar=document.createElement('div'); bar.style.cssText='grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap';
+      def.options.forEach(o=>{ const bb=document.createElement('button'); bb.textContent=o.label; bb.dataset.v=o.v;
+        bb.className='choice-btn'+(io[key]===o.v?' on':'');
+        bb.onclick=()=>{ io[key]=o.v; bar.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v===o.v)); };
+        bar.appendChild(bb); });
+      row.appendChild(bar); inputsWrap.appendChild(row); continue;
     }
     const row=document.createElement('div'); row.className='param';
     const lab=document.createElement('label'); lab.textContent=def.label;
@@ -580,8 +629,9 @@ function startAvr(hex){
   let sbuf=''; usart.onByteTransmit=(byte)=>{ const ch=String.fromCharCode(byte);
     if(ch==='\n'||sbuf.length>=40){ if(sbuf) pushSerial(sbuf); sbuf=(ch==='\n')?'':ch; } else if(ch!=='\r') sbuf+=ch; };
 
-  const A=current.avr||{}, track={duty:{}, rgb:null, servo:null, tone:null};
+  const A=current.avr||{}, track={duty:{}, rgb:null, servo:null, tone:null, motors:null};
   let adc=null;
+  if(A.motors){ track.motors={}; A.motors.forEach(mt=>{ const {p,bit}=pinPort(ports,mt.en); track.motors[mt.id]=dutyTracker(M,p,bit,cpu); }); }
   (A.leds||[]).forEach(l=>{ if(l.pwm){ const {p,bit}=pinPort(ports,l.pin); track.duty[l.pin]=dutyTracker(M,p,bit,cpu); } });
   if(A.rgb){ track.rgb={}; ['r','g','b'].forEach(k=>{ const {p,bit}=pinPort(ports,A.rgb[k]); track.rgb[k]=dutyTracker(M,p,bit,cpu); }); }
   if(A.servo){ const {p,bit}=pinPort(ports,A.servo.pin); const s={rise:0,width:0,lvl:(p.pinState(bit)===M.PinState.High)?1:0};
@@ -611,6 +661,9 @@ function pumpAvr(){
       setRgb({r:Math.round(r*255),g:Math.round(g*255),b:Math.round(b*255)}); }
     if(A.servo){ const us=avr.track.servo.width/16; if(avr.track.servo.width) setServo(Math.max(0,Math.min(180,(us-544)/(2400-544)*180))); }
     if(A.tone){ const s=avr.track.tone, idle=(cpu.cycles-s.lastEdge)>16000, f=(!idle&&s.half>0)?16e6/(2*s.half):0; setTone(f); setBuzzerActive(f>0); }
+    if(A.motors){ A.motors.forEach(mt=>{ const a=pinPort(avr.ports,mt.in1), b=pinPort(avr.ports,mt.in2);
+      const fwd=(a.p.pinState(a.bit)===avr.PinState.High)?1:0, rev=(b.p.pinState(b.bit)===avr.PinState.High)?1:0;
+      const dir=(fwd&&!rev)?1:(rev&&!fwd)?-1:0, sp=dutyRead(avr.track.motors[mt.id],cpu); setMotor(mt.id, dir*sp); }); }
   }
   avrRAF=requestAnimationFrame(pumpAvr);
 }
@@ -642,6 +695,21 @@ function diceSerial(){ return diceAnim.rolling?'rolling…':('rolled a '+diceAni
 /* Ultrasonic object position (near→far across the breadboard) */
 function setUltrasonic(d){ const o=$('#usObject'); if(!o) return; const x=175+(Math.min(200,Math.max(2,d||0))/200)*265; o.setAttribute('x',x); const t=$('#usDist'); if(t){ t.setAttribute('x',x+4); t.textContent=Math.round(d||0)+'cm'; } }
 
+/* DC motors (spinning rotor) + differential-drive robot */
+let motorAngle={A:0,B:0};
+const MOTOR_PIVOT={A:{x:360,y:256},B:{x:0,y:0}};
+function setMotor(id,speed){ motorAngle[id]=(motorAngle[id]+speed*16)%360; const g=$('#m'+id+'rotor'); if(g){ const c=MOTOR_PIVOT[id]; g.setAttribute('transform','rotate('+motorAngle[id].toFixed(1)+' '+c.x+' '+c.y+')'); } }
+const ROBOT_FLOOR={x:70,y:230,w:384,h:72};
+let robotState={x:0,y:0,h:0};
+function resetRobot(){ robotState={x:ROBOT_FLOOR.x+70, y:ROBOT_FLOOR.y+ROBOT_FLOOR.h/2, h:0}; renderRobot(); }
+function renderRobot(){ const g=$('#robot'); if(g) g.setAttribute('transform','translate('+robotState.x.toFixed(1)+' '+robotState.y.toFixed(1)+') rotate('+(robotState.h*180/Math.PI).toFixed(1)+')'); }
+function robotStep(l,r,dtMs){ const dt=Math.min(dtMs||16,50)/1000, SPD=80, TURN=3.2;
+  const v=(l+r)/2*SPD, w=(r-l)*TURN;
+  robotState.h+=w*dt; robotState.x+=Math.cos(robotState.h)*v*dt; robotState.y+=Math.sin(robotState.h)*v*dt;
+  const m=18; robotState.x=Math.max(ROBOT_FLOOR.x+m,Math.min(ROBOT_FLOOR.x+ROBOT_FLOOR.w-m,robotState.x));
+  robotState.y=Math.max(ROBOT_FLOOR.y+m,Math.min(ROBOT_FLOOR.y+ROBOT_FLOOR.h-m,robotState.y)); renderRobot(); }
+function setObstacle(d){ const o=$('#obstacleWall'); if(!o) return; const x=ROBOT_FLOOR.x+60+(Math.min(120,Math.max(5,d||0))/120)*(ROBOT_FLOOR.w-80); o.setAttribute('x',x.toFixed(1)); }
+
 /* Momentary push button (scene + panel share it) */
 let curBtnKey=null;
 function pressDown(key){ io[key]=1; const c=$('#pushCap'); if(c) c.setAttribute('transform','translate(0,3)'); if(current.press) current.press(key); }
@@ -672,7 +740,9 @@ function pushSerial(text, dedupe){
   const line=document.createElement('div'); line.textContent='» '+text; serialEl.appendChild(line);
   while(serialEl.children.length>6) serialEl.removeChild(serialEl.firstChild); serialEl.scrollTop=serialEl.scrollHeight;
 }
+let _lastTs=0;
 function frame(now){
+  const dt = _lastTs ? now-_lastTs : 16; _lastTs=now;
   if(running && engine==='sim'){   // behaviour engine; avr8js drives its own loop
     const out=current.step(params, now-startTime, io)||{};
     ['ledBoard','ledRed','ledYellow','ledGreen'].forEach(id=>{ if(current.components.includes(id)) setLed(id, out.leds&&out.leds[id]!=null?out.leds[id]:0); });
@@ -681,6 +751,9 @@ function frame(now){
     if(out.servo!=null) setServo(out.servo);
     if(out.dice!=null) setDice(out.dice);
     if(current.components.includes('ultrasonic')) setUltrasonic(io.distance);
+    if(out.motorA!=null) setMotor('A', out.motorA);
+    if(out.robot) robotStep(out.robot.left, out.robot.right, dt);
+    if(out.obstacle!=null) setObstacle(out.obstacle);
     if('tone' in out){ setTone(out.tone); setBuzzerActive(out.tone>0); }
     if(out.serial) pushSerial(out.serial, true);
   }

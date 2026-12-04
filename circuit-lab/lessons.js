@@ -204,6 +204,55 @@ const LESSONS = [
     step(p,t,io){ return {oled:{lines:['Temp '+(io.temp||0)+' C','Hum  '+(io.humidity||0)+' %']}, serial:'T='+(io.temp||0)+'C  H='+(io.humidity||0)+'%'}; } },
 
   /* 14 ─ OLED SCREEN ───────────────────────── */
+  /* ── DC MOTOR + L298N ──────────────────────── */
+  { id:'motor', name:'DC motor + L298N', components:['l298n','motorA'],
+    blurb:'<b>Spin a DC motor with an L298N driver.</b> IN1/IN2 set the direction, the ENA pin sets the speed with PWM. The code demo spins forward then reverse — in Guided, pick a direction and speed yourself.',
+    inputs:{ dir:{type:'choice', label:'Direction', options:[{v:'F',label:'Forward'},{v:'R',label:'Reverse'},{v:'S',label:'Stop'}], value:'F'} },
+    params:{ speed:{label:'Speed (0–255)', min:0, max:255, step:5, value:200} },
+    code:p=>[
+      kw('int '),txt('IN1=2, IN2=3, ENA=9;\n\n'),
+      kw('void '),fn('setup'),txt('() {\n  '),fn('pinMode'),txt('(IN1,'),kw('OUTPUT'),txt('); '),fn('pinMode'),txt('(IN2,'),kw('OUTPUT'),txt('); '),fn('pinMode'),txt('(ENA,'),kw('OUTPUT'),txt(');\n}\n\n'),
+      kw('void '),fn('loop'),txt('() {\n'),
+      txt('  '),fn('analogWrite'),txt('(ENA, '),P('speed'),txt(');\n'),
+      txt('  '),fn('digitalWrite'),txt('(IN1,'),kw('HIGH'),txt('); '),fn('digitalWrite'),txt('(IN2,'),kw('LOW'),txt(');  '),cm('// forward\n  '),fn('delay'),txt('(1500);\n'),
+      txt('  '),fn('digitalWrite'),txt('(IN1,'),kw('LOW'),txt(');  '),fn('digitalWrite'),txt('(IN2,'),kw('HIGH'),txt('); '),cm('// reverse\n  '),fn('delay'),txt('(1500);\n}')],
+    avr:{ motors:[{in1:2,in2:3,en:9,id:'A'}] },
+    step(p,t,io){ const s=p.speed/255, spd= io.dir==='F'? s : io.dir==='R'? -s : 0;
+      return {motorA:spd, serial: io.dir==='S'?'motor: stopped':('motor: '+(spd>0?'forward':'reverse')+' @ '+p.speed)}; } },
+
+  /* ── DRIVE A ROBOT (two motors) ────────────── */
+  { id:'robot', name:'Drive a robot', components:['l298n','robotFloor','robot'],
+    blurb:'<b>Two motors make a robot!</b> One motor per wheel. Drive both wheels forward to go straight, or one forward and one back to spin on the spot. Use the drive buttons.',
+    inputs:{ drive:{type:'choice', label:'Drive', options:[{v:'F',label:'▲ Forward'},{v:'L',label:'◀ Left'},{v:'S',label:'■ Stop'},{v:'R',label:'Right ▶'},{v:'B',label:'▼ Back'}], value:'S'} },
+    params:{},
+    code:p=>[
+      kw('int '),txt('ENA=9,IN1=2,IN2=3;    '),cm('// left motor\n'),
+      kw('int '),txt('ENB=10,IN3=4,IN4=5;   '),cm('// right motor\n\n'),
+      kw('void '),fn('drive'),txt('('),kw('int '),txt('l, '),kw('int '),txt('r) {\n'),
+      txt('  '),fn('digitalWrite'),txt('(IN1, l>0); '),fn('digitalWrite'),txt('(IN2, l<0); '),fn('analogWrite'),txt('(ENA, '),fn('abs'),txt('(l));\n'),
+      txt('  '),fn('digitalWrite'),txt('(IN3, r>0); '),fn('digitalWrite'),txt('(IN4, r<0); '),fn('analogWrite'),txt('(ENB, '),fn('abs'),txt('(r));\n}\n\n'),
+      kw('void '),fn('loop'),txt('() {\n  '),fn('drive'),txt('(200, 200);   '),cm('// forward\n}')],
+    avr:{ supported:false },
+    step(p,t,io){ let l=0,r=0; const d=io.drive;
+      if(d==='F'){l=1;r=1;} else if(d==='B'){l=-1;r=-1;} else if(d==='L'){l=-0.7;r=0.7;} else if(d==='R'){l=0.7;r=-0.7;}
+      return {robot:{left:l,right:r}, serial:'drive: '+({F:'forward',B:'reverse',L:'spin left',R:'spin right',S:'stopped'}[d])}; } },
+
+  /* ── OBSTACLE AVOIDER (ultrasonic + motors) ── */
+  { id:'obstacle', name:'Obstacle avoider', components:['robotFloor','robot','obstacle'],
+    blurb:'<b>A self-driving robot!</b> An ultrasonic sensor measures the distance ahead; when something gets close, the robot stops going forward and turns to avoid it. Drag the wall nearer.',
+    inputs:{ distance:{type:'slider', label:'Distance to wall (cm)', min:5, max:120, step:1, value:80} },
+    params:{ stopAt:{label:'Turn within (cm)', min:10, max:60, step:5, value:25} },
+    code:p=>[
+      txt('int cm;\n\n'),
+      kw('void '),fn('loop'),txt('() {\n'),
+      txt('  cm = '),fn('readDistance'),txt('();        '),cm('// HC-SR04 ahead\n'),
+      txt('  '),kw('if '),txt('(cm < '),P('stopAt'),txt(') {\n'),
+      txt('    '),fn('drive'),txt('(200, -200);   '),cm('// turn away\n  } '),kw('else '),txt('{\n'),
+      txt('    '),fn('drive'),txt('(200, 200);    '),cm('// go forward\n  }\n}')],
+    avr:{ supported:false },
+    step(p,t,io){ const d=io.distance, close=d<p.stopAt;
+      return {robot: close?{left:0.9,right:-0.9}:{left:1,right:1}, obstacle:d, serial: close?('wall '+d+'cm — turning!'):('clear ('+d+'cm) — forward')}; } },
+
   { id:'oled', name:'OLED screen', components:['oledWrap'],
     blurb:'<b>On-screen graphics.</b> Draws text + a counting number on a tiny OLED. The same Adafruit_GFX code runs on a real SSD1306 wired to your Uno R3.',
     params:{ message:{label:'Message on screen',type:'text',value:'TINKER!'}, step:{label:'Count by',min:1,max:25,step:1,value:1}, interval:{label:'Speed (ms per count)',min:100,max:1500,step:50,value:400} },
