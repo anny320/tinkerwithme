@@ -705,8 +705,8 @@
         <div class="yr">Once &middot; no subscription &middot; KES 500 off a live class</div>
         <ul>
           <li>One live session with a trainer</li>
-          <li>A real build to keep</li>
-          <li>Try it before you commit</li>
+          <li>A real build, guided live</li>
+          <li>No kit included &middot; try before you commit</li>
         </ul>
         <a class="tw-btn tw-btn-white" href="https://wa.me/254117784724?text=Hi%20Anne%2C%20I%27d%20like%20to%20book%20a%20taster%20session" target="_blank" rel="noopener" data-ga="plan-taster-book">Book a taster</a>
       </div>
@@ -1221,8 +1221,9 @@ document.addEventListener('tw:currency', renderPlans);
     btns.forEach(function(x){var on=x.getAttribute('data-aud')===a;x.classList.toggle('is-on',on);x.setAttribute('aria-selected',on?'true':'false');});
   }
   btns.forEach(function(x){x.addEventListener('click',function(){var a=x.getAttribute('data-aud');set(a);if(window.TWPrice)TWPrice.set(a==='dia'?'USD':'KES');});});
-  // Land diaspora visitors (detected as US$ by their timezone) on the "Outside Kenya" view automatically.
-  set(window.TWPrice && TWPrice.currency==='USD' ? 'dia' : 'ke');
+  // Default to Kenya / KES for every visitor; prices switch to US$ only when the toggle is flipped.
+  if(window.TWPrice) TWPrice.set('KES');
+  set('ke');
 })();
 
 /* Course router — age + interest → one free recommendation + 2 alternates. */
