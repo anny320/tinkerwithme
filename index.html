@@ -175,7 +175,8 @@
 .faq details[open] summary::after{content:'–'}
 .faq p{margin-top:8px;color:var(--text-2);font-size:15.5px}
 .faq a{color:var(--blue);font-weight:600}
-.wa-float{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;align-items:center;gap:6px;background:#25D366;color:#fff;font-weight:700;font-size:15px;
+/* Sits above the site-wide share FAB (social.js, ~52px at bottom:16px) so the two don't overlap. */
+.wa-float{position:fixed;right:16px;bottom:84px;z-index:50;display:flex;align-items:center;gap:6px;background:#25D366;color:#fff;font-weight:700;font-size:15px;
   text-decoration:none;border-radius:99px;padding:12px 18px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 .wa-float:hover{filter:brightness(1.05)}
 @media(max-width:600px){.wa-float span{display:none}.wa-float{padding:13px 15px;font-size:20px}}
@@ -700,8 +701,8 @@
       </div>
       <div class="plan">
         <h3>Taster</h3>
-        <div class="pr">[TASTER PRICE]</div>
-        <div class="yr">Once &middot; no subscription</div>
+        <div class="pr" data-kes="2500">KES 2,500</div>
+        <div class="yr">Once &middot; no subscription &middot; KES 500 off a live class</div>
         <ul>
           <li>One live session with a trainer</li>
           <li>A real build to keep</li>
