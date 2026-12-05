@@ -132,13 +132,30 @@ const LESSONS = [
     blurb:'<b>Random + a button.</b> Press to roll — the Arduino picks a random number 1–6 with <code>random()</code> and lights the dice pips. Press the button to roll! 🎲',
     inputs:{ roll:{type:'button', label:'🎲 Roll the dice'} },
     params:{},
-    code:p=>[
-      kw('int '),txt('pips = 1;\n\n'),
-      kw('void '),fn('setup'),txt('() {\n  '),fn('pinMode'),txt('(2, '),kw('INPUT_PULLUP'),txt(');\n  '),fn('randomSeed'),txt('('),fn('analogRead'),txt('(A0));\n}\n\n'),
-      kw('void '),fn('loop'),txt('() {\n'),
-      txt('  '),kw('if '),txt('('),fn('digitalRead'),txt('(2) == '),kw('LOW'),txt(') {\n'),
-      txt('    pips = '),fn('random'),txt('(1, 7);   '),cm('// 1..6\n'),
-      txt('    '),fn('showDice'),txt('(pips);\n    '),fn('delay'),txt('(300);\n  }\n}')],
+    code:p=>[ txt(
+`int pips[7] = {3, 4, 5, 6, 7, 8, 9};   // one LED per pip
+int button = 2;
+
+void setup() {
+  for (int i = 0; i < 7; i++) pinMode(pips[i], OUTPUT);
+  pinMode(button, INPUT_PULLUP);
+  randomSeed(analogRead(A0));
+}
+
+void showDice(int n) {
+  for (int i = 0; i < 7; i++) digitalWrite(pips[i], LOW);
+  if (n == 1 || n == 3 || n == 5) digitalWrite(pips[3], HIGH);
+  if (n >= 2) { digitalWrite(pips[0], HIGH); digitalWrite(pips[6], HIGH); }
+  if (n >= 4) { digitalWrite(pips[1], HIGH); digitalWrite(pips[5], HIGH); }
+  if (n == 6) { digitalWrite(pips[2], HIGH); digitalWrite(pips[4], HIGH); }
+}
+
+void loop() {
+  if (digitalRead(button) == LOW) {
+    showDice(random(1, 7));   // 1..6
+    delay(300);
+  }
+}`) ],
     avr:{ supported:false },
     press(key){ if(key==='roll') diceRoll(); },
     step(p,t,io){ return {dice:diceValue(), serial:diceSerial()}; } },
@@ -175,13 +192,26 @@ const LESSONS = [
     blurb:'<b>Ultrasonic distance (HC-SR04).</b> It pings and times the echo to measure distance. The closer the object, the faster the beeps. Drag the object nearer or farther.',
     inputs:{ distance:{type:'slider', label:'Object distance (cm)', min:2, max:200, step:1, value:100} },
     params:{},
-    code:p=>[
-      txt('long duration; int cm;\n\n'),
-      kw('void '),fn('loop'),txt('() {\n'),
-      txt('  '),fn('digitalWrite'),txt('(9, '),kw('HIGH'),txt('); '),fn('delayMicroseconds'),txt('(10); '),fn('digitalWrite'),txt('(9, '),kw('LOW'),txt(');\n'),
-      txt('  duration = '),fn('pulseIn'),txt('(10, '),kw('HIGH'),txt(');\n'),
-      txt('  cm = duration / 58;\n'),
-      txt('  '),kw('if '),txt('(cm < 20) '),fn('tone'),txt('(8, 1000); '),kw('else '),fn('noTone'),txt('(8);\n}')],
+    code:p=>[ txt(
+`int trigPin = 9, echoPin = 10, buzzer = 8;
+long duration; int cm;
+
+void setup() {
+  pinMode(trigPin, OUTPUT);
+  pinMode(echoPin, INPUT);
+  pinMode(buzzer, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(trigPin, LOW);  delayMicroseconds(2);
+  digitalWrite(trigPin, HIGH); delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+  duration = pulseIn(echoPin, HIGH);
+  cm = duration / 58;                 // distance in cm
+  if (cm < 20) tone(buzzer, 1000);
+  else noTone(buzzer);
+  delay(60);
+}`) ],
     avr:{ supported:false },
     step(p,t,io){ const d=io.distance||0, beep=d<60, period=Math.max(120,d*4), on=beep?((t%period)<60):false;
       return {tone:on?1000:0, serial:d+' cm'+(d<20?' — CLOSE!':'')}; } },
@@ -191,15 +221,31 @@ const LESSONS = [
     blurb:'<b>Temperature & humidity (DHT11).</b> Reads temp and humidity and prints them on the OLED. Drag the sliders to change the conditions.',
     inputs:{ temp:{type:'slider', label:'Temperature (°C)', min:0, max:50, step:1, value:24}, humidity:{type:'slider', label:'Humidity (%)', min:10, max:100, step:1, value:55} },
     params:{},
-    code:p=>[
-      txt('#include <DHT.h>\nDHT dht(2, DHT11);\n\n'),
-      kw('void '),fn('loop'),txt('() {\n'),
-      txt('  '),kw('float '),txt('t = dht.'),fn('readTemperature'),txt('();\n'),
-      txt('  '),kw('float '),txt('h = dht.'),fn('readHumidity'),txt('();\n'),
-      txt('  display.'),fn('clearDisplay'),txt('();\n  display.'),fn('setCursor'),txt('(0, 0);\n'),
-      txt('  display.'),fn('print'),txt('("Temp "); display.'),fn('println'),txt('(t);\n'),
-      txt('  display.'),fn('print'),txt('("Hum  "); display.'),fn('println'),txt('(h);\n'),
-      txt('  display.'),fn('display'),txt('();\n  '),fn('delay'),txt('(1000);\n}')],
+    code:p=>[ txt(
+`#include <Wire.h>
+#include <DHT.h>
+#include <Adafruit_SSD1306.h>
+
+DHT dht(2, DHT11);
+Adafruit_SSD1306 display(128, 64, &Wire);
+
+void setup() {
+  dht.begin();
+  display.begin(SSD1306_SWITCHCAPVCC, 0x3C);
+  display.setTextColor(SSD1306_WHITE);
+  display.setTextSize(1);
+}
+
+void loop() {
+  float t = dht.readTemperature();
+  float h = dht.readHumidity();
+  display.clearDisplay();
+  display.setCursor(0, 0);
+  display.print("Temp "); display.println(t);
+  display.print("Hum  "); display.println(h);
+  display.display();
+  delay(1000);
+}`) ],
     avr:{ supported:false },
     step(p,t,io){ return {oled:{lines:['Temp '+(io.temp||0)+' C','Hum  '+(io.humidity||0)+' %']}, serial:'T='+(io.temp||0)+'C  H='+(io.humidity||0)+'%'}; } },
 
@@ -225,13 +271,23 @@ const LESSONS = [
     blurb:'<b>Two motors make a robot!</b> One motor per wheel. Drive both wheels forward to go straight, or one forward and one back to spin on the spot. Use the drive buttons.',
     inputs:{ drive:{type:'choice', label:'Drive', options:[{v:'F',label:'▲ Forward'},{v:'L',label:'◀ Left'},{v:'S',label:'■ Stop'},{v:'R',label:'Right ▶'},{v:'B',label:'▼ Back'}], value:'S'} },
     params:{},
-    code:p=>[
-      kw('int '),txt('ENA=9,IN1=2,IN2=3;    '),cm('// left motor\n'),
-      kw('int '),txt('ENB=10,IN3=4,IN4=5;   '),cm('// right motor\n\n'),
-      kw('void '),fn('drive'),txt('('),kw('int '),txt('l, '),kw('int '),txt('r) {\n'),
-      txt('  '),fn('digitalWrite'),txt('(IN1, l>0); '),fn('digitalWrite'),txt('(IN2, l<0); '),fn('analogWrite'),txt('(ENA, '),fn('abs'),txt('(l));\n'),
-      txt('  '),fn('digitalWrite'),txt('(IN3, r>0); '),fn('digitalWrite'),txt('(IN4, r<0); '),fn('analogWrite'),txt('(ENB, '),fn('abs'),txt('(r));\n}\n\n'),
-      kw('void '),fn('loop'),txt('() {\n  '),fn('drive'),txt('(200, 200);   '),cm('// forward\n}')],
+    code:p=>[ txt(
+`int ENA = 9,  IN1 = 2, IN2 = 3;    // left motor
+int ENB = 10, IN3 = 4, IN4 = 5;    // right motor
+
+void setup() {
+  pinMode(ENA, OUTPUT); pinMode(IN1, OUTPUT); pinMode(IN2, OUTPUT);
+  pinMode(ENB, OUTPUT); pinMode(IN3, OUTPUT); pinMode(IN4, OUTPUT);
+}
+
+void drive(int l, int r) {
+  digitalWrite(IN1, l > 0); digitalWrite(IN2, l < 0); analogWrite(ENA, abs(l));
+  digitalWrite(IN3, r > 0); digitalWrite(IN4, r < 0); analogWrite(ENB, abs(r));
+}
+
+void loop() {
+  drive(200, 200);   // both wheels forward
+}`) ],
     avr:{ supported:false },
     step(p,t,io){ let l=0,r=0; const d=io.drive;
       if(d==='F'){l=1;r=1;} else if(d==='B'){l=-1;r=-1;} else if(d==='L'){l=-0.7;r=0.7;} else if(d==='R'){l=0.7;r=-0.7;}
@@ -242,13 +298,33 @@ const LESSONS = [
     blurb:'<b>A self-driving robot!</b> An ultrasonic sensor measures the distance ahead; when something gets close, the robot stops going forward and turns to avoid it. Drag the wall nearer.',
     inputs:{ distance:{type:'slider', label:'Distance to wall (cm)', min:5, max:120, step:1, value:80} },
     params:{ stopAt:{label:'Turn within (cm)', min:10, max:60, step:5, value:25} },
-    code:p=>[
-      txt('int cm;\n\n'),
-      kw('void '),fn('loop'),txt('() {\n'),
-      txt('  cm = '),fn('readDistance'),txt('();        '),cm('// HC-SR04 ahead\n'),
-      txt('  '),kw('if '),txt('(cm < '),P('stopAt'),txt(') {\n'),
-      txt('    '),fn('drive'),txt('(200, -200);   '),cm('// turn away\n  } '),kw('else '),txt('{\n'),
-      txt('    '),fn('drive'),txt('(200, 200);    '),cm('// go forward\n  }\n}')],
+    code:p=>[ txt(
+`int trigPin = 11, echoPin = 12;
+int ENA = 9, IN1 = 2, IN2 = 3, ENB = 10, IN3 = 4, IN4 = 5;
+
+void setup() {
+  pinMode(trigPin, OUTPUT); pinMode(echoPin, INPUT);
+  pinMode(ENA, OUTPUT); pinMode(IN1, OUTPUT); pinMode(IN2, OUTPUT);
+  pinMode(ENB, OUTPUT); pinMode(IN3, OUTPUT); pinMode(IN4, OUTPUT);
+}
+
+int readDistance() {
+  digitalWrite(trigPin, LOW);  delayMicroseconds(2);
+  digitalWrite(trigPin, HIGH); delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+  return pulseIn(echoPin, HIGH) / 58;
+}
+
+void drive(int l, int r) {
+  digitalWrite(IN1, l > 0); digitalWrite(IN2, l < 0); analogWrite(ENA, abs(l));
+  digitalWrite(IN3, r > 0); digitalWrite(IN4, r < 0); analogWrite(ENB, abs(r));
+}
+
+void loop() {
+  int cm = readDistance();
+  if (cm < `), P('stopAt'), txt(`) drive(200, -200);   // turn away
+  else drive(200, 200);                     // go forward
+}`) ],
     avr:{ supported:false },
     step(p,t,io){ const d=io.distance, close=d<p.stopAt;
       return {robot: close?{left:0.9,right:-0.9}:{left:1,right:1}, obstacle:d, serial: close?('wall '+d+'cm — turning!'):('clear ('+d+'cm) — forward')}; } },
@@ -256,13 +332,28 @@ const LESSONS = [
   { id:'oled', name:'OLED screen', components:['oledWrap'],
     blurb:'<b>On-screen graphics.</b> Draws text + a counting number on a tiny OLED. The same Adafruit_GFX code runs on a real SSD1306 wired to your Uno R3.',
     params:{ message:{label:'Message on screen',type:'text',value:'TINKER!'}, step:{label:'Count by',min:1,max:25,step:1,value:1}, interval:{label:'Speed (ms per count)',min:100,max:1500,step:50,value:400} },
-    code:p=>[
-      txt('#include <Adafruit_SSD1306.h>\nAdafruit_SSD1306 display(128, 64);\nint count = 0;\n\n'),
-      kw('void '),fn('loop'),txt('() {\n'),
-      txt('  display.'),fn('clearDisplay'),txt('();\n  display.'),fn('setCursor'),txt('(0, 0);\n'),
-      txt('  display.'),fn('println'),txt('('),str('"'),P('message'),str('"'),txt(');\n'),
-      txt('  display.'),fn('setTextSize'),txt('(3);\n  display.'),fn('println'),txt('(count);\n  display.'),fn('display'),txt('();\n'),
-      txt('  count += '),P('step'),txt(';\n  '),fn('delay'),txt('('),P('interval'),txt(');\n}')],
+    code:p=>[ txt(
+`#include <Wire.h>
+#include <Adafruit_SSD1306.h>
+Adafruit_SSD1306 display(128, 64, &Wire);
+int count = 0;
+
+void setup() {
+  display.begin(SSD1306_SWITCHCAPVCC, 0x3C);
+  display.setTextColor(SSD1306_WHITE);
+}
+
+void loop() {
+  display.clearDisplay();
+  display.setCursor(0, 0);
+  display.setTextSize(1);
+  display.println("`), P('message'), txt(`");
+  display.setTextSize(3);
+  display.println(count);
+  display.display();
+  count += `), P('step'), txt(`;
+  delay(`), P('interval'), txt(`);
+}`) ],
     avr:{supported:false},
     step(p,t){ const count=Math.floor(t/p.interval)*p.step; return {oled:{message:(p.message||'').toString().toUpperCase(),count}, serial:'count = '+count}; } }
 ];
