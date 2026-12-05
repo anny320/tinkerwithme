@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#FF7F32">
 <meta property="og:title" content="Free robotics & AI activities for kids — TinkerWith_">
 <meta property="og:description" content="A robot coloring book, an AI careers crossword and a Train an AI game. Free, no sign-up.">
-<meta property="og:image" content="assets/logo.jpg">
+<meta property="og:image" content="https://tinkerwith.me/assets/og-default.jpg">
 <link rel="icon" href="assets/mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -65,12 +65,16 @@
 #buildalong-grid .fc-cover{width:100%;aspect-ratio:16/9;object-fit:cover;border:2px solid var(--ink);border-radius:8px;margin-bottom:4px}
 
 /* ── Big course cards (unified free-courses block) ── */
-.fc-courses{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
-@media(max-width:1080px){.fc-courses{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:700px){.fc-courses{grid-template-columns:1fr}}
+.fc-filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:1.3rem}
+.fc-chip{font-family:var(--font-mono);font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:8px 16px;border:2px solid var(--ink);border-radius:999px;background:var(--white);color:var(--ink);cursor:pointer;transition:transform .12s ease,background .12s ease,color .12s ease}
+.fc-chip:hover{transform:translateY(-1px)}
+.fc-chip.on{background:var(--ink);color:var(--white)}
+.fc-courses{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:1.5rem}
 .fc-course{display:flex;flex-direction:column;background:var(--white);border:2px solid var(--ink);border-radius:var(--radius-lg);box-shadow:6px 6px 0 var(--ink);overflow:hidden;text-decoration:none;color:var(--ink);transition:transform .12s ease,box-shadow .12s ease}
 .fc-course:hover{transform:translate(3px,3px);box-shadow:3px 3px 0 var(--ink)}
-.fc-course .fc-cover{width:100%;aspect-ratio:16/9;object-fit:cover;border-bottom:2px solid var(--ink);display:block;background:var(--cream)}
+.fc-course .fc-cover{position:relative;width:100%;aspect-ratio:16/9;border-bottom:2px solid var(--ink);display:block;overflow:hidden;background:var(--cream)}
+.fc-course .fc-cover .fc-mark{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:34%;max-width:72px;opacity:.24;pointer-events:none}
+.fc-course .fc-cover .fc-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .fc-course .fc-course-body{padding:1.1rem 1.25rem 1.3rem;display:flex;flex-direction:column;gap:9px;flex:1}
 .fc-course h3{font-size:21px;font-weight:600;line-height:1.15}
 .fc-course p{font-size:15px;color:var(--text-2);flex:1}
@@ -89,6 +93,16 @@
 .fc-eyebrow{font-family:var(--font-mono);font-size:12.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--orange-deep)}
 .fc-sec-head h2{font-size:clamp(24px,3.4vw,32px);font-weight:600;line-height:1.12;margin:7px 0 5px}
 .fc-sec-head p{color:var(--text-2);max-width:62ch;font-size:16px}
+.cl-callout{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;text-decoration:none;color:var(--ink);background:var(--white);border:2px solid var(--ink);border-radius:var(--radius-lg);box-shadow:5px 5px 0 var(--ink);padding:18px 22px}
+.cl-callout .cl-ic{font-size:34px;line-height:1}
+.cl-callout .cl-eyebrow{font-family:var(--font-mono);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--orange)}
+.cl-callout strong{display:block;font-size:19px;margin:3px 0 4px}
+.cl-callout .cl-sub{font-size:14.5px;color:var(--text-2)}
+.cl-callout .tw-btn{white-space:nowrap}
+@media(max-width:620px){
+  .cl-callout{grid-template-columns:auto 1fr;gap:12px 14px}
+  .cl-callout .tw-btn{grid-column:1/-1;justify-self:start;margin-top:4px}
+}
 </style>
 <script src="analytics.js"></script>
 </head>
@@ -107,8 +121,8 @@
       <div class="tw-nav-group">
         <button class="tw-nav-link tw-nav-trigger" type="button" aria-haspopup="true" aria-expanded="false">Learn <svg class="tw-nav-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         <div class="tw-nav-menu" role="menu">
-          <a class="tw-nav-sublink" role="menuitem" href="courses.html">Courses &amp; camps</a>
-          <a class="tw-nav-sublink" role="menuitem" href="learn.html">Online courses</a>
+          <a class="tw-nav-sublink" role="menuitem" href="courses.html">Book a live class or camp</a>
+          <a class="tw-nav-sublink" role="menuitem" href="learn.html">Learn online, anytime</a>
         </div>
       </div>
       <a class="tw-nav-link" href="membership.html">Membership</a>
@@ -143,6 +157,20 @@
     </nav>
   </div>
 </header>
+
+<section class="tw-section tw-section-tight">
+  <div class="tw-container">
+    <a class="cl-callout" href="circuit-lab/" data-ga="free-for-kids-circuit-lab">
+      <span class="cl-ic" aria-hidden="true">⚡</span>
+      <span>
+        <span class="cl-eyebrow">New &middot; no kit needed</span>
+        <strong>Start your first circuits in the Circuit Lab</strong>
+        <span class="cl-sub">Blink an LED, build a traffic light, write real code on a simulated Arduino &mdash; right in your browser, no board or wires. Then, when you&rsquo;re ready, build it for real.</span>
+      </span>
+      <span class="tw-btn tw-btn-orange">Open the Lab &rarr;</span>
+    </a>
+  </div>
+</section>
 
 <section class="tw-section">
   <div class="tw-container">
@@ -205,6 +233,7 @@
         <h2>Free online courses</h2>
         <p>34 hands-on build-along projects across 10 free courses &mdash; step-by-step guides, wiring diagrams and a certificate. A grown-up signs up free (no card), then you learn at your own pace, on screen or building along at home.</p>
       </div>
+      <div class="fc-filters" id="fc-filters" role="tablist" aria-label="Filter free projects by track"></div>
       <div class="fc-courses" id="free-courses-grid"><p class="loading">Loading free courses&hellip;</p></div>
     </div>
 
@@ -241,8 +270,8 @@
       <h4>Learn</h4>
       <ul>
         <li><a href="picker.html">Plan a session</a></li>
-        <li><a href="courses.html">Courses &amp; camps</a></li>
-        <li><a href="learn.html">Online courses</a></li>
+        <li><a href="courses.html">Book a live class or camp</a></li>
+        <li><a href="learn.html">Learn online, anytime</a></li>
         <li><a href="membership.html">Membership</a></li>
         <li><a href="community.html">Community</a></li>
         <li><a href="blog.html">Blog</a></li>
@@ -254,9 +283,10 @@
     <div>
       <h4>Tools</h4>
       <ul>
+        <li><a href="circuit-lab/">Circuit Lab (Arduino simulator)</a></li>
         <li><a href="picker.html">Course picker</a></li>
         <li><a href="curriculumgenerator.html">Curriculum generator</a></li>
-        <li><a href="camp-planner.html">Camp planner</a></li>
+        <li><a href="camp-planner-outsiders.html">Camp planner</a></li>
         <li><a href="coloring-book.html">Robot coloring book</a></li>
         <li><a href="ai-careers-crossword.html">AI careers crossword</a></li>
         <li><a href="train-an-ai.html">Train an AI game</a></li>
@@ -287,6 +317,8 @@ document.getElementById('yr').textContent = new Date().getFullYear();
 (async () => {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const PLACEHOLDER = 'assets/courses/free/placeholder.svg';
+  const COVER_BG = ['var(--blue-soft)', 'var(--green-soft)', 'var(--orange-soft)', '#FFF3CC'];
+  const coverBg = c => { let s = (c.slug || c.title || ''), h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return COVER_BG[h % COVER_BG.length]; };
   // Older free courses kept in the same block (branded covers, no Supabase needed).
   const CLASSICS = [
     { slug:'ai-skills-for-kids', title:'AI Skills for Kids', age_range:'7–9', cover_url:'assets/courses/free/ai-skills-for-kids.svg', summary:'How AI works, how it learns, and how to use it kindly and safely.' },
@@ -300,17 +332,40 @@ document.getElementById('yr').textContent = new Date().getFullYear();
     const r = await fetch(url, { headers: { apikey: 'sb_publishable__mlDCy3NdYIp9iRhDRfcpw_OhhsyHOT' } });
     if (r.ok) curated = await r.json();
   } catch (e) { /* show the classics regardless */ }
-  const all = curated.concat(CLASSICS);
+  // Tag each free course with a track so parents can filter AI vs Robotics.
+  const TRACKS = { 'ai-skills-for-kids':'ai','what-is-ai':'ai','robotics-101':'arduino',
+    'first-circuits-lights':'arduino','sound-sensors-signals':'arduino','machines-movement':'arduino',
+    'robots-smart-builds':'arduino','ai-creator-studio':'ai','how-ai-really-works':'ai','ai-and-your-future':'ai' };
+  const trackOf = c => TRACKS[c.slug] || (/(^|[^a-z])ai([^a-z]|$)|chatbot|artificial|creator-studio/i.test(c.slug) ? 'ai' : 'arduino');
+  const all = curated.concat(CLASSICS).map(c => ({ ...c, track: trackOf(c) }));
   const grid = document.getElementById('free-courses-grid');
   if (!grid) return;
-  grid.innerHTML = all.map(c =>
+  const card = c =>
     '<a class="fc-course" href="course.html?c=' + encodeURIComponent(c.slug) + '" data-ga="free-for-kids-course-' + esc(c.slug) + '">' +
-    '<img class="fc-cover" src="' + esc(c.cover_url || PLACEHOLDER) + '" alt="" loading="lazy">' +
+    '<div class="fc-cover" style="background:' + coverBg(c) + '">' +
+      '<img class="fc-mark" src="assets/mark.png" alt="" aria-hidden="true">' +
+      (c.cover_url ? '<img class="fc-img" src="' + esc(c.cover_url) + '" alt="" loading="lazy" onerror="this.remove()">' : '') +
+    '</div>' +
     '<div class="fc-course-body">' +
     (c.age_range ? '<span class="tag age">Ages ' + esc(c.age_range) + '</span>' : '') +
     '<h3>' + esc(c.title) + '</h3><p>' + esc(c.summary || '') + '</p>' +
-    '<span class="go">Start course &rarr;</span></div></a>'
-  ).join('');
+    '<span class="go">Start course &rarr;</span></div></a>';
+  let active = 'all';
+  const draw = () => {
+    const list = active === 'all' ? all : all.filter(c => c.track === active);
+    grid.innerHTML = list.map(card).join('') || '<p class="loading">More ' + (active === 'ai' ? 'AI' : 'robotics') + ' projects coming soon.</p>';
+    document.querySelectorAll('#fc-filters [data-f]').forEach(b => b.classList.toggle('on', b.dataset.f === active));
+  };
+  const FILTERS = [['all','All'],['ai','AI'],['arduino','Robotics']];
+  const fbar = document.getElementById('fc-filters');
+  if (fbar) {
+    fbar.innerHTML = FILTERS.map(([f,l]) => '<button class="fc-chip" type="button" role="tab" data-f="' + f + '" data-ga="free-filter-' + f + '">' + l + '</button>').join('');
+    fbar.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { active = b.dataset.f; draw(); });
+  }
+  const h = (location.hash || '').replace('#','').toLowerCase();
+  if (h === 'ai' || h === 'robotics' || h === 'arduino') active = (h === 'robotics') ? 'arduino' : h;
+  draw();
+  if (active !== 'all') { const sec = document.getElementById('courses'); if (sec) sec.scrollIntoView({ behavior:'smooth', block:'start' }); }
   if (typeof gtag === 'function') gtag('event', 'free_courses_shown', { count: all.length });
 })();
 // Live build count for the Builds Wall call-to-action.

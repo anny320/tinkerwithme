@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#FF7F32">
 <meta property="og:title" content="Tinkerwith for schools &amp; organisations">
 <meta property="og:description" content="Term programmes, holiday camps, school curriculums and online courses for classes. Ages 5–16.">
-<meta property="og:image" content="assets/logo.jpg">
+<meta property="og:image" content="https://tinkerwith.me/assets/og-default.jpg">
 <link rel="icon" href="assets/mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -43,6 +43,22 @@
 .sch-form input:invalid.touched,.sch-form select:invalid.touched{border-color:#C0392B}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .sec-h{font-size:clamp(24px,3.4vw,34px);font-weight:600;margin-bottom:1rem}
+/* Dashboard teaser */
+.dash-teaser{display:grid;grid-template-columns:.92fr 1.08fr;gap:2rem;align-items:center}
+@media(max-width:860px){.dash-teaser{grid-template-columns:1fr;gap:1.4rem}}
+.dash-teaser .lead{font-size:16px;color:var(--text-2)}
+.dash-teaser ul{list-style:none;padding:0;margin:14px 0 20px;display:grid;gap:10px}
+.dash-teaser li{position:relative;padding-left:27px;font-size:15px;color:var(--text-2)}
+.dash-teaser li::before{content:"";position:absolute;left:0;top:5px;width:15px;height:15px;border-radius:50%;background:var(--green);border:2px solid var(--ink)}
+.dash-frame{border:2px solid var(--ink);border-radius:var(--radius-lg);box-shadow:6px 6px 0 var(--ink);overflow:hidden;background:var(--white)}
+.dash-frame .bar{display:flex;gap:7px;align-items:center;padding:10px 13px;border-bottom:2px solid var(--ink);background:var(--cream)}
+.dash-frame .bar i{width:11px;height:11px;border-radius:50%;background:var(--cream-dim);border:1.5px solid var(--ink);display:block}
+.dash-frame .bar span{margin-left:8px;font-family:var(--font-mono);font-size:11px;color:var(--text-3)}
+.dash-frame .vp{position:relative;height:460px;overflow:hidden}
+@media(max-width:860px){.dash-frame .vp{height:400px}}
+.dash-frame iframe{width:100%;height:1300px;border:0;pointer-events:none}
+.dash-frame .fade{position:absolute;left:0;right:0;bottom:0;height:88px;background:linear-gradient(to bottom,rgba(255,255,255,0),var(--white));pointer-events:none}
+.dash-cap{font-size:12.5px;color:var(--text-3);margin-top:11px;font-family:var(--font-mono)}
 </style>
 
 <script src="analytics.js"></script>
@@ -62,8 +78,8 @@
       <div class="tw-nav-group">
         <button class="tw-nav-link tw-nav-trigger" type="button" aria-haspopup="true" aria-expanded="false">Learn <svg class="tw-nav-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         <div class="tw-nav-menu" role="menu">
-          <a class="tw-nav-sublink" role="menuitem" href="courses.html">Courses &amp; camps</a>
-          <a class="tw-nav-sublink" role="menuitem" href="learn.html">Online courses</a>
+          <a class="tw-nav-sublink" role="menuitem" href="courses.html">Book a live class or camp</a>
+          <a class="tw-nav-sublink" role="menuitem" href="learn.html">Learn online, anytime</a>
         </div>
       </div>
       <a class="tw-nav-link" href="membership.html">Membership</a>
@@ -91,7 +107,8 @@
     <h1 class="tw-h1" style="font-size:clamp(30px,4.8vw,48px)">Hands-on robotics &amp; AI for your learners</h1>
     <p>Term programmes, holiday camps and ready-to-teach curriculums for schools, homeschool groups, kids clubs and companies. In person in Nairobi, or online anywhere. We already work with 6 partner schools in Nairobi.</p>
     <p style="margin-top:1rem;display:flex;gap:10px;flex-wrap:wrap">
-      <a class="tw-btn tw-btn-orange" href="#enquire" data-ga="schools-hero-enquire">Plan a programme &rarr;</a>
+      <a class="tw-btn tw-btn-orange" href="group-quote.html" data-ga="schools-hero-quote">Build a session &amp; get a quote &rarr;</a>
+      <a class="tw-btn tw-btn-white" style="color:var(--ink)" href="#enquire" data-ga="schools-hero-enquire">Plan a programme</a>
       <a class="tw-btn tw-btn-white" style="color:var(--ink)" href="https://wa.me/254117784724?text=Hi%20Anne%2C%20I%27d%20like%20to%20talk%20about%20a%20Tinkerwith%20programme%20for%20our%20school." target="_blank" rel="noopener" data-ga="schools-hero-wa">WhatsApp Anne</a>
     </p>
   </div>
@@ -131,6 +148,35 @@
 
 <section class="tw-section tw-section-tight">
   <div class="tw-container">
+    <h2 class="sec-h">See every learner&rsquo;s progress</h2>
+    <div class="dash-teaser">
+      <div>
+        <p class="lead">Enrol a class in our online courses and you get a live dashboard &mdash; no spreadsheets. Know who&rsquo;s active, who needs a nudge, and how the class is doing.</p>
+        <ul>
+          <li>Seats used, active learners this week, lessons completed and quiz averages at a glance</li>
+          <li>A learner-by-learner view that flags anyone who&rsquo;s stuck</li>
+          <li>Per-course completion, so you see what&rsquo;s landing</li>
+          <li>Export to CSV, print a termly report, or embed it in your own portal</li>
+        </ul>
+        <a class="tw-btn tw-btn-orange" href="school-dashboard.html?demo=1" target="_blank" rel="noopener" data-ga="schools-dash-preview">Preview the dashboard &rarr;</a>
+        <a class="tw-btn tw-btn-white" style="color:var(--ink);margin-left:8px" href="school-dashboard.html" data-ga="schools-dash-login">Teacher login &rarr;</a>
+      </div>
+      <div>
+        <div class="dash-frame" aria-hidden="true">
+          <div class="bar"><i></i><i></i><i></i><span>tinkerwith.me/school-dashboard</span></div>
+          <div class="vp">
+            <iframe src="school-dashboard.html?embed=1" title="Tinkerwith school dashboard preview" loading="lazy" scrolling="no" tabindex="-1"></iframe>
+            <div class="fade"></div>
+          </div>
+        </div>
+        <p class="dash-cap">Live sample &middot; shows your real class data once they&rsquo;re enrolled</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="tw-section tw-section-tight">
+  <div class="tw-container">
     <h2 class="sec-h">How it works</h2>
     <div class="how">
       <div><strong>1. Tell us about your learners</strong><p>Ages, group size, the term or dates you have in mind, and what you&rsquo;d like them to learn. Use the form below or WhatsApp.</p></div>
@@ -156,6 +202,7 @@
   <div class="tw-container">
     <h2 class="sec-h">Plan a programme</h2>
     <p style="margin:-0.4rem 0 1.2rem;color:var(--text-2)">Tell us a little about your learners and we&rsquo;ll come back with a plan and a quote.</p>
+    <p style="margin:-0.6rem 0 1.4rem"><a class="tw-link-arrow" href="group-quote.html" id="sch-quote" data-ga="schools-enquire-quote">Prefer a price right now? Build an instant quote &rarr;</a></p>
     <form class="sch-form" id="sch-form" novalidate>
       <label class="field-in">School or organisation <input name="organisation" required maxlength="80" autocomplete="organization"></label>
       <label class="field-in">Type
@@ -199,8 +246,8 @@
       <h4>Learn</h4>
       <ul>
         <li><a href="picker.html">Plan a session</a></li>
-        <li><a href="courses.html">Courses &amp; camps</a></li>
-        <li><a href="learn.html">Online courses</a></li>
+        <li><a href="courses.html">Book a live class or camp</a></li>
+        <li><a href="learn.html">Learn online, anytime</a></li>
         <li><a href="membership.html">Membership</a></li>
         <li><a href="community.html">Community</a></li>
         <li><a href="blog.html">Blog</a></li>
@@ -212,9 +259,10 @@
     <div>
       <h4>Tools</h4>
       <ul>
+        <li><a href="circuit-lab/">Circuit Lab (Arduino simulator)</a></li>
         <li><a href="picker.html">Course picker</a></li>
         <li><a href="curriculumgenerator.html">Curriculum generator</a></li>
-        <li><a href="camp-planner.html">Camp planner</a></li>
+        <li><a href="camp-planner-outsiders.html">Camp planner</a></li>
         <li><a href="coloring-book.html">Robot coloring book</a></li>
         <li><a href="ai-careers-crossword.html">AI careers crossword</a></li>
         <li><a href="train-an-ai.html">Train an AI game</a></li>
@@ -249,6 +297,21 @@
     `Organisation: ${p.extras.organisation}\nContact: ${p.parent_name}${p.extras.role ? ' (' + p.extras.role + ')' : ''}\n` +
     `Learners: ${p.extras.learners || '?'}, ages ${p.child_age}\nInterested in: ${p.courses.map(c => c.title).join(', ')}\n` +
     `When: ${p.preferred_dates}\n${p.message ? '\n' + p.message : ''}`;
+  // Hand-off to the group quote builder, carrying whatever's typed so far.
+  const quoteLink = document.getElementById('sch-quote');
+  if (quoteLink) quoteLink.addEventListener('click', ev => {
+    const typeMap = { 'School': 'school', 'Homeschool group': 'homeschool', 'Hotel, resort or estate': 'hotel', 'Company': 'company' };
+    const q = new URLSearchParams();
+    if (typeMap[f.type.value]) q.set('aud', typeMap[f.type.value]);
+    if (f.organisation.value.trim()) q.set('org', f.organisation.value.trim());
+    if (f.name.value.trim()) q.set('name', f.name.value.trim());
+    if (f.email.value.trim()) q.set('email', f.email.value.trim());
+    if (f.whatsapp.value.trim()) q.set('phone', f.whatsapp.value.trim());
+    if (f.learners.value) q.set('kids', f.learners.value);
+    if (f.dates.value.trim()) q.set('dates', f.dates.value.trim());
+    const s = q.toString();
+    if (s) { ev.preventDefault(); location.href = 'group-quote.html?' + s; }
+  });
   f.onsubmit = async e => {
     e.preventDefault();
     f.querySelectorAll('[required]').forEach(i => i.classList.add('touched'));

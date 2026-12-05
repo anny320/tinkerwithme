@@ -1,0 +1,1023 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tinkerwith_ · Circuit Lab</title>
+<meta name="description" content="A free browser Arduino Uno R3 simulator for kids. Guided mode: change the numbers. Code mode: write real C++, compiled by our backend and run live on a simulated Uno R3. LEDs, RGB, servo, potentiometer, buzzer and OLED.">
+<link rel="canonical" href="https://tinkerwith.me/circuit-lab/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tinkerwith_">
+<meta property="og:title" content="Circuit Lab — build an Arduino in your browser">
+<meta property="og:description" content="A free browser Arduino Uno R3 simulator for kids. Blink LEDs, mix RGB, drive a robot, read sensors — then build it for real.">
+<meta property="og:url" content="https://tinkerwith.me/circuit-lab/">
+<meta property="og:image" content="https://tinkerwith.me/circuit-lab/previews/overview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Circuit Lab — build an Arduino in your browser">
+<meta name="twitter:description" content="Free browser Arduino simulator for young makers — then build it for real.">
+<meta name="twitter:image" content="https://tinkerwith.me/circuit-lab/previews/overview.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<!-- Code editor (optional, degrades to a plain textarea if blocked) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<style>
+  :root{
+    --orange:#FF7F32;--orange-deep:#E0641B;--orange-soft:#FFEDE0;
+    --green:#84BD00;--green-deep:#5E8700;--green-soft:#F0F7DE;
+    --blue:#004C97;--blue-soft:#E2EBF5;
+    --ink:#220111;--ink-deep:#160009;
+    --cream:#F7F3F0;--cream-dim:#EDE6E0;--white:#fff;
+    --text:#220111;--text-2:#5A4A50;--text-3:#A89E97;
+    --border:rgba(34,1,17,0.10);--border-strong:rgba(34,1,17,0.20);
+    --font-display:'Jost','Futura','Century Gothic',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    --font-mono:'Space Mono','SFMono-Regular',Menlo,Consolas,monospace;
+    --radius:18px;--radius-sm:12px;--radius-pill:99px;
+    --shadow:0 1px 2px rgba(34,1,17,.04),0 10px 28px -14px rgba(34,1,17,.20);
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:var(--font-display);background:var(--cream);color:var(--text);line-height:1.5;-webkit-font-smoothing:antialiased}
+
+  .nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:12px 16px;background:var(--ink)}
+  .nav a.brand{color:#fff;text-decoration:none;font-weight:700;font-size:15px;letter-spacing:.2px}
+  .nav a.back{color:rgba(255,255,255,.8);text-decoration:none;font-size:13px;font-weight:500}
+  .nav a.back:hover{color:#fff}
+
+  .hero{padding:28px 16px 8px;max-width:1180px;margin:0 auto}
+  .kicker{display:inline-flex;gap:6px;align-items:center;background:var(--orange-soft);color:var(--orange-deep);font-weight:700;font-size:12px;letter-spacing:.6px;text-transform:uppercase;padding:5px 12px;border-radius:var(--radius-pill)}
+  h1{font-size:clamp(28px,5vw,44px);font-weight:700;line-height:1.05;margin:12px 0 8px}
+  .hero p{color:var(--text-2);max-width:62ch;font-size:16px}
+
+  .lessons{max-width:1180px;margin:18px auto 0;padding:0 16px;display:flex;gap:10px;flex-wrap:wrap}
+  .lesson-btn{border:1.5px solid var(--border-strong);background:var(--white);color:var(--text);font-family:var(--font-display);font-weight:600;font-size:14px;padding:9px 16px;border-radius:var(--radius-pill);cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:8px}
+  .lesson-btn:hover{border-color:var(--orange);transform:translateY(-1px)}
+  .lesson-btn.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .lesson-btn .dot{width:9px;height:9px;border-radius:50%;background:var(--orange)}
+  .lesson-btn.active .dot{background:var(--green)}
+
+  .stage{max-width:1180px;margin:18px auto 48px;padding:0 16px;display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+  @media(max-width:860px){.stage{grid-template-columns:1fr}}
+
+  .panel{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);background:linear-gradient(0deg,var(--cream),var(--white));flex-wrap:wrap}
+  .panel-head h2{font-size:14px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--text-2)}
+  .panel-body{padding:16px}
+
+  #scene{width:100%;height:auto;display:block;background:radial-gradient(120% 120% at 50% 0%,#fbf8f5,#efe9e4);border-radius:var(--radius-sm);touch-action:none}
+  .lesson-blurb{margin-top:14px;font-size:14px;color:var(--text-2);background:var(--blue-soft);border-radius:var(--radius-sm);padding:12px 14px;border-left:3px solid var(--blue)}
+  .lesson-blurb b{color:var(--blue)}
+
+  .controls{display:flex;gap:10px;align-items:center}
+  .btn{font-family:var(--font-display);font-weight:700;font-size:13px;border:none;border-radius:var(--radius-pill);padding:8px 16px;cursor:pointer;transition:transform .12s,filter .15s;display:inline-flex;align-items:center;gap:7px}
+  .btn:active{transform:scale(.96)}
+  .btn:disabled{opacity:.55;cursor:default}
+  .btn-run{background:var(--green);color:#fff}
+  .btn-run.paused{background:var(--orange)}
+  .btn-reset{background:var(--cream-dim);color:var(--text)}
+  .btn-compile{background:var(--orange);color:#fff}
+
+  /* Mode toggle (segmented) */
+  .mode-toggle{display:inline-flex;background:var(--cream-dim);border-radius:var(--radius-pill);padding:3px}
+  .mode-toggle button{font-family:var(--font-display);font-weight:700;font-size:13px;border:none;background:transparent;color:var(--text-2);padding:6px 14px;border-radius:var(--radius-pill);cursor:pointer;display:flex;align-items:center;gap:6px}
+  .mode-toggle button.on{background:var(--white);color:var(--ink);box-shadow:var(--shadow)}
+
+  .code-wrap{background:#1b0d14;border-radius:var(--radius-sm);padding:16px 14px;overflow-x:auto}
+  pre.code{font-family:var(--font-mono);font-size:13px;line-height:1.75;color:#e9dfe4;white-space:pre;margin:0;tab-size:2}
+  .code .kw{color:#ff9d5c}.code .fn{color:#9fd356}.code .cm{color:#7c6670;font-style:italic}.code .str{color:#ffd48a}
+  .val-input{font-family:var(--font-mono);font-size:13px;font-weight:700;color:#1b0d14;background:#ffd48a;border:none;border-radius:6px;padding:1px 7px;width:6.5ch;text-align:center;cursor:pointer;outline:2px solid transparent;transition:outline .12s;-moz-appearance:textfield;appearance:textfield}
+  .val-input::-webkit-outer-spin-button,.val-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .val-input.text{width:auto;min-width:8ch}
+  .val-input:focus{outline:2px solid var(--green)}
+
+  .params,.inputs-wrap{margin-top:16px;display:grid;gap:14px}
+  .inputs-wrap{margin-top:14px;padding:12px 14px;background:var(--green-soft);border-radius:var(--radius-sm)}
+  .inputs-title{font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--green-deep)}
+  .param{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
+  .param label{font-size:13px;font-weight:600;color:var(--text)}
+  .param .pval{font-family:var(--font-mono);font-size:13px;font-weight:700;color:var(--orange-deep);text-align:right}
+  .param input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--orange);height:22px}
+  .param input[type=text]{grid-column:1/-1;font-family:var(--font-mono);font-size:14px;padding:8px 10px;border:1.5px solid var(--border-strong);border-radius:var(--radius-sm)}
+
+  /* Code editor */
+  .editor-host{border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden}
+  .CodeMirror{height:300px;font-family:var(--font-mono);font-size:13px}
+  textarea.code-fallback{width:100%;height:300px;font-family:var(--font-mono);font-size:13px;line-height:1.6;padding:12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:#1b0d14;color:#e9dfe4;resize:vertical}
+  .editor-bar{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+  .status{font-family:var(--font-mono);font-size:12.5px;padding:8px 12px;border-radius:var(--radius-sm);flex:1;min-width:180px}
+  .status.idle{background:var(--cream-dim);color:var(--text-2)}
+  .status.work{background:var(--orange-soft);color:var(--orange-deep)}
+  .status.ok{background:var(--green-soft);color:var(--green-deep)}
+  .status.err{background:#fde8e8;color:#b42318}
+
+  .hint{font-size:12.5px;color:var(--text-3);margin-top:16px}
+  .serial{margin-top:12px;background:#0f0a0c;border-radius:var(--radius-sm);padding:10px 12px;font-family:var(--font-mono);font-size:12px;color:#9fd356;min-height:40px;max-height:90px;overflow-y:auto}
+  .serial .muted{color:#5f5057}
+  .footer{max-width:1180px;margin:0 auto;padding:24px 16px 40px;color:var(--text-3);font-size:13px;text-align:center}
+  .footer a{color:var(--orange-deep)}
+
+  /* Export / share modal */
+  .modal{position:fixed;inset:0;background:rgba(34,1,17,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+  .modal-card{position:relative;background:var(--white);border-radius:var(--radius);box-shadow:0 26px 56px -20px rgba(34,1,17,.5);max-width:460px;width:100%;padding:24px}
+  .modal-card h3{font-size:20px;font-weight:700;margin-bottom:4px}
+  .modal-card .sub{font-size:13px;color:var(--text-2);margin-bottom:16px}
+  .modal-card label{display:block;font-size:11px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--text-3);margin-bottom:6px}
+  .modal-card input{width:100%;font-family:var(--font-display);font-size:15px;padding:10px 12px;border:1.5px solid var(--border-strong);border-radius:var(--radius-sm);margin-bottom:16px}
+  .export-actions{display:grid;gap:10px}
+  .export-actions button{font-family:var(--font-display);font-weight:700;font-size:14px;text-align:left;padding:12px 14px;border:1.5px solid var(--border-strong);background:var(--white);color:var(--text);border-radius:var(--radius-sm);cursor:pointer;transition:all .12s}
+  .export-actions button:hover{border-color:var(--orange);transform:translateY(-1px)}
+  .export-actions button.primary{background:var(--orange);color:#fff;border-color:var(--orange)}
+  .modal-close{position:absolute;top:12px;right:14px;background:none;border:none;font-size:18px;line-height:1;cursor:pointer;color:var(--text-3)}
+  .ex-note{font-size:12.5px;color:var(--green-deep);margin-top:12px;min-height:16px}
+  .choice-btn{font-family:var(--font-display);font-weight:700;font-size:13px;border:1.5px solid var(--border-strong);background:var(--white);color:var(--text);padding:7px 12px;border-radius:var(--radius-pill);cursor:pointer;transition:all .12s}
+  .choice-btn:hover{border-color:var(--orange)}
+  .choice-btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .share-block{margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
+  .share-title{font-size:11px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--text-3);margin-bottom:8px}
+  .share-native{width:100%;font-family:var(--font-display);font-weight:700;font-size:14px;border:none;background:var(--green);color:#fff;border-radius:var(--radius-sm);padding:11px;cursor:pointer;margin-bottom:8px}
+  .share-row{display:flex;gap:8px;flex-wrap:wrap}
+  .share-btn{flex:1;min-width:80px;font-family:var(--font-display);font-weight:700;font-size:13px;border:1.5px solid var(--border-strong);background:var(--white);color:var(--text);border-radius:var(--radius-sm);padding:9px 10px;cursor:pointer;transition:all .12s}
+  .share-btn:hover{border-color:var(--orange);transform:translateY(-1px)}
+  .share-btn[data-net=wa]{color:#128C7E}.share-btn[data-net=x]{color:#111}.share-btn[data-net=fb]{color:#1877F2}
+  .hidden{display:none !important}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="brand" href="/">Tinkerwith_</a>
+  <a class="back" href="/courses.html#arduino">← All Arduino courses</a>
+</nav>
+
+<header class="hero">
+  <span class="kicker">Circuit Lab · Arduino Uno R3 · Free</span>
+  <h1>Build an Arduino circuit in your browser</h1>
+  <p><b>Guided</b> mode: tap the yellow numbers (or drag the knob) to change the project. <b>Code</b> mode: write real C++, compile it on our backend, and watch it run on a simulated Uno R3. Parts so far: LED, RGB LED, button, servo, potentiometer, buzzer, light / motion / distance / temperature sensors and OLED — the same sketches flash onto a real Uno R3.</p>
+</header>
+
+<div class="lessons" id="lessons"></div>
+
+<!-- ── Checkpoint: celebrate + record a build, nudge to the Club ── -->
+<style>
+  .tw-ck{max-width:1180px;margin:12px auto 0;padding:0 16px}
+  .tw-ck-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--white);border:1.5px solid var(--border-strong);border-radius:var(--radius-sm,12px);padding:10px 14px}
+  .tw-ck-btn{font-family:var(--font-display);font-weight:700;font-size:14px;border:2px solid var(--ink);background:var(--green,#8BD450);color:var(--ink);border-radius:var(--radius-pill,99px);padding:9px 18px;cursor:pointer;transition:transform .12s,filter .12s}
+  .tw-ck-btn:hover{transform:translateY(-1px);filter:brightness(1.05)}
+  .tw-ck-btn.is-done{background:var(--white);color:var(--text-2)}
+  .tw-ck-count{font-family:var(--font-mono,monospace);font-size:12.5px;font-weight:700;color:var(--text-2)}
+  .tw-ck-bar{flex:1;min-width:120px;height:9px;background:var(--blue-soft,#e7eefc);border:1.5px solid var(--border-strong);border-radius:99px;overflow:hidden}
+  .tw-ck-bar i{display:block;height:100%;width:0;background:var(--orange);transition:width .4s}
+  .tw-ck-nudge{margin-top:10px;font-size:14px;line-height:1.5;background:var(--ink);color:#fff;border-radius:var(--radius-sm,12px);padding:11px 15px}
+  .tw-ck-nudge b{color:#FFD23F}
+  .tw-ck-nudge a{color:#fff;font-weight:700;white-space:nowrap}
+  .lesson-btn.done .dot{background:var(--green,#8BD450)}
+  .lesson-btn.done::after{content:'✓';font-weight:800;color:var(--green-deep,#5E8700);margin-left:2px}
+  .lesson-btn.active.done::after{color:#fff}
+  .tw-ck-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(140px);background:var(--ink);color:#fff;font-weight:700;font-size:14px;padding:12px 20px;border-radius:99px;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;transition:transform .3s,opacity .3s;z-index:60}
+  .tw-ck-toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+  @media(prefers-reduced-motion:reduce){.tw-ck-bar i,.tw-ck-toast{transition:none}}
+</style>
+<div class="tw-ck" id="twCheckpoint" hidden>
+  <div class="tw-ck-row">
+    <button class="tw-ck-btn" id="twCkBtn" type="button">🎉 I built it!</button>
+    <span class="tw-ck-count" id="twCkCount">0 built</span>
+    <div class="tw-ck-bar" aria-hidden="true"><i id="twCkFill"></i></div>
+  </div>
+  <div class="tw-ck-nudge" id="twCkNudge" hidden>🎉 <b>Nice — you're building!</b> Ready to build live with a Kenyan trainer and show off what you make? <a href="/membership.html">Join the Club →</a></div>
+</div>
+<div class="tw-ck-toast" id="twCkToast" role="status" aria-live="polite"></div>
+
+<main class="stage">
+  <!-- LEFT: live circuit -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Live circuit · Uno R3</h2>
+      <div class="controls">
+        <button class="btn btn-run" id="runBtn">▶ Running</button>
+        <button class="btn btn-reset" id="resetBtn">↺ Reset</button>
+        <button class="btn btn-reset" id="exportBtn">⤴ Export</button>
+      </div>
+    </div>
+    <div class="panel-body">
+      <svg id="scene" viewBox="0 0 520 340" role="img" aria-label="Arduino Uno R3 circuit">
+        <rect x="40" y="210" width="440" height="110" rx="10" fill="#f3ead9" stroke="#d8c9a8"/>
+        <line x1="40" y1="238" x2="480" y2="238" stroke="#e05b5b" stroke-width="2" opacity=".5"/>
+        <line x1="40" y1="292" x2="480" y2="292" stroke="#3b6fd4" stroke-width="2" opacity=".5"/>
+
+        <rect x="150" y="26" width="220" height="150" rx="12" fill="#0b6b6b" stroke="#064d4d"/>
+        <rect x="150" y="26" width="220" height="150" rx="12" fill="none" stroke="#2fd3d3" stroke-width="1" opacity=".25"/>
+        <rect x="168" y="44" width="62" height="34" rx="4" fill="#0a3a3a"/>
+        <text x="199" y="65" fill="#7fe8e8" font-size="9" font-family="monospace" text-anchor="middle">UNO R3</text>
+        <rect x="300" y="50" width="50" height="50" rx="3" fill="#111"/>
+        <text x="325" y="80" fill="#555" font-size="6.5" font-family="monospace" text-anchor="middle">ATmega328P</text>
+        <rect x="134" y="52" width="22" height="30" rx="2" fill="#bbb"/>
+        <text x="360" y="40" fill="#bdeeee" font-size="8" font-family="monospace" text-anchor="end">DIGITAL ~</text>
+
+        <g id="ledBoard"><circle cx="330" cy="120" r="7" fill="#3a1f10"/><text x="330" y="142" fill="#bdeeee" font-size="8" font-family="monospace" text-anchor="middle">L</text></g>
+
+        <path id="wireRed" d="M360,150 C400,180 420,190 420,238" fill="none" stroke="#e05b5b" stroke-width="3" opacity=".7"/>
+        <path id="wireYellow" d="M345,150 C370,185 350,195 350,238" fill="none" stroke="#f0b429" stroke-width="3" opacity=".7"/>
+        <path id="wireGreen" d="M330,150 C300,185 280,195 280,238" fill="none" stroke="#84BD00" stroke-width="3" opacity=".7"/>
+
+        <g id="ledRed" class="ext-led"><circle cx="420" cy="238" r="12" fill="#5a1414"/></g>
+        <g id="ledYellow" class="ext-led"><circle cx="350" cy="238" r="12" fill="#5a4a14"/></g>
+        <g id="ledGreen" class="ext-led"><circle cx="280" cy="238" r="12" fill="#2d4d14"/></g>
+
+        <!-- RGB LED -->
+        <g id="rgbLed">
+          <circle id="rgbDot" cx="250" cy="256" r="18" fill="#3a1f10"/>
+          <text x="250" y="300" fill="#8a7d84" font-size="8" font-family="monospace" text-anchor="middle">RGB LED</text>
+        </g>
+
+        <!-- Servo -->
+        <g id="servo">
+          <rect x="290" y="226" width="92" height="62" rx="6" fill="#1f6feb" stroke="#1550b0"/>
+          <text x="336" y="282" fill="#cfe0ff" font-size="8" font-family="monospace" text-anchor="middle">SERVO</text>
+          <circle cx="336" cy="250" r="6" fill="#0d3a8a"/>
+          <g id="servoArm"><rect x="332" y="212" width="8" height="42" rx="3" fill="#ffd21f" stroke="#caa400"/></g>
+        </g>
+
+        <!-- Buzzer -->
+        <g id="buzzer">
+          <circle cx="250" cy="258" r="22" fill="#111" stroke="#333"/>
+          <circle cx="250" cy="258" r="8" fill="#2a2a2a"/>
+          <text x="250" y="262" fill="#888" font-size="11" text-anchor="middle">+</text>
+          <g id="buzzWaves" opacity="0" stroke="#84BD00" fill="none" stroke-width="2" stroke-linecap="round">
+            <path d="M276 248 q7 10 0 20"/>
+            <path d="M283 243 q11 15 0 30"/>
+            <path d="M290 238 q15 20 0 40"/>
+          </g>
+          <text x="250" y="300" fill="#8a7d84" font-size="8" font-family="monospace" text-anchor="middle">PIEZO BUZZER</text>
+        </g>
+
+        <!-- Potentiometer (draggable knob) -->
+        <g id="pot">
+          <circle cx="115" cy="262" r="30" fill="#2a2a2a" stroke="#555"/>
+          <circle cx="115" cy="262" r="22" fill="#3a3a3a"/>
+          <g id="potInd"><line x1="115" y1="262" x2="115" y2="240" stroke="#ffd21f" stroke-width="4" stroke-linecap="round"/></g>
+          <circle id="potHit" cx="115" cy="262" r="34" fill="transparent" style="cursor:grab"/>
+          <text x="115" y="312" fill="#8a7d84" font-size="8" font-family="monospace" text-anchor="middle">POTENTIOMETER</text>
+        </g>
+
+        <!-- Push button -->
+        <g id="button">
+          <rect x="150" y="242" width="52" height="40" rx="6" fill="#2a2a2a" stroke="#555"/>
+          <g id="pushCap"><circle cx="176" cy="258" r="13" fill="#c0392b" stroke="#7d2018"/></g>
+          <circle id="pushHit" cx="176" cy="262" r="26" fill="transparent" style="cursor:pointer"/>
+          <text x="176" y="302" fill="#8a7d84" font-size="8" font-family="monospace" text-anchor="middle">BUTTON</text>
+        </g>
+
+        <!-- Dice -->
+        <g id="dice">
+          <rect x="250" y="222" width="66" height="66" rx="10" fill="#fdfdfd" stroke="#d8c9a8"/>
+          <circle id="pTL" cx="267" cy="239" r="6" fill="#220111"/>
+          <circle id="pTR" cx="299" cy="239" r="6" fill="#220111"/>
+          <circle id="pML" cx="267" cy="255" r="6" fill="#220111"/>
+          <circle id="pC"  cx="283" cy="255" r="6" fill="#220111"/>
+          <circle id="pMR" cx="299" cy="255" r="6" fill="#220111"/>
+          <circle id="pBL" cx="267" cy="271" r="6" fill="#220111"/>
+          <circle id="pBR" cx="299" cy="271" r="6" fill="#220111"/>
+          <text x="283" y="306" fill="#8a7d84" font-size="8" font-family="monospace" text-anchor="middle">DICE</text>
+        </g>
+
+        <!-- Photoresistor (LDR) -->
+        <g id="ldr">
+          <circle cx="118" cy="256" r="20" fill="#e9d8a6" stroke="#b8a46a"/>
+          <path d="M106 256 q6 -9 12 0 q6 9 12 0" fill="none" stroke="#7a5c1e" stroke-width="2"/>
+          <text x="118" y="300" fill="#8a7d84" font-size="8" font-family="monospace" text-anchor="middle">LIGHT (LDR)</text>
+        </g>
+
+        <!-- PIR motion sensor -->
+        <g id="pir">
+          <rect x="96" y="238" width="48" height="40" rx="6" fill="#0b6b6b" stroke="#064d4d"/>
+          <circle cx="120" cy="252" r="14" fill="#eee" stroke="#ccc"/>
+          <circle cx="120" cy="252" r="9" fill="#dfeffb" opacity="0.6"/>
+          <text x="120" y="300" fill="#8a7d84" font-size="8" font-family="monospace" text-anchor="middle">PIR MOTION</text>
+        </g>
+
+        <!-- Ultrasonic HC-SR04 -->
+        <g id="ultrasonic">
+          <rect x="70" y="236" width="86" height="40" rx="6" fill="#1550b0" stroke="#0d3a8a"/>
+          <circle cx="92" cy="256" r="14" fill="#222" stroke="#444"/><circle cx="92" cy="256" r="8" fill="#333"/>
+          <circle cx="134" cy="256" r="14" fill="#222" stroke="#444"/><circle cx="134" cy="256" r="8" fill="#333"/>
+          <rect id="usObject" x="307" y="240" width="16" height="36" rx="3" fill="#e0641b"/>
+          <text id="usDist" x="311" y="232" fill="#5A4A50" font-size="9" font-family="monospace">100cm</text>
+          <text x="113" y="300" fill="#8a7d84" font-size="8" font-family="monospace" text-anchor="middle">ULTRASONIC</text>
+        </g>
+
+        <!-- DHT11 temp/humidity -->
+        <g id="dht">
+          <rect x="330" y="230" width="44" height="58" rx="5" fill="#2f78d6" stroke="#1550b0"/>
+          <rect x="336" y="236" width="32" height="20" rx="2" fill="#1b4f92"/>
+          <circle cx="344" cy="246" r="2" fill="#bcd4f5"/><circle cx="352" cy="250" r="2" fill="#bcd4f5"/><circle cx="360" cy="244" r="2" fill="#bcd4f5"/>
+          <text x="352" y="302" fill="#8a7d84" font-size="8" font-family="monospace" text-anchor="middle">DHT11</text>
+        </g>
+
+        <!-- Robot floor (covers the breadboard for driving lessons) -->
+        <g id="robotFloor"><rect x="44" y="212" width="432" height="106" rx="8" fill="#eef3e3" stroke="#cdd9b5"/></g>
+
+        <!-- Obstacle wall -->
+        <g id="obstacle">
+          <rect id="obstacleWall" x="420" y="224" width="12" height="82" rx="3" fill="#b42318"/>
+          <text x="426" y="232" fill="#8a7d84" font-size="8" font-family="monospace" text-anchor="middle">WALL</text>
+        </g>
+
+        <!-- Robot car (drawn facing +x; positioned by JS) -->
+        <g id="robot">
+          <rect x="-20" y="-13" width="40" height="26" rx="4" fill="#0b6b6b" stroke="#064d4d"/>
+          <rect x="-20" y="-17" width="12" height="6" rx="2" fill="#222"/><rect x="8" y="-17" width="12" height="6" rx="2" fill="#222"/>
+          <rect x="-20" y="11" width="12" height="6" rx="2" fill="#222"/><rect x="8" y="11" width="12" height="6" rx="2" fill="#222"/>
+          <polygon points="20,-7 30,0 20,7" fill="#ffd21f"/>
+        </g>
+
+        <!-- L298N motor driver -->
+        <g id="l298n">
+          <rect x="140" y="226" width="96" height="58" rx="6" fill="#1b7a3a" stroke="#0f5527"/>
+          <rect x="150" y="234" width="30" height="20" rx="2" fill="#0d4a22"/>
+          <text x="188" y="262" fill="#cfeedd" font-size="9" font-family="monospace" text-anchor="middle">L298N</text>
+          <circle cx="150" cy="276" r="2.5" fill="#d9c43a"/><circle cx="160" cy="276" r="2.5" fill="#d9c43a"/><circle cx="170" cy="276" r="2.5" fill="#d9c43a"/><circle cx="180" cy="276" r="2.5" fill="#d9c43a"/>
+          <text x="188" y="302" fill="#8a7d84" font-size="8" font-family="monospace" text-anchor="middle">MOTOR DRIVER</text>
+        </g>
+
+        <!-- DC motor -->
+        <g id="motorA">
+          <circle cx="360" cy="256" r="26" fill="#2a2a2a" stroke="#555"/>
+          <circle cx="360" cy="256" r="20" fill="#3a3a3a"/>
+          <g id="mArotor"><rect x="357" y="236" width="6" height="40" rx="2" fill="#ffd21f"/></g>
+          <circle cx="360" cy="256" r="4" fill="#666"/>
+          <text x="360" y="300" fill="#8a7d84" font-size="8" font-family="monospace" text-anchor="middle">DC MOTOR</text>
+        </g>
+
+        <!-- OLED -->
+        <g id="oledWrap">
+          <rect x="52" y="214" width="150" height="86" rx="6" fill="#111"/>
+          <foreignObject x="60" y="222" width="134" height="70">
+            <canvas xmlns="http://www.w3.org/1999/xhtml" id="oled" width="128" height="64" style="width:134px;height:70px;image-rendering:pixelated;border-radius:3px;background:#001018"></canvas>
+          </foreignObject>
+          <text x="127" y="314" fill="#8a7d84" font-size="8" font-family="monospace" text-anchor="middle">SSD1306 OLED · 128×64</text>
+        </g>
+      </svg>
+
+      <div class="inputs-wrap" id="inputsWrap" style="display:none"></div>
+      <div class="serial" id="serial"><span class="muted">Serial Monitor</span></div>
+      <div class="lesson-blurb" id="blurb"></div>
+    </div>
+  </section>
+
+  <!-- RIGHT: code (guided OR editor) -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Your Arduino code</h2>
+      <div class="mode-toggle" id="modeToggle">
+        <button data-mode="guided" class="on">🧩 Guided</button>
+        <button data-mode="code">⌨ Code</button>
+      </div>
+    </div>
+    <div class="panel-body">
+      <!-- GUIDED -->
+      <div id="guidedView">
+        <div class="code-wrap"><pre class="code" id="code"></pre></div>
+        <div class="params" id="params"></div>
+        <p class="hint" id="guidedHint">Tip: the yellow boxes in the code and the sliders below are the same values — change either one.</p>
+      </div>
+
+      <!-- CODE -->
+      <div id="codeView" class="hidden">
+        <div class="editor-host"><textarea id="editor" class="code-fallback" spellcheck="false"></textarea></div>
+        <div class="editor-bar">
+          <button class="btn btn-compile" id="compileBtn">▶ Compile &amp; Run</button>
+          <button class="btn btn-reset" id="revertBtn">↺ Reset code</button>
+          <span class="status idle" id="status">Ready. Edit the sketch, then Compile &amp; Run.</span>
+        </div>
+        <p class="hint" id="backendHint"></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Export / share -->
+<div id="exportModal" class="modal hidden">
+  <div class="modal-card">
+    <button class="modal-close" id="exClose" aria-label="Close">✕</button>
+    <h3>Export / Share your build</h3>
+    <p class="sub">Take your sketch to a real Arduino, or save a build sheet to show off. 100% free — no account needed.</p>
+    <label for="buildName">Your name (optional — for the build sheet)</label>
+    <input id="buildName" type="text" maxlength="40" placeholder="e.g. Amina" autocomplete="off">
+    <div class="export-actions">
+      <button id="exCopy">📋 Copy code to clipboard</button>
+      <button id="exIno">⬇ Download .ino (open in Arduino IDE)</button>
+      <button id="exArduino">🔗 Open in Arduino Web Editor</button>
+      <button id="exPdf" class="primary">📄 Export PDF build sheet</button>
+    </div>
+    <div class="share-block">
+      <div class="share-title">Share your build</div>
+      <button id="exShareNative" class="share-native hidden">📲 Share…</button>
+      <div class="share-row">
+        <button id="exWA" class="share-btn" data-net="wa">WhatsApp</button>
+        <button id="exX" class="share-btn" data-net="x">X</button>
+        <button id="exFB" class="share-btn" data-net="fb">Facebook</button>
+        <button id="exLink" class="share-btn">🔗 Copy link</button>
+      </div>
+    </div>
+    <p class="ex-note" id="exNote"></p>
+  </div>
+</div>
+
+<footer class="footer">
+  Circuit Lab is a free teaching tool from <a href="/">Tinkerwith_</a> — a complement to hands-on building, not a replacement. Guided mode runs fully offline; Code mode compiles real C++ for the Arduino Uno R3.
+</footer>
+
+<!-- Editor + simulator libs (optional; page works without them) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
+<script src="lessons.js"></script>
+
+<script>
+"use strict";
+/* ═══════════════════════════════════════════════════════════════
+   Circuit Lab — Arduino Uno R3 teaching simulator
+   • Guided mode: pre-baked lessons, kids edit the numbers / drag the
+     knob (fully offline — the "behaviour engine").
+   • Code mode:   real C++ editor → compile on the backend → run live
+     on a simulated ATmega328P (avr8js).
+   Components: LED, RGB LED, servo, potentiometer, buzzer, OLED.
+   ─────────────────────────────────────────────────────────────── */
+
+/* ── BACKEND CONFIG ──────────────────────────────────────────────
+   Point this at your compile service (direct container, or a Supabase
+   Edge Function gateway). Contract:
+     POST <COMPILE_ENDPOINT>  { board, source } → { hex, cached } / { error } */
+const COMPILE_ENDPOINT = '';            // e.g. 'https://<app>.fly.dev/compile'
+const COMPILE_HEADERS  = {};            // e.g. { Authorization: 'Bearer ' + clerkToken }
+const BOARD = 'arduino:avr:uno';
+
+/* ── Lesson code tokens (editable chips) ── */
+/* Lesson definitions (kw/fn/… helpers + LESSONS) live in lessons.js,
+   loaded as a <script> before this one so they are available here and
+   shared with the CI build that compiles them to hex. */
+
+/* ── State ── */
+let current=LESSONS[0], params={}, io={}, running=true, startTime=performance.now(), mode='guided', cm5=null, editorDirty=false, engine='sim';
+const ALL_COMPONENTS=['ledBoard','ledRed','ledYellow','ledGreen','wireRed','wireYellow','wireGreen','rgbLed','servo','buzzer','pot','button','dice','ldr','pir','ultrasonic','dht','l298n','motorA','robotFloor','robot','obstacle','oledWrap'];
+
+const $=s=>document.querySelector(s);
+const codeEl=$('#code'), paramsEl=$('#params'), inputsWrap=$('#inputsWrap'), blurbEl=$('#blurb'), serialEl=$('#serial'), statusEl=$('#status');
+const oled=$('#oled'), octx=oled.getContext('2d');
+
+/* ── Lesson tabs ── */
+const lessonsBar=$('#lessons');
+LESSONS.forEach(l=>{ const b=document.createElement('button'); b.className='lesson-btn'; b.dataset.id=l.id; b.innerHTML='<span class="dot"></span>'+l.name; b.onclick=()=>selectLesson(l.id); lessonsBar.appendChild(b); });
+
+function selectLesson(id){
+  stopAvr(); setTone(0); setBuzzerActive(false);
+  current=LESSONS.find(l=>l.id===id); params={}; io={};
+  for(const k in current.params) params[k]=current.params[k].value;
+  for(const k in (current.inputs||{})) io[k]=current.inputs[k].value;
+  diceAnim.rolling=false; diceAnim.shown=1; motorAngle={A:0,B:0};
+  if(current.components.includes('robot')) resetRobot();
+  curBtnKey=Object.keys(current.inputs||{}).find(k=>current.inputs[k].type==='button')||null;
+  startTime=performance.now(); editorDirty=false;
+  document.querySelectorAll('.lesson-btn').forEach(b=>b.classList.toggle('active',b.dataset.id===id));
+  ALL_COMPONENTS.forEach(cid=>{ const el=document.getElementById(cid); if(el) el.style.display=current.components.includes(cid)?'':'none'; });
+  if(current.components.includes('buzzer')) audioCtx();   // create/resume audio within this click gesture
+  if('pot' in io) setKnob(io.pot);
+  renderCode(); renderParams(); renderInputs(); loadEditor();
+  blurbEl.innerHTML=current.blurb; setStatus('idle','Ready. Edit the sketch, then Compile & Run.');
+  try{ history.replaceState(null,'',location.pathname+location.search+'#'+id); }catch(e){}
+}
+
+/* ── Build a plain-text sketch from the tokens (what Code mode shows & sends) ── */
+function sketchText(){ return current.code(params).map(tok=> tok.t==='param' ? String(params[tok.key]) : tok.v).join(''); }
+
+/* ── Guided: render highlighted code with inline chips ── */
+function renderCode(){
+  codeEl.innerHTML='';
+  current.code(params).forEach(tok=>{
+    if(tok.t==='param'){
+      const def=current.params[tok.key], inp=document.createElement('input');
+      inp.className='val-input'+(def.type==='text'?' text':''); inp.value=params[tok.key];
+      if(def.type!=='text'){ inp.type='number'; inp.min=def.min; inp.max=def.max; inp.step=def.step; }
+      inp.oninput=()=>setParam(tok.key,inp.value,false); codeEl.appendChild(inp);
+    } else { const s=document.createElement('span'); if(tok.t!=='txt') s.className=tok.t; s.textContent=tok.v; codeEl.appendChild(s); }
+  });
+}
+function renderParams(){
+  paramsEl.innerHTML='';
+  const keys=Object.keys(current.params);
+  $('#guidedHint').style.display = keys.length ? '' : 'none';
+  for(const key of keys){
+    const def=current.params[key], row=document.createElement('div'); row.className='param';
+    if(def.type==='text'){
+      const lab=document.createElement('label'); lab.textContent=def.label;
+      const inp=document.createElement('input'); inp.type='text'; inp.maxLength=12; inp.value=params[key]; inp.oninput=()=>setParam(key,inp.value,true);
+      row.append(lab, document.createElement('span'), inp);
+    } else {
+      const lab=document.createElement('label'); lab.textContent=def.label;
+      const val=document.createElement('span'); val.className='pval'; val.id='pv-'+key; val.textContent=params[key];
+      const inp=document.createElement('input'); inp.type='range'; inp.min=def.min; inp.max=def.max; inp.step=def.step; inp.value=params[key]; inp.oninput=()=>setParam(key,inp.value,true);
+      row.append(lab, val, inp);
+    }
+    paramsEl.appendChild(row);
+  }
+}
+function setParam(key,raw,fromSlider){
+  const def=current.params[key];
+  params[key]= def.type==='text'? raw : Math.max(def.min,Math.min(def.max,Number(raw)||def.min));
+  if(fromSlider) renderCode(); else renderParams();
+}
+
+/* ── Live inputs (e.g. the potentiometer) ── */
+function renderInputs(){
+  inputsWrap.innerHTML='';
+  const keys=Object.keys(current.inputs||{});
+  inputsWrap.style.display = keys.length ? '' : 'none';
+  if(!keys.length) return;
+  const h=document.createElement('div'); h.className='inputs-title'; h.textContent='Live inputs'; inputsWrap.appendChild(h);
+  for(const key of keys){
+    const def=current.inputs[key];
+    if(def.type==='button'){
+      const b=document.createElement('button'); b.className='btn btn-run'; b.style.width='100%'; b.textContent=def.label; b.id='in-'+key;
+      b.addEventListener('pointerdown',e=>{ e.preventDefault(); pressDown(key); });
+      b.addEventListener('pointerup',()=>pressUp(key)); b.addEventListener('pointerleave',()=>pressUp(key));
+      inputsWrap.appendChild(b); continue;
+    }
+    if(def.type==='toggle'){
+      const row=document.createElement('label'); row.className='param'; row.style.cursor='pointer';
+      const lab=document.createElement('span'); lab.textContent=def.label; lab.style.cssText='font-size:13px;font-weight:600';
+      const cb=document.createElement('input'); cb.type='checkbox'; cb.id='in-'+key; cb.checked=!!io[key]; cb.style.cssText='width:20px;height:20px;accent-color:var(--orange)';
+      cb.onchange=()=>{ io[key]=cb.checked?1:0; };
+      row.append(lab, cb); inputsWrap.appendChild(row); continue;
+    }
+    if(def.type==='choice'){
+      const row=document.createElement('div'); row.className='param';
+      const lab=document.createElement('label'); lab.textContent=def.label; lab.style.gridColumn='1/-1'; row.appendChild(lab);
+      const bar=document.createElement('div'); bar.style.cssText='grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap';
+      def.options.forEach(o=>{ const bb=document.createElement('button'); bb.textContent=o.label; bb.dataset.v=o.v;
+        bb.className='choice-btn'+(io[key]===o.v?' on':'');
+        bb.onclick=()=>{ io[key]=o.v; bar.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v===o.v)); };
+        bar.appendChild(bb); });
+      row.appendChild(bar); inputsWrap.appendChild(row); continue;
+    }
+    const row=document.createElement('div'); row.className='param';
+    const lab=document.createElement('label'); lab.textContent=def.label;
+    const val=document.createElement('span'); val.className='pval'; val.id='iv-'+key; val.textContent=io[key];
+    const inp=document.createElement('input'); inp.type='range'; inp.id='in-'+key; inp.min=def.min; inp.max=def.max; inp.step=def.step; inp.value=io[key];
+    inp.oninput=()=>{ io[key]=Number(inp.value); val.textContent=io[key]; if(key==='pot') setKnob(io.pot); };
+    row.append(lab, val, inp); inputsWrap.appendChild(row);
+  }
+}
+
+/* ── Rotary knob (potentiometer) — drag to set io.pot (0–1023) ── */
+const POT={cx:115,cy:262};
+function setKnob(v){
+  const ind=$('#potInd'); if(ind){ const deg=-135+(v/1023)*270; ind.setAttribute('transform','rotate('+deg+' '+POT.cx+' '+POT.cy+')'); }
+  const s=$('#in-pot'); if(s && Number(s.value)!==v) s.value=v;
+  const r=$('#iv-pot'); if(r) r.textContent=Math.round(v);
+}
+function initKnob(){
+  const hit=$('#potHit'), svg=$('#scene'); if(!hit) return;
+  let drag=false;
+  const upd=(e)=>{ const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY;
+    const m=svg.getScreenCTM(); if(!m) return; const loc=pt.matrixTransform(m.inverse());
+    let deg=Math.atan2(loc.x-POT.cx, -(loc.y-POT.cy))*180/Math.PI;
+    deg=Math.max(-135,Math.min(135,deg));
+    const v=Math.round((deg+135)/270*1023); io.pot=v; setKnob(v); };
+  hit.addEventListener('pointerdown',e=>{ drag=true; try{hit.setPointerCapture(e.pointerId);}catch(_){} upd(e); e.preventDefault(); });
+  hit.addEventListener('pointermove',e=>{ if(drag) upd(e); });
+  hit.addEventListener('pointerup',()=>{ drag=false; });
+  hit.addEventListener('pointercancel',()=>{ drag=false; });
+}
+
+/* ── Compile pipeline ── */
+function setStatus(kind,msg){ statusEl.className='status '+kind; statusEl.textContent=msg; }
+const HEX_BASE='hex/';   // pre-compiled lesson hex (built in CI), served statically
+async function compileAndRun(){
+  const source=editorSource();
+  if(!COMPILE_ENDPOINT){
+    const unchanged = source.trim()===sketchText().trim();
+    const supported = current.avr && current.avr.supported!==false;
+    // Unchanged + supported lesson → run its pre-compiled hex on avr8js. No server.
+    if(unchanged && supported){
+      setStatus('work','⏳ Loading the compiled lesson…');
+      try{
+        const res=await fetch(HEX_BASE+current.id+'.hex');
+        if(res.ok){
+          const hex=await res.text();
+          if(hex && hex.indexOf(':')===0){
+            $('#backendHint').innerHTML='This lesson is running <b>real compiled code</b> in your browser — no server needed. Edit it, then use <b>⤴ Export</b> to compile your own version on a real Arduino.';
+            if(window.twMarkDone) twMarkDone();   // ran the compiled lesson = a passed checkpoint
+            runCompiledHex(hex); return;   // sets its own ✓ status / falls back if avr8js can't load
+          }
+        }
+      }catch(e){}
+      // hex not built yet (or unreachable) → built-in preview
+      setStatus('ok','▶ Running the built-in preview. (Compiled hex not available yet.)');
+      engine='sim'; running=true; startTime=performance.now(); return;
+    }
+    // Edited code, or a Guided-only lesson → honest message + Export path
+    setStatus('err', unchanged ? '⚠ This lesson runs as a preview (not compiled in-browser).' : '⚠ Custom code can\'t run in-browser without a compile backend.');
+    $('#backendHint').innerHTML = unchanged
+      ? 'Guided mode is animating this lesson. Use <b>⤴ Export</b> to build it for real on an Arduino.'
+      : 'Use <b>⤴ Export</b> to compile &amp; flash your edited code on a real Arduino (free), or connect a compile backend.';
+    engine='sim'; if(unchanged){ running=true; startTime=performance.now(); }
+    return;
+  }
+  setStatus('work','⏳ Compiling for Uno R3…');
+  try{
+    const res=await fetch(COMPILE_ENDPOINT,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},COMPILE_HEADERS),body:JSON.stringify({board:BOARD,source})});
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok || data.error){ setStatus('err','✗ '+((data.error||('HTTP '+res.status)).split('\n')[0])); return; }
+    setStatus('ok','✓ Compiled'+(data.cached?' (cached)':'')+' — running on the Uno R3.');
+    if(window.twMarkDone) twMarkDone();   // a successful compile = a passed checkpoint
+    runCompiledHex(data.hex);
+  }catch(e){ setStatus('err','✗ Could not reach the compile backend.'); }
+}
+
+/* ── Live hex execution on a simulated ATmega328P (avr8js) ──────────────
+   Verified against avr8js 0.21.1 (Intel-HEX parse → CPU → ports/ADC).
+   Peripherals wired: digital + PWM pins, 3× PWM → RGB, servo pulse-width
+   → angle, ADC ← potentiometer, tone() frequency → WebAudio.
+   NOTE: these compiled-execution paths need a browser pass once the
+   compile backend is deployed; Guided mode (the behaviour engine) is the
+   verified offline experience and the fallback if avr8js can't load. */
+const AVR8JS_URL='https://cdn.jsdelivr.net/npm/avr8js@0.21.1/+esm';
+let avrMod=null, avr=null, avrRAF=null, avrHex=null;
+
+function loadIntelHex(text, flash){
+  for(const raw of text.split(/\r?\n/)){
+    const line=raw.trim(); if(!line||line[0]!==':') continue;
+    const b=line.slice(1), len=parseInt(b.substr(0,2),16), addr=parseInt(b.substr(2,4),16), type=parseInt(b.substr(6,2),16);
+    let sum=0; for(let i=0;i<b.length;i+=2) sum=(sum+parseInt(b.substr(i,2),16))&0xff;
+    if(sum!==0) throw new Error('bad hex checksum');
+    if(type===1) break; if(type!==0) continue;
+    for(let i=0;i<len;i++) flash[addr+i]=parseInt(b.substr(8+i*2,2),16);
+  }
+}
+/* Uno digital pin → AVR port: D0–7=PD, D8–13=PB, A0–5(14–19)=PC */
+function pinPort(ports,pin){ if(pin<=7) return {p:ports.D,bit:pin}; if(pin<=13) return {p:ports.B,bit:pin-8}; return {p:ports.C,bit:pin-14}; }
+
+function stopAvr(){ if(avrRAF) cancelAnimationFrame(avrRAF); avrRAF=null; if(avr) avr.dead=true; avr=null; engine='sim'; }
+
+async function runCompiledHex(hex){
+  avrHex=hex;
+  if(current.avr && current.avr.supported===false){
+    stopAvr(); running=true; startTime=performance.now();
+    setStatus('ok','✓ Compiled. This part (OLED) isn\'t emulated yet — showing the built-in preview.'); return;
+  }
+  if(!avrMod){
+    try{ avrMod = await Promise.race([ import(AVR8JS_URL), new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')), 12000)) ]); }
+    catch(e){ stopAvr(); running=true; startTime=performance.now();
+      setStatus('ok','✓ Compiled, but the live engine couldn\'t load — showing the built-in preview.'); return; }
+  }
+  try{ startAvr(hex); }
+  catch(e){ stopAvr(); running=true; startTime=performance.now();
+    setStatus('ok','✓ Compiled — showing the built-in preview.'); }
+}
+
+/* Attach a duty-cycle tracker to a pin (fraction of time HIGH). */
+function dutyTracker(M,p,bit,cpu){
+  const d={high:0,start:cpu.cycles,last:cpu.cycles,lvl:(p.pinState(bit)===M.PinState.High)?1:0};
+  p.addListener(()=>{ const now=cpu.cycles; if(d.lvl) d.high+=now-d.last; d.last=now; d.lvl=(p.pinState(bit)===M.PinState.High)?1:0; });
+  return d;
+}
+function dutyRead(d,cpu){ if(d.lvl) d.high+=cpu.cycles-d.last; const span=(cpu.cycles-d.start)||1; const f=Math.max(0,Math.min(1,d.high/span)); d.high=0; d.start=cpu.cycles; d.last=cpu.cycles; return f; }
+
+function startAvr(hex){
+  if(avrRAF) cancelAnimationFrame(avrRAF); avrRAF=null;
+  const M=avrMod, flash=new Uint8Array(0x8000);
+  try{ loadIntelHex(hex, flash); }catch(e){ setStatus('err','✗ '+e.message); return; }
+  const cpu=new M.CPU(new Uint16Array(flash.buffer));
+  const ports={B:new M.AVRIOPort(cpu,M.portBConfig), C:new M.AVRIOPort(cpu,M.portCConfig), D:new M.AVRIOPort(cpu,M.portDConfig)};
+  new M.AVRTimer(cpu,M.timer0Config); new M.AVRTimer(cpu,M.timer1Config); new M.AVRTimer(cpu,M.timer2Config);
+  const usart=new M.AVRUSART(cpu,M.usart0Config,16e6);
+  let sbuf=''; usart.onByteTransmit=(byte)=>{ const ch=String.fromCharCode(byte);
+    if(ch==='\n'||sbuf.length>=40){ if(sbuf) pushSerial(sbuf); sbuf=(ch==='\n')?'':ch; } else if(ch!=='\r') sbuf+=ch; };
+
+  const A=current.avr||{}, track={duty:{}, rgb:null, servo:null, tone:null, motors:null};
+  let adc=null;
+  if(A.motors){ track.motors={}; A.motors.forEach(mt=>{ const {p,bit}=pinPort(ports,mt.en); track.motors[mt.id]=dutyTracker(M,p,bit,cpu); }); }
+  (A.leds||[]).forEach(l=>{ if(l.pwm){ const {p,bit}=pinPort(ports,l.pin); track.duty[l.pin]=dutyTracker(M,p,bit,cpu); } });
+  if(A.rgb){ track.rgb={}; ['r','g','b'].forEach(k=>{ const {p,bit}=pinPort(ports,A.rgb[k]); track.rgb[k]=dutyTracker(M,p,bit,cpu); }); }
+  if(A.servo){ const {p,bit}=pinPort(ports,A.servo.pin); const s={rise:0,width:0,lvl:(p.pinState(bit)===M.PinState.High)?1:0};
+    p.addListener(()=>{ const now=cpu.cycles, hi=(p.pinState(bit)===M.PinState.High)?1:0; if(hi&&!s.lvl) s.rise=now; else if(!hi&&s.lvl) s.width=now-s.rise; s.lvl=hi; }); track.servo=s; }
+  if(A.tone){ const {p,bit}=pinPort(ports,A.tone.pin); const s={last:0,half:0,lvl:(p.pinState(bit)===M.PinState.High)?1:0,lastEdge:cpu.cycles};
+    p.addListener(()=>{ const now=cpu.cycles, v=(p.pinState(bit)===M.PinState.High)?1:0; if(v!==s.lvl){ if(s.last) s.half=now-s.last; s.last=now; s.lvl=v; s.lastEdge=now; } }); track.tone=s; }
+  if(A.pot){ adc=new M.AVRADC(cpu,M.adcConfig); }
+
+  avr={cpu, ports, dead:false, inst:M.avrInstruction, PinState:M.PinState, track, adc};
+  engine='avr'; running=true;
+  setStatus('ok','✓ Running the compiled lesson on the simulated Uno R3.');
+  $('#runBtn').textContent='▶ Running'; $('#runBtn').classList.remove('paused');
+  avrRAF=requestAnimationFrame(pumpAvr);
+}
+
+function pumpAvr(){
+  if(!avr||avr.dead) return;
+  if(running){
+    const A=current.avr||{}, cpu=avr.cpu;
+    if(A.pot && avr.adc) avr.adc.channelValues[A.pot.channel]=((io[A.pot.from]||0)/1023)*5;   // pot / LDR → ADC
+    (A.inputs||[]).forEach(inp=>{ const {p,bit}=pinPort(avr.ports,inp.pin); const v=io[inp.from]?1:0; p.setPin(bit, inp.active==='low'?!v:!!v); });   // button / PIR → input pins
+    const target=cpu.cycles+16e6/60; let guard=0;
+    while(cpu.cycles<target && guard++<2000000){ avr.inst(cpu); cpu.tick(); }
+    (A.leds||[]).forEach(l=>{ const {p,bit}=pinPort(avr.ports,l.pin);
+      if(l.pwm){ const f=dutyRead(avr.track.duty[l.pin],cpu); l.targets.forEach(t=>setLed(t,f)); }
+      else { const on=(p.pinState(bit)===avr.PinState.High)?1:0; l.targets.forEach(t=>setLed(t,on)); } });
+    if(A.rgb){ const r=dutyRead(avr.track.rgb.r,cpu), g=dutyRead(avr.track.rgb.g,cpu), b=dutyRead(avr.track.rgb.b,cpu);
+      setRgb({r:Math.round(r*255),g:Math.round(g*255),b:Math.round(b*255)}); }
+    if(A.servo){ const us=avr.track.servo.width/16; if(avr.track.servo.width) setServo(Math.max(0,Math.min(180,(us-544)/(2400-544)*180))); }
+    if(A.tone){ const s=avr.track.tone, idle=(cpu.cycles-s.lastEdge)>16000, f=(!idle&&s.half>0)?16e6/(2*s.half):0; setTone(f); setBuzzerActive(f>0); }
+    if(A.motors){ A.motors.forEach(mt=>{ const a=pinPort(avr.ports,mt.in1), b=pinPort(avr.ports,mt.in2);
+      const fwd=(a.p.pinState(a.bit)===avr.PinState.High)?1:0, rev=(b.p.pinState(b.bit)===avr.PinState.High)?1:0;
+      const dir=(fwd&&!rev)?1:(rev&&!fwd)?-1:0, sp=dutyRead(avr.track.motors[mt.id],cpu); setMotor(mt.id, dir*sp); }); }
+  }
+  avrRAF=requestAnimationFrame(pumpAvr);
+}
+
+/* ── Visual setters ── */
+const LED_COLORS={ledBoard:'#ff7043',ledRed:'#ff3b3b',ledYellow:'#ffd21f',ledGreen:'#8ee63f'};
+function setLed(id,level){ const g=document.getElementById(id); if(!g) return; const c=g.querySelector('circle'); if(!c) return; const col=LED_COLORS[id];
+  if(level>0.02){ c.setAttribute('fill',col); c.style.filter=`drop-shadow(0 0 ${6+level*14}px ${col})`; c.style.opacity=0.35+0.65*level; }
+  else { c.setAttribute('fill','#3a1f10'); c.style.filter='none'; c.style.opacity=1; } }
+function setRgb(o){ const d=$('#rgbDot'); if(!d) return; const r=o.r|0,g=o.g|0,b=o.b|0, col='rgb('+r+','+g+','+b+')', bright=(r+g+b)/765;
+  d.setAttribute('fill',col); d.style.filter=bright>0.04?`drop-shadow(0 0 ${6+bright*18}px ${col})`:'none'; }
+const SERVO={px:336,py:250};
+function setServo(angle){ const a=$('#servoArm'); if(!a) return; a.setAttribute('transform','rotate('+(angle-90)+' '+SERVO.px+' '+SERVO.py+')'); }
+function setBuzzerActive(on){ const w=$('#buzzWaves'); if(w) w.setAttribute('opacity', on?'1':'0'); }
+function drawOled(d){ octx.fillStyle='#001018'; octx.fillRect(0,0,128,64); if(!d) return; octx.fillStyle='#39e6ff'; octx.textBaseline='top';
+  if(d.lines){ octx.font='bold 14px "Space Mono", monospace'; d.lines.slice(0,3).forEach((ln,i)=>octx.fillText(String(ln).slice(0,16),2,6+i*20)); return; }
+  octx.font='bold 12px "Space Mono", monospace'; octx.fillText((d.message||'').slice(0,14),2,2);
+  octx.font='bold 34px "Space Mono", monospace'; octx.fillText(String(d.count),2,24); }
+
+/* Dice pips */
+const DICE_MAP={1:['pC'],2:['pTL','pBR'],3:['pTL','pC','pBR'],4:['pTL','pTR','pBL','pBR'],5:['pTL','pTR','pC','pBL','pBR'],6:['pTL','pTR','pML','pMR','pBL','pBR']};
+const DICE_ALL=['pTL','pTR','pML','pC','pMR','pBL','pBR'];
+function setDice(n){ const show=DICE_MAP[n]||[]; DICE_ALL.forEach(id=>{ const e=$('#'+id); if(e) e.style.opacity=show.includes(id)?'1':'0'; }); }
+let diceAnim={rolling:false,end:0,shown:1,final:1,flip:0};
+function diceRoll(){ diceAnim.rolling=true; diceAnim.end=performance.now()+700; diceAnim.final=1+Math.floor(Math.random()*6); }
+function diceValue(){ const now=performance.now(); if(diceAnim.rolling){ if(now>=diceAnim.end){ diceAnim.rolling=false; diceAnim.shown=diceAnim.final; } else if(now-diceAnim.flip>70){ diceAnim.flip=now; diceAnim.shown=1+Math.floor(Math.random()*6); } } return diceAnim.shown; }
+function diceSerial(){ return diceAnim.rolling?'rolling…':('rolled a '+diceAnim.shown); }
+
+/* Ultrasonic object position (near→far across the breadboard) */
+function setUltrasonic(d){ const o=$('#usObject'); if(!o) return; const x=175+(Math.min(200,Math.max(2,d||0))/200)*265; o.setAttribute('x',x); const t=$('#usDist'); if(t){ t.setAttribute('x',x+4); t.textContent=Math.round(d||0)+'cm'; } }
+
+/* DC motors (spinning rotor) + differential-drive robot */
+let motorAngle={A:0,B:0};
+const MOTOR_PIVOT={A:{x:360,y:256},B:{x:0,y:0}};
+function setMotor(id,speed){ motorAngle[id]=(motorAngle[id]+speed*16)%360; const g=$('#m'+id+'rotor'); if(g){ const c=MOTOR_PIVOT[id]; g.setAttribute('transform','rotate('+motorAngle[id].toFixed(1)+' '+c.x+' '+c.y+')'); } }
+const ROBOT_FLOOR={x:70,y:230,w:384,h:72};
+let robotState={x:0,y:0,h:0};
+function resetRobot(){ robotState={x:ROBOT_FLOOR.x+70, y:ROBOT_FLOOR.y+ROBOT_FLOOR.h/2, h:0}; renderRobot(); }
+function renderRobot(){ const g=$('#robot'); if(g) g.setAttribute('transform','translate('+robotState.x.toFixed(1)+' '+robotState.y.toFixed(1)+') rotate('+(robotState.h*180/Math.PI).toFixed(1)+')'); }
+function robotStep(l,r,dtMs){ const dt=Math.min(dtMs||16,50)/1000, SPD=80, TURN=3.2;
+  const v=(l+r)/2*SPD, w=(r-l)*TURN;
+  robotState.h+=w*dt; robotState.x+=Math.cos(robotState.h)*v*dt; robotState.y+=Math.sin(robotState.h)*v*dt;
+  const m=18; robotState.x=Math.max(ROBOT_FLOOR.x+m,Math.min(ROBOT_FLOOR.x+ROBOT_FLOOR.w-m,robotState.x));
+  robotState.y=Math.max(ROBOT_FLOOR.y+m,Math.min(ROBOT_FLOOR.y+ROBOT_FLOOR.h-m,robotState.y)); renderRobot(); }
+function setObstacle(d){ const o=$('#obstacleWall'); if(!o) return; const x=ROBOT_FLOOR.x+60+(Math.min(120,Math.max(5,d||0))/120)*(ROBOT_FLOOR.w-80); o.setAttribute('x',x.toFixed(1)); }
+
+/* Momentary push button (scene + panel share it) */
+let curBtnKey=null;
+function pressDown(key){ io[key]=1; const c=$('#pushCap'); if(c) c.setAttribute('transform','translate(0,3)'); if(current.press) current.press(key); }
+function pressUp(key){ io[key]=0; const c=$('#pushCap'); if(c) c.removeAttribute('transform'); }
+function initPush(){ const hit=$('#pushHit'); if(!hit) return;
+  hit.addEventListener('pointerdown',e=>{ e.preventDefault(); if(curBtnKey) pressDown(curBtnKey); });
+  hit.addEventListener('pointerup',()=>{ if(curBtnKey) pressUp(curBtnKey); });
+  hit.addEventListener('pointerleave',()=>{ if(curBtnKey) pressUp(curBtnKey); }); }
+
+/* ── Audio (buzzer) — one persistent square oscillator, gated by gain ── */
+let actx=null, osc=null, gain=null;
+function audioCtx(){
+  if(!actx){ try{ const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return null;
+    actx=new AC(); gain=actx.createGain(); gain.gain.value=0; gain.connect(actx.destination);
+    osc=actx.createOscillator(); osc.type='square'; osc.frequency.value=440; osc.connect(gain); osc.start(); }
+    catch(e){ actx=null; return null; } }
+  if(actx.state==='suspended'){ try{ actx.resume(); }catch(e){} }
+  return actx;
+}
+function setTone(freq){ const c=audioCtx(); if(!c||!osc) return;
+  if(freq>0){ osc.frequency.setTargetAtTime(freq,c.currentTime,0.004); gain.gain.setTargetAtTime(0.05,c.currentTime,0.01); }
+  else { gain.gain.setTargetAtTime(0,c.currentTime,0.01); } }
+
+/* ── Serial + behaviour-engine loop ── */
+let lastSerial='';
+function pushSerial(text, dedupe){
+  if(dedupe){ if(text===lastSerial) return; lastSerial=text; }
+  const line=document.createElement('div'); line.textContent='» '+text; serialEl.appendChild(line);
+  while(serialEl.children.length>6) serialEl.removeChild(serialEl.firstChild); serialEl.scrollTop=serialEl.scrollHeight;
+}
+let _lastTs=0;
+function frame(now){
+  const dt = _lastTs ? now-_lastTs : 16; _lastTs=now;
+  if(running && engine==='sim'){   // behaviour engine; avr8js drives its own loop
+    const out=current.step(params, now-startTime, io)||{};
+    ['ledBoard','ledRed','ledYellow','ledGreen'].forEach(id=>{ if(current.components.includes(id)) setLed(id, out.leds&&out.leds[id]!=null?out.leds[id]:0); });
+    if(current.components.includes('oledWrap')) drawOled(out.oled);
+    if(out.rgb) setRgb(out.rgb);
+    if(out.servo!=null) setServo(out.servo);
+    if(out.dice!=null) setDice(out.dice);
+    if(current.components.includes('ultrasonic')) setUltrasonic(io.distance);
+    if(out.motorA!=null) setMotor('A', out.motorA);
+    if(out.robot) robotStep(out.robot.left, out.robot.right, dt);
+    if(out.obstacle!=null) setObstacle(out.obstacle);
+    if('tone' in out){ setTone(out.tone); setBuzzerActive(out.tone>0); }
+    if(out.serial) pushSerial(out.serial, true);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ── Editor ── */
+function loadEditor(){
+  const src=sketchText(), ta=$('#editor');
+  if(window.CodeMirror && !cm5){
+    cm5=window.CodeMirror.fromTextArea(ta,{mode:'text/x-c++src',lineNumbers:true,theme:'default',tabSize:2,indentUnit:2});
+    cm5.on('change',()=>{ editorDirty=true; }); cm5.setSize(null,300);
+  }
+  if(cm5){ cm5.setValue(src); cm5.clearHistory(); } else { ta.value=src; ta.oninput=()=>{editorDirty=true;}; }
+  editorDirty=false;
+}
+function editorSource(){ return cm5 ? cm5.getValue() : $('#editor').value; }
+
+/* ── Mode toggle ── */
+$('#modeToggle').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; setMode(b.dataset.mode); });
+function setMode(m){
+  mode=m;
+  document.querySelectorAll('#modeToggle button').forEach(x=>x.classList.toggle('on',x.dataset.mode===m));
+  $('#guidedView').classList.toggle('hidden',m!=='guided');
+  $('#codeView').classList.toggle('hidden',m!=='code');
+  if(m==='code'){ loadEditor(); if(cm5) setTimeout(()=>cm5.refresh(),10); }
+  else { stopAvr(); running=true; startTime=performance.now(); }   // guided → behaviour engine
+}
+
+/* ── Export / Share (all client-side, no server) ── */
+function setExNote(t){ const n=$('#exNote'); if(n) n.textContent=t||''; }
+function copyText(t){
+  const fallback=()=>{ try{ const ta=document.createElement('textarea'); ta.value=t; ta.style.cssText='position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }catch(e){} };
+  try{ if(navigator.clipboard&&navigator.clipboard.writeText) return navigator.clipboard.writeText(t).catch(fallback); }catch(e){}
+  fallback(); return Promise.resolve();
+}
+function downloadFile(name,text,type){ const b=new Blob([text],{type:type||'text/plain'}), u=URL.createObjectURL(b), a=document.createElement('a');
+  a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),2000); }
+
+/* Snapshot the live circuit SVG (OLED canvas → PNG so it survives serialization). */
+function sceneSnapshotSVG(){
+  const clone=$('#scene').cloneNode(true), fo=clone.querySelector('foreignObject');
+  if(fo){
+    if(current.components.includes('oledWrap')){
+      try{ const data=$('#oled').toDataURL('image/png'), img=document.createElementNS('http://www.w3.org/2000/svg','image');
+        ['x','y','width','height'].forEach(a=>img.setAttribute(a,fo.getAttribute(a)));
+        img.setAttribute('href',data); img.setAttributeNS('http://www.w3.org/1999/xlink','href',data); fo.replaceWith(img); }
+      catch(e){ fo.remove(); }
+    } else fo.remove();
+  }
+  clone.removeAttribute('style'); clone.setAttribute('width','520'); clone.setAttribute('height','340');
+  return new XMLSerializer().serializeToString(clone);
+}
+/* One-page printable build sheet (doubles as a completion certificate). */
+function buildSheetHTML(name){
+  const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  const tmp=document.createElement('div'); tmp.innerHTML=current.blurb; const blurb=(tmp.textContent||'').trim();
+  const date=new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
+  const who=name?('Built by '+esc(name)):'My Arduino build';
+  return '<!doctype html><html><head><meta charset="utf-8"><title>Circuit Lab — build sheet</title><style>'+
+    '@page{margin:14mm}*{box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:#220111;margin:0}'+
+    '.sheet{max-width:760px;margin:0 auto;padding:8px}'+
+    '.top{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:3px solid #FF7F32;padding-bottom:10px;margin-bottom:14px}'+
+    '.brand{font-weight:800;font-size:18px}.brand span{color:#FF7F32}.kick{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#A89E97;font-weight:700}'+
+    'h1{font-size:24px;margin:4px 0 2px}.meta{color:#5A4A50;font-size:13px;margin-bottom:14px}'+
+    '.blurb{background:#E2EBF5;border-left:4px solid #004C97;border-radius:8px;padding:10px 12px;font-size:13px;color:#2a3b50;margin-bottom:16px}'+
+    '.circuit{border:1px solid #eee;border-radius:12px;padding:8px;text-align:center;margin-bottom:16px}.circuit svg{max-width:100%;height:auto}'+
+    'h2{font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:#A89E97;margin:0 0 6px}'+
+    'pre{background:#1b0d14;color:#e9dfe4;border-radius:10px;padding:14px;font-family:"SFMono-Regular",Menlo,Consolas,monospace;font-size:11px;line-height:1.6;white-space:pre-wrap;word-break:break-word;page-break-inside:avoid;margin:0 0 16px}'+
+    '.stamp{display:inline-block;background:#F0F7DE;color:#5E8700;border:1.5px solid #84BD00;border-radius:999px;padding:6px 14px;font-weight:800;font-size:13px}'+
+    '.foot{margin-top:16px;color:#A89E97;font-size:11.5px;border-top:1px solid #eee;padding-top:10px}.foot b{color:#5A4A50}'+
+    '</style></head><body><div class="sheet">'+
+    '<div class="top"><div><div class="brand">Tinkerwith<span>_</span></div><div class="kick">Circuit Lab · Build Sheet</div></div><div class="stamp">✓ BUILT IN THE CIRCUIT LAB</div></div>'+
+    '<h1>'+esc(current.name)+'</h1><div class="meta">'+who+' · '+date+' · Arduino Uno R3</div>'+
+    (blurb?'<div class="blurb">'+esc(blurb)+'</div>':'')+
+    '<div class="circuit">'+sceneSnapshotSVG()+'</div>'+
+    '<h2>My Arduino sketch</h2><pre>'+esc(sketchText())+'</pre>'+
+    '<div class="stamp">🔌 Next step: build it for real with an Arduino Uno R3</div>'+
+    '<div class="foot"><b>tinkerwith.me/circuit-lab</b> — a free browser Arduino simulator for young makers. Open this sketch in the Arduino app to flash it onto a real board.</div>'+
+    '</div></body></html>';
+}
+function exportPDF(){
+  try{
+    const name=($('#buildName')?$('#buildName').value:'').trim(), html=buildSheetHTML(name);
+    const f=document.createElement('iframe'); f.setAttribute('aria-hidden','true'); f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;opacity:0';
+    document.body.appendChild(f); const d=f.contentWindow.document; d.open(); d.write(html); d.close();
+    setTimeout(()=>{ try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){} setTimeout(()=>f.remove(),1500); }, 350);
+  }catch(e){ setExNote('Could not build the sheet — please try again.'); }
+}
+
+/* ── Share to socials ── */
+const SHARE_BASE='https://tinkerwith.me/circuit-lab/';
+function shareURL(){ return SHARE_BASE+'#'+current.id; }
+function shareText(){ return 'I built "'+current.name+'" in the Tinkerwith_ Circuit Lab! 🔌 Try it free:'; }
+/* Render the live circuit to a branded PNG for native file-sharing (mobile). */
+function buildShareImage(){
+  return new Promise((resolve,reject)=>{
+    try{
+      const svg=sceneSnapshotSVG(), url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'})), im=new Image();
+      im.onload=()=>{ try{
+        const W=1000,H=720,c=document.createElement('canvas'); c.width=W;c.height=H; const x=c.getContext('2d');
+        x.fillStyle='#F7F3F0'; x.fillRect(0,0,W,H);
+        x.fillStyle='#220111'; x.font='bold 42px Jost, sans-serif'; x.fillText('Tinkerwith_', 40, 66);
+        x.fillStyle='#FF7F32'; x.fillRect(40,84,W-80,4);
+        x.fillStyle='#220111'; x.font='bold 36px Jost, sans-serif'; x.fillText(current.name, 40, 142);
+        x.fillStyle='#5E8700'; x.font='bold 22px Jost, sans-serif'; x.fillText('✓ Built in the Circuit Lab', 40, 178);
+        const iw=900, ih=iw*340/520, ix=(W-iw)/2; x.drawImage(im, ix, 200, iw, ih);
+        x.fillStyle='#A89E97'; x.font='22px Jost, sans-serif'; x.fillText('tinkerwith.me/circuit-lab — free browser Arduino simulator', 40, H-28);
+        URL.revokeObjectURL(url);
+        c.toBlob(bl=>{ bl ? resolve(new File([bl],'my-arduino-build.png',{type:'image/png'})) : reject(); },'image/png');
+      }catch(e){ reject(e); } };
+      im.onerror=reject; im.src=url;
+    }catch(e){ reject(e); }
+  });
+}
+async function shareBuild(){
+  const url=shareURL(), text=shareText();
+  try{
+    let files;
+    try{ const f=await buildShareImage(); if(f && navigator.canShare && navigator.canShare({files:[f]})) files=[f]; }catch(e){}
+    await navigator.share(files ? {title:'Tinkerwith_ Circuit Lab', text:text+' '+url, files} : {title:'Tinkerwith_ Circuit Lab', text, url});
+    setExNote('✓ Shared!');
+  }catch(e){ if(!(e&&e.name==='AbortError')) setExNote('Use the buttons below to share.'); }
+}
+function openShare(net){
+  const u=encodeURIComponent(shareURL()), t=encodeURIComponent(shareText());
+  const map={ wa:'https://wa.me/?text='+t+'%20'+u, x:'https://twitter.com/intent/tweet?text='+t+'&url='+u, fb:'https://www.facebook.com/sharer/sharer.php?u='+u };
+  window.open(map[net],'_blank','noopener');
+}
+
+/* ── Controls ── */
+$('#runBtn').onclick=function(){ running=!running; this.textContent=running?'▶ Running':'⏸ Paused'; this.classList.toggle('paused',!running); if(!running){ setTone(0); setBuzzerActive(false); } };
+$('#resetBtn').onclick=()=>{ serialEl.innerHTML='<span class="muted">Serial Monitor</span>'; lastSerial=''; if(engine==='avr'&&avrHex) startAvr(avrHex); else startTime=performance.now(); };
+$('#compileBtn').onclick=compileAndRun;
+$('#revertBtn').onclick=()=>{ loadEditor(); setStatus('idle','Code reset to the lesson sketch.'); };
+
+/* Export / share menu */
+$('#exportBtn').onclick=()=>{ setExNote(''); $('#buildName').value=''; $('#exportModal').classList.remove('hidden'); };
+$('#exClose').onclick=()=>$('#exportModal').classList.add('hidden');
+$('#exportModal').addEventListener('click',e=>{ if(e.target.id==='exportModal') $('#exportModal').classList.add('hidden'); });
+$('#exCopy').onclick=()=>{ copyText(sketchText()); setExNote('✓ Code copied — paste it into the Arduino app, a doc, or a chat.'); };
+$('#exIno').onclick=()=>{ downloadFile(current.id+'.ino', sketchText(), 'text/x-arduino'); setExNote('✓ Downloaded '+current.id+'.ino — open it in the Arduino IDE.'); };
+$('#exArduino').onclick=()=>{ copyText(sketchText()); window.open('https://create.arduino.cc/editor','_blank','noopener'); setExNote('✓ Code copied — paste it into the Arduino Web Editor tab that just opened.'); };
+$('#exPdf').onclick=()=>{ setExNote('Opening your build sheet… choose “Save as PDF”.'); exportPDF(); };
+/* share */
+if(navigator.share) $('#exShareNative').classList.remove('hidden');
+$('#exShareNative').onclick=shareBuild;
+$('#exWA').onclick=()=>openShare('wa');
+$('#exX').onclick=()=>openShare('x');
+$('#exFB').onclick=()=>openShare('fb');
+$('#exLink').onclick=()=>{ copyText(shareURL()); setExNote('✓ Link copied — paste it anywhere to share this lesson.'); };
+
+/* ── Go ── */
+initKnob();
+initPush();
+const _h=(location.hash||'').replace('#','');
+selectLesson(LESSONS.some(l=>l.id===_h) ? _h : 'blink');
+$('#backendHint').innerHTML = COMPILE_ENDPOINT ? '' : 'Press ▶ Compile &amp; Run to run this lesson\'s pre-compiled code in your browser. Edit it, then ⤴ Export to build it on a real Arduino.';
+requestAnimationFrame(frame);
+
+/* ── Checkpoints: celebrate + record a completed build, nudge to the Club ── */
+(function(){
+  var KEY='tw-cl-done-v1';
+  var box=document.getElementById('twCheckpoint'),
+      btn=document.getElementById('twCkBtn'),
+      count=document.getElementById('twCkCount'),
+      fill=document.getElementById('twCkFill'),
+      nudge=document.getElementById('twCkNudge'),
+      toast=document.getElementById('twCkToast'),
+      bar=document.getElementById('lessons');
+  if(!box||!bar) return;
+  function load(){ try{ return JSON.parse(localStorage.getItem(KEY)||'[]')||[]; }catch(e){ return []; } }
+  function save(a){ try{ localStorage.setItem(KEY,JSON.stringify(a)); }catch(e){} }
+  function total(){ return document.querySelectorAll('.lesson-btn').length||1; }
+  function active(){ return document.querySelector('.lesson-btn.active'); }
+  function render(){
+    var done=load(), n=done.length, t=total();
+    document.querySelectorAll('.lesson-btn').forEach(function(b){ b.classList.toggle('done',done.indexOf(b.dataset.id)>=0); });
+    count.textContent=n+' of '+t+' built';
+    fill.style.width=Math.round(n/t*100)+'%';
+    var a=active(), isDone=a&&done.indexOf(a.dataset.id)>=0;
+    btn.textContent=isDone?'✓ Built — try another':'🎉 I built it!';
+    btn.classList.toggle('is-done',!!isDone);
+    if(n>=1){ nudge.hidden=false; }
+  }
+  window.twMarkDone=function(){
+    var a=active(); if(!a) return;
+    var done=load();
+    if(done.indexOf(a.dataset.id)<0){
+      done.push(a.dataset.id); save(done);
+      if(toast){ toast.textContent='🎉 Built: '+a.textContent.trim()+'!'; toast.classList.add('show'); setTimeout(function(){toast.classList.remove('show');},2300); }
+    }
+    render();
+  };
+  btn.addEventListener('click',window.twMarkDone);
+  bar.addEventListener('click',function(){ setTimeout(render,0); });   // refresh label when lesson changes
+  box.hidden=false;
+  render();
+})();
+</script>
+</body>
+</html>

@@ -10,11 +10,11 @@
 <meta property="og:url" content="https://tinkerwith.me/picker.html">
 <meta property="og:title" content="Course Picker — TinkerWith_">
 <meta property="og:description" content="Build a custom session plan for your child: pick robotics, electronics or AI projects by age and track, and get a ready-to-run plan for 1:1 or group classes.">
-<meta property="og:image" content="https://tinkerwith.me/assets/logo.jpg">
+<meta property="og:image" content="https://tinkerwith.me/assets/og-default.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Course Picker — TinkerWith_">
 <meta name="twitter:description" content="Build a custom session plan for your child: pick robotics, electronics or AI projects by age and track, and get a ready-to-run plan for 1:1 or group classes.">
-<meta name="twitter:image" content="https://tinkerwith.me/assets/logo.jpg">
+<meta name="twitter:image" content="https://tinkerwith.me/assets/og-default.jpg">
 <title>Course Picker — TinkerWith_</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -189,6 +189,9 @@ footer a:hover{text-decoration:underline}
 .ct-adv{background:var(--blue-light);color:var(--blue-dark)}
 .ct-age{color:var(--text-2);white-space:nowrap}
 .ct-time{color:var(--text-2);white-space:nowrap}
+.ct-lab{display:inline-block;margin-left:6px;font-size:10.5px;font-weight:700;color:var(--orange-dark);background:var(--orange-light);border-radius:var(--radius-pill);padding:1px 8px;text-decoration:none;white-space:nowrap;vertical-align:middle}
+.ct-lab:hover{background:var(--orange);color:#fff}
+.lab-chip{display:inline-block;margin-top:6px;font-size:10px;font-weight:700;color:var(--orange-dark);background:var(--orange-light);border-radius:var(--radius-pill);padding:1px 8px;letter-spacing:.02em}
 @media(max-width:520px){
   .catalog-table td:nth-child(4),.catalog-table th:nth-child(4){display:none}
 }
@@ -373,8 +376,8 @@ footer a:hover{text-decoration:underline}
       <div class="tw-nav-group">
         <button class="tw-nav-link tw-nav-trigger" type="button" aria-haspopup="true" aria-expanded="false">Learn <svg class="tw-nav-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         <div class="tw-nav-menu" role="menu">
-          <a class="tw-nav-sublink" role="menuitem" href="courses.html">Courses &amp; camps</a>
-          <a class="tw-nav-sublink" role="menuitem" href="learn.html">Online courses</a>
+          <a class="tw-nav-sublink" role="menuitem" href="courses.html">Book a live class or camp</a>
+          <a class="tw-nav-sublink" role="menuitem" href="learn.html">Learn online, anytime</a>
         </div>
       </div>
       <a class="tw-nav-link" href="membership.html">Membership</a>
@@ -405,6 +408,7 @@ footer a:hover{text-decoration:underline}
     <a class="hero-btn hero-btn-wa" href="https://wa.me/254117784724?text=Hi%20Anne%2C%20I%27d%20like%20to%20find%20out%20more%20about%20TinkerWith_%20sessions%20for%20my%20child." target="_blank" rel="noopener"><i class="ti ti-brand-whatsapp"></i> Chat with Anne</a>
     <button class="hero-btn hero-btn-share" id="share-btn" onclick="shareSite()"><i class="ti ti-share"></i> Share this tool</button>
   </div>
+  <p style="margin-top:14px;font-size:14px;color:var(--text-2)">Planning for a school, camp or group? <a href="group-quote.html" style="color:var(--orange-dark);font-weight:600">Build a group session &amp; get a quote &rarr;</a></p>
 </header>
 
 <div class="proof-strip">
@@ -679,8 +683,8 @@ footer a:hover{text-decoration:underline}
       <h4>Learn</h4>
       <ul>
         <li><a href="picker.html">Plan a session</a></li>
-        <li><a href="courses.html">Courses &amp; camps</a></li>
-        <li><a href="learn.html">Online courses</a></li>
+        <li><a href="courses.html">Book a live class or camp</a></li>
+        <li><a href="learn.html">Learn online, anytime</a></li>
         <li><a href="membership.html">Membership</a></li>
         <li><a href="community.html">Community</a></li>
         <li><a href="blog.html">Blog</a></li>
@@ -692,9 +696,10 @@ footer a:hover{text-decoration:underline}
     <div>
       <h4>Tools</h4>
       <ul>
+        <li><a href="circuit-lab/">Circuit Lab (Arduino simulator)</a></li>
         <li><a href="picker.html">Course picker</a></li>
         <li><a href="curriculumgenerator.html">Curriculum generator</a></li>
-        <li><a href="camp-planner.html">Camp planner</a></li>
+        <li><a href="camp-planner-outsiders.html">Camp planner</a></li>
         <li><a href="coloring-book.html">Robot coloring book</a></li>
         <li><a href="ai-careers-crossword.html">AI careers crossword</a></li>
         <li><a href="train-an-ai.html">Train an AI game</a></li>
@@ -741,6 +746,10 @@ document.getElementById('yr').textContent=new Date().getFullYear();
 // truth, shared with the generators and pregenerate.py). Add a project there
 // once. Any local edits saved via admin.html are merged on top.
 let DATA={arduino:{ages:[],projects:[]},ai:{ages:[],projects:[]}};
+
+// Projects that have a matching lesson in the free Circuit Lab simulator
+// (circuit-lab/). Lets kids try them with no kit — then build for real.
+const LAB_PROJECTS={ar1:1,ar2:1,ar3:1,ar4:1,ar6:1,ar9:1,ar10:1,ar11:1,ar12:1,ar13:1,ar19:1};
 
 // KES or US$ on the price cards (price.js).
 function renderPrices(){
@@ -792,6 +801,7 @@ function renderGrid(){
       +'<div class="proj-meta">'+p.time+' min &middot; '+p.age+'</div>'
       +'<div class="proj-desc">'+p.desc+'</div>'
       +'<span class="diff-badge '+dc+'">'+p.diff+'</span>'
+      +(LAB_PROJECTS[p.id]?'<span class="lab-chip">⚡ Try in the Lab</span>':'')
       +'</div>';
   }).join('');
 }
@@ -1065,7 +1075,7 @@ function renderCatalog(){
     const rows=DATA[tr.key].projects.map(p=>{
       const dc=p.diff==='Beginner'?'ct-beg':p.diff==='Intermediate'?'ct-int':'ct-adv';
       return `<tr>
-        <td><i class="ti ${p.icon} catalog-icon"></i>${p.title}</td>
+        <td><i class="ti ${p.icon} catalog-icon"></i>${p.title}${LAB_PROJECTS[p.id]?` <a class="ct-lab" href="circuit-lab/" target="_blank" rel="noopener" data-ga="picker-lab-${p.id}">⚡ Lab</a>`:''}</td>
         <td><span class="ct-diff ${dc}">${p.diff}</span></td>
         <td class="ct-age">${p.age}</td>
         <td class="ct-time">${p.time} min</td>

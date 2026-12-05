@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#FF7F32">
 <meta property="og:title" content="Tinkerwith course bundle">
 <meta property="og:description" content="Our biggest online courses for one price.">
-<meta property="og:image" content="assets/logo.jpg">
+<meta property="og:image" content="https://tinkerwith.me/assets/og-default.jpg">
 <link rel="icon" href="assets/mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,6 +36,7 @@
 
 <script src="analytics.js"></script>
 <script src="lms.js"></script>
+<script src="paystack.js"></script>
 <script src="price.js"></script>
 </head>
 <body>
@@ -53,8 +54,8 @@
       <div class="tw-nav-group">
         <button class="tw-nav-link tw-nav-trigger" type="button" aria-haspopup="true" aria-expanded="false">Learn <svg class="tw-nav-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         <div class="tw-nav-menu" role="menu">
-          <a class="tw-nav-sublink" role="menuitem" href="courses.html">Courses &amp; camps</a>
-          <a class="tw-nav-sublink" role="menuitem" href="learn.html">Online courses</a>
+          <a class="tw-nav-sublink" role="menuitem" href="courses.html">Book a live class or camp</a>
+          <a class="tw-nav-sublink" role="menuitem" href="learn.html">Learn online, anytime</a>
         </div>
       </div>
       <a class="tw-nav-link" href="membership.html">Membership</a>
@@ -102,8 +103,8 @@
       <h4>Learn</h4>
       <ul>
         <li><a href="picker.html">Plan a session</a></li>
-        <li><a href="courses.html">Courses &amp; camps</a></li>
-        <li><a href="learn.html">Online courses</a></li>
+        <li><a href="courses.html">Book a live class or camp</a></li>
+        <li><a href="learn.html">Learn online, anytime</a></li>
         <li><a href="membership.html">Membership</a></li>
         <li><a href="community.html">Community</a></li>
         <li><a href="blog.html">Blog</a></li>
@@ -115,9 +116,10 @@
     <div>
       <h4>Tools</h4>
       <ul>
+        <li><a href="circuit-lab/">Circuit Lab (Arduino simulator)</a></li>
         <li><a href="picker.html">Course picker</a></li>
         <li><a href="curriculumgenerator.html">Curriculum generator</a></li>
-        <li><a href="camp-planner.html">Camp planner</a></li>
+        <li><a href="camp-planner-outsiders.html">Camp planner</a></li>
         <li><a href="coloring-book.html">Robot coloring book</a></li>
         <li><a href="ai-careers-crossword.html">AI careers crossword</a></li>
         <li><a href="train-an-ai.html">Train an AI game</a></li>
@@ -214,7 +216,13 @@ async function renderBuy() {
     return;
   }
   const email = (LMS.state.me && LMS.state.me.email) || '';
-  box.innerHTML = head + `
+  const psOn = window.TWPaystack && TWPaystack.enabled();
+  const ps = psOn ? `<div style="margin-top:12px">
+      <button class="tw-btn tw-btn-orange" type="button" id="b-ps-bundle" data-ga="bundle-paystack">💳 Pay ${TWPrice.fmt(B.price_kes, B.price_usd)} with Paystack — card or M-Pesa &rarr;</button>
+      <p class="muted" style="margin-top:8px;font-size:14px">Secure card or M-Pesa checkout — all ${B.courses.length} courses unlock automatically.</p>
+    </div>` : '';
+  box.innerHTML = head + ps + `
+    ${psOn ? `<details style="margin-top:10px"><summary class="muted" style="cursor:pointer;font-size:13.5px">Paid by M-Pesa Till, or already paid another way? Enter it here</summary><div style="margin-top:10px">` : ''}
     ${PAID_BY_CARD ? '<p style="margin-top:10px"><strong>Thanks for paying by card!</strong> Paste your HustleSasa order number below and tap <strong>Send</strong>.</p>' : ''}
     ${payStatus()}
     <ol>
@@ -229,7 +237,8 @@ async function renderBuy() {
       <label class="field-in">M-Pesa message or code${B.card_url ? ', or card order number' : ''}
         <textarea name="msg" required maxlength="600" style="min-height:76px" placeholder="SJK4AB12CD Confirmed. Ksh${B.price_kes.toLocaleString()}.00 paid to …"></textarea></label>
       <div><button class="tw-btn tw-btn-orange" type="submit" data-ga="bundle-pay">Send payment</button></div>
-    </form>`;
+    </form>${psOn ? '</div></details>' : ''}`;
+  const bps = $('b-ps-bundle'); if (bps) bps.onclick = psPayBundle;
   const card = $('b-card');
   if (card) card.onclick = () => { try { localStorage.setItem('tw_bundle_pending', B.slug); } catch (_) {} };
   $('pf').onsubmit = async e => {
@@ -242,6 +251,29 @@ async function renderBuy() {
       await load();
     } catch (err) { toast(err.message); b.disabled = false; }
   };
+}
+
+/* Paystack inline (card / M-Pesa) for the whole bundle. The webhook grants every
+   course in the bundle server-side on a successful charge; we poll, then show. */
+async function psPayBundle() {
+  try {
+    await TWPaystack.pay({
+      amountKES: B.price_kes, amountUSD: B.price_usd, tag: B.slug + '-bundle',
+      label: `${B.title} — bundle`,
+      metadata: { bundle: B.slug, kind: 'bundle', user_id: (LMS.user && LMS.user.id) || '' },
+      onSuccess: async function (ref) {
+        toast('Payment received — unlocking your courses…');
+        LMS.track('bundle_payment_sent', { bundle: B.slug, method: 'paystack' });
+        for (let i = 0; i < 6; i++) {
+          await new Promise(r => setTimeout(r, 2500));
+          try { B = await LMS.rpc('lms_bundle', { p_slug: B.slug }); } catch (e) {}
+          if (B && B.has_access) { toast('You’re in! 🎉'); return view(); }
+        }
+        toast(`Payment received (${ref}). Your courses will open shortly — refresh in a minute if they don’t.`);
+        await load();
+      },
+    });
+  } catch (err) { toast(err.message); }
 }
 
 async function load() {

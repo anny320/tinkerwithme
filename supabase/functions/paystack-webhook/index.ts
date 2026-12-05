@@ -85,20 +85,139 @@ Deno.serve(async (req) => {
   const meta = asObject(data.metadata);
 
   const email = str(customer.email) || str(data.email);
-  const planCode = str(planObj.plan_code) || str(subPlan.plan_code) || str(data.plan) || str(sub.plan);
+  // Only treat `plan` as a plan code when it's actually a string — Paystack sends
+  // an empty `plan` OBJECT on one-time charges, and str({}) would be "[object Object]"
+  // (truthy), which would misroute a course charge into the membership path.
+  const planCode = str(planObj.plan_code) || str(subPlan.plan_code)
+    || (typeof data.plan === "string" ? data.plan : "")
+    || (typeof sub.plan === "string" ? sub.plan : "");
   const subscriptionCode = str(data.subscription_code) || str(sub.subscription_code);
   const customerCode = str(customer.customer_code);
   const reference = str(data.reference) || str(sub.reference);
   const nextPay = str(data.next_payment_date) || str(sub.next_payment_date);
 
-  // A charge.success with no plan is a one-time payment (course/curriculum) —
-  // handled by the manual-approve flow, not here.
-  if (EXTEND.has(event) && !planCode && !str(meta.tier)) return new Response("ignored (no plan)", { status: 200 });
-
   // Amount is in the smallest unit; only trust it for KES.
   const currency = str(data.currency) || str(sub.currency);
   const amountMinor = Number(data.amount ?? sub.amount ?? 0);
   const amountKes = currency === "KES" && amountMinor > 0 ? Math.round(amountMinor / 100) : null;
+
+  // One-time COURSE purchase: a charge.success with no plan but a metadata.course
+  // (set by the inline popup in course.html). Auto-grant access via its own RPC.
+  const courseSlug = str(meta.course);
+  if (event === "charge.success" && !planCode && !str(meta.tier) && courseSlug && str(meta.kind) !== "trainer" && str(meta.kind) !== "combo") {
+    const cres = await fetch(`${SB_URL}/rest/v1/rpc/lms_apply_paystack_course`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "apikey": SB_KEY, "Authorization": `Bearer ${SB_KEY}` },
+      body: JSON.stringify({
+        p_user_id: str(meta.user_id),
+        p_email: email,
+        p_course: courseSlug,
+        p_reference: reference,
+        p_amount_kes: amountKes,
+      }),
+    });
+    if (!cres.ok) {
+      const detail = await cres.text().catch(() => "");
+      console.error("course rpc failed", cres.status, detail);
+      return new Response("rpc failed", { status: 502 });
+    }
+    return new Response("ok", { status: 200 });
+  }
+
+  // One-time CURRICULUM purchase (the KES 1,500 teacher PDF): a no-plan
+  // charge.success with a metadata.curriculum (set by the popup in curriculum.html).
+  const curriculumId = str(meta.curriculum);
+  if (event === "charge.success" && !planCode && !str(meta.tier) && curriculumId) {
+    const rres = await fetch(`${SB_URL}/rest/v1/rpc/lms_apply_paystack_curriculum`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "apikey": SB_KEY, "Authorization": `Bearer ${SB_KEY}` },
+      body: JSON.stringify({
+        p_user_id: str(meta.user_id),
+        p_email: email,
+        p_premium: curriculumId,
+        p_reference: reference,
+        p_amount_kes: amountKes,
+      }),
+    });
+    if (!rres.ok) {
+      const detail = await rres.text().catch(() => "");
+      console.error("curriculum rpc failed", rres.status, detail);
+      return new Response("rpc failed", { status: 502 });
+    }
+    return new Response("ok", { status: 200 });
+  }
+
+  // One-time BUNDLE purchase (set by the inline popup in bundle.html). Unlocks
+  // every course in the bundle via its own RPC.
+  const bundleSlug = str(meta.bundle);
+  if (event === "charge.success" && !planCode && !str(meta.tier) && bundleSlug) {
+    const bres = await fetch(`${SB_URL}/rest/v1/rpc/lms_apply_paystack_bundle`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "apikey": SB_KEY, "Authorization": `Bearer ${SB_KEY}` },
+      body: JSON.stringify({
+        p_user_id: str(meta.user_id),
+        p_email: email,
+        p_bundle: bundleSlug,
+        p_reference: reference,
+        p_amount_kes: amountKes,
+      }),
+    });
+    if (!bres.ok) {
+      const detail = await bres.text().catch(() => "");
+      console.error("bundle rpc failed", bres.status, detail);
+      return new Response("rpc failed", { status: 502 });
+    }
+    return new Response("ok", { status: 200 });
+  }
+
+  // COMBO: a premium course + 1 live trainer hour (set by course.html). The
+  // course unlocks automatically; the live hour is logged for the admin to arrange.
+  if (event === "charge.success" && !planCode && !str(meta.tier) && str(meta.kind) === "combo" && courseSlug) {
+    const xres = await fetch(`${SB_URL}/rest/v1/rpc/lms_apply_paystack_combo`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "apikey": SB_KEY, "Authorization": `Bearer ${SB_KEY}` },
+      body: JSON.stringify({
+        p_user_id: str(meta.user_id),
+        p_email: email,
+        p_course: courseSlug,
+        p_reference: reference,
+        p_amount_kes: amountKes,
+      }),
+    });
+    if (!xres.ok) {
+      const detail = await xres.text().catch(() => "");
+      console.error("combo rpc failed", xres.status, detail);
+      return new Response("rpc failed", { status: 502 });
+    }
+    return new Response("ok", { status: 200 });
+  }
+
+  // PASS: pay once for N months of membership (set by membership.html). A one-time
+  // charge (no plan) whose metadata carries the tier and the number of months.
+  if (event === "charge.success" && !planCode && str(meta.kind) === "pass" && str(meta.tier)) {
+    const pres = await fetch(`${SB_URL}/rest/v1/rpc/lms_apply_paystack_pass`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "apikey": SB_KEY, "Authorization": `Bearer ${SB_KEY}` },
+      body: JSON.stringify({
+        p_user_id: str(meta.user_id),
+        p_email: email,
+        p_tier: str(meta.tier),
+        p_months: Number(str(meta.months)) || 0,
+        p_reference: reference,
+        p_amount_kes: amountKes,
+      }),
+    });
+    if (!pres.ok) {
+      const detail = await pres.text().catch(() => "");
+      console.error("pass rpc failed", pres.status, detail);
+      return new Response("rpc failed", { status: 502 });
+    }
+    return new Response("ok", { status: 200 });
+  }
+
+  // Any other charge.success with no plan (e.g. a trainer hour) stays on the
+  // manual-approve flow.
+  if (EXTEND.has(event) && !planCode && !str(meta.tier)) return new Response("ignored (no plan)", { status: 200 });
 
   const payload = {
     p_user_id: str(meta.user_id),

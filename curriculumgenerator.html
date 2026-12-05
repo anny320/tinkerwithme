@@ -10,11 +10,11 @@
 <meta property="og:url" content="https://tinkerwith.me/curriculumgenerator.html">
 <meta property="og:title" content="Curriculum Generator — TinkerWithMe">
 <meta property="og:description" content="Turn any STEM topic into a full printable curriculum — lessons, materials and activities for robotics, electronics and AI, ready for the classroom or at home.">
-<meta property="og:image" content="https://tinkerwith.me/assets/logo.jpg">
+<meta property="og:image" content="https://tinkerwith.me/assets/og-default.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Curriculum Generator — TinkerWithMe">
 <meta name="twitter:description" content="Turn any STEM topic into a full printable curriculum — lessons, materials and activities for robotics, electronics and AI, ready for the classroom or at home.">
-<meta name="twitter:image" content="https://tinkerwith.me/assets/logo.jpg">
+<meta name="twitter:image" content="https://tinkerwith.me/assets/og-default.jpg">
 <title>Curriculum Generator — TinkerWithMe</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -137,7 +137,7 @@ html.tw-locked{overflow:hidden}
   // SHA-256 of the password. Only the hash lives here, never the password itself.
   // To change it: open DevTools on this page, run  await twSha256("new password"),
   // and paste the result below.
-  const PASSWORD_SHA256 = "8515c7b97c39bdad32dbd88c3267b98213abd24ca8ae086b3f6732936fe8c710";
+  const PASSWORD_SHA256 = "6909364273e1640fac4eba627abc8647951bdeed2d6c28693d01b425e5786847";
   const KEY = "tw_unlocked";
   window.twSha256 = async function(s){
     const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
@@ -315,7 +315,7 @@ html.tw-locked{overflow:hidden}
 
 <footer>
   <p>Questions? Email <a href="mailto:tinkerwithanne@gmail.com">tinkerwithanne@gmail.com</a></p>
-  <p style="margin-top:6px">Running a big group? Try the <a href="camp-planner.html">Full-Day Camp Planner →</a></p>
+  <p style="margin-top:6px">Running a big group? Try the <a href="camp-planner-outsiders.html">Full-Day Camp Planner →</a></p>
   <p style="margin-top:6px"><a href="picker.html">← Back to Course Picker</a> · <a href="courses.html">💎 Premium Courses</a></p>
 </footer>
 

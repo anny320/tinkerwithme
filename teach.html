@@ -83,8 +83,8 @@
       <div class="tw-nav-group">
         <button class="tw-nav-link tw-nav-trigger" type="button" aria-haspopup="true" aria-expanded="false">Learn <svg class="tw-nav-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         <div class="tw-nav-menu" role="menu">
-          <a class="tw-nav-sublink" role="menuitem" href="courses.html">Courses &amp; camps</a>
-          <a class="tw-nav-sublink" role="menuitem" href="learn.html">Online courses</a>
+          <a class="tw-nav-sublink" role="menuitem" href="courses.html">Book a live class or camp</a>
+          <a class="tw-nav-sublink" role="menuitem" href="learn.html">Learn online, anytime</a>
         </div>
       </div>
       <a class="tw-nav-link" href="membership.html">Membership</a>
@@ -119,7 +119,7 @@
   <div class="tw-container">
     <div id="gate"><p class="loading">Loading&hellip;</p></div>
     <div id="app" hidden>
-      <nav class="tabs"><a href="#courses" id="t-courses">Courses</a><a href="#students" id="t-students">Students</a><a href="#payments" id="t-payments">Payments</a><a href="#leads" id="t-leads">Leads</a><a href="#builds" id="t-builds">Builds</a><a href="#curriculums" id="t-curriculums">Curriculums</a><a href="learn.html">View the site &rarr;</a></nav>
+      <nav class="tabs"><a href="#courses" id="t-courses">Courses</a><a href="#prices" id="t-prices">Prices</a><a href="#challenge" id="t-challenge">Challenge</a><a href="#students" id="t-students">Students</a><a href="#payments" id="t-payments">Payments</a><a href="#leads" id="t-leads">Leads</a><a href="#builds" id="t-builds">Builds</a><a href="#curriculums" id="t-curriculums">Curriculums</a><a href="#timetable" id="t-timetable">Timetable</a><a href="#schools" id="t-schools">Schools</a><a href="learn.html">View the site &rarr;</a></nav>
       <div id="view"></div>
     </div>
   </div>
@@ -140,8 +140,8 @@
       <h4>Learn</h4>
       <ul>
         <li><a href="picker.html">Plan a session</a></li>
-        <li><a href="courses.html">Courses &amp; camps</a></li>
-        <li><a href="learn.html">Online courses</a></li>
+        <li><a href="courses.html">Book a live class or camp</a></li>
+        <li><a href="learn.html">Learn online, anytime</a></li>
         <li><a href="membership.html">Membership</a></li>
         <li><a href="community.html">Community</a></li>
         <li><a href="blog.html">Blog</a></li>
@@ -153,9 +153,10 @@
     <div>
       <h4>Tools</h4>
       <ul>
+        <li><a href="circuit-lab/">Circuit Lab (Arduino simulator)</a></li>
         <li><a href="picker.html">Course picker</a></li>
         <li><a href="curriculumgenerator.html">Curriculum generator</a></li>
-        <li><a href="camp-planner.html">Camp planner</a></li>
+        <li><a href="camp-planner-outsiders.html">Camp planner</a></li>
         <li><a href="coloring-book.html">Robot coloring book</a></li>
         <li><a href="ai-careers-crossword.html">AI careers crossword</a></li>
         <li><a href="train-an-ai.html">Train an AI game</a></li>
@@ -218,11 +219,11 @@ function route() {
   dirty = false;
   $('view').onclick = null;
   const h = location.hash;
-  const tab = ['students', 'payments', 'leads', 'builds', 'curriculums'].find(t => h.startsWith('#' + t)) || 'courses';
-  ['courses', 'students', 'payments', 'leads', 'builds', 'curriculums'].forEach(t => $('t-' + t).classList.toggle('cur', t === tab));
+  const tab = ['prices', 'challenge', 'students', 'payments', 'leads', 'builds', 'curriculums', 'timetable', 'schools'].find(t => h.startsWith('#' + t)) || 'courses';
+  ['courses', 'prices', 'challenge', 'students', 'payments', 'leads', 'builds', 'curriculums', 'timetable', 'schools'].forEach(t => $('t-' + t).classList.toggle('cur', t === tab));
   payCount(); leadCount(); buildsCount(); studentCount();
   const m = h.match(/^#course=([0-9a-f-]{36}|new)$/), ml = h.match(/^#lesson=([0-9a-f-]{36}|new:[0-9a-f-]{36})$/);
-  const go = tab === 'students' ? students() : tab === 'payments' ? payments() : tab === 'leads' ? leads() : tab === 'builds' ? builds() : tab === 'curriculums' ? curriculums() : m ? courseEditor(m[1]) : ml ? lessonEditor(ml[1]) : courseList();
+  const go = tab === 'prices' ? prices() : tab === 'challenge' ? challenge() : tab === 'students' ? students() : tab === 'payments' ? payments() : tab === 'leads' ? leads() : tab === 'builds' ? builds() : tab === 'curriculums' ? curriculums() : tab === 'timetable' ? timetable() : tab === 'schools' ? schools() : m ? courseEditor(m[1]) : ml ? lessonEditor(ml[1]) : courseList();
   go.catch(e => { $('view').innerHTML = `<div class="notice err">${esc(e.message)}</div>`; });
   scrollTo(0, 0);
 }
@@ -253,6 +254,113 @@ async function courseList() {
       toast(publish ? 'Published ✓ — now live on the site' : 'Unpublished — back to draft');
     } catch (err) { toast(err.message); }
     b.disabled = false;
+  };
+}
+
+/* ── Prices: course prices overview + group session rates ── */
+const QUOTE_DEFAULTS = { rate_3h:4500, rate_4h:6000, rate_full:9000, rate_term:10000, rate_year:27000, discount_pct:10, discount_min:20, kits_pct:30, ratio_day:5, ratio_term:10, trainer_cap:10, capacity:50 };
+async function prices() {
+  $('view').innerHTML = '<p class="loading">Loading prices…</p>';
+  const courses = must(await db().from('lms_courses').select('id,title,slug,price_kes,price_usd,offer_price_kes,offer_price_usd,offer_ends_at,is_published').order('position').order('title'));
+  const scRow = must(await db().from('site_content').select('data').eq('key', 'group_quote_pricing').maybeSingle());
+  const q = Object.assign({}, QUOTE_DEFAULTS, (scRow && scRow.data) || {});
+  const dateVal = d => d ? new Date(d).toLocaleDateString('en-CA', { timeZone: 'Africa/Nairobi' }) : '';
+  const liveOffer = c => c.offer_price_kes && c.offer_ends_at && new Date(c.offer_ends_at) > new Date();
+  $('view').innerHTML = `
+    <div class="panel box"><h2>Course prices &amp; discounts</h2>
+      <p class="muted" style="margin:-6px 0 12px;font-size:14.5px">Set each course's price and an optional launch offer (a lower price shown with the normal one crossed out, until the end date). Leave the offer blank for no discount. Saves go live immediately.</p>
+      <div class="rows">${courses.map(c => `<div class="row" style="align-items:flex-end;flex-wrap:wrap;gap:8px 10px" data-pid="${c.id}">
+        <div class="grow" style="min-width:150px"><strong>${esc(c.title)}</strong><small>/${esc(c.slug)}${c.is_published ? '' : ' · draft'}${liveOffer(c) ? ' · 🏷️ offer live' : ''}</small></div>
+        <label class="field-in" style="width:104px">Price KES <input data-f="price_kes" type="number" min="0" value="${c.price_kes}"></label>
+        <label class="field-in" style="width:92px">US$ <input data-f="price_usd" type="number" min="0" value="${c.price_usd ?? ''}"></label>
+        <label class="field-in" style="width:104px">Offer KES <input data-f="offer_price_kes" type="number" min="1" value="${c.offer_price_kes ?? ''}"></label>
+        <label class="field-in" style="width:92px">Offer US$ <input data-f="offer_price_usd" type="number" min="1" value="${c.offer_price_usd ?? ''}"></label>
+        <label class="field-in" style="width:148px">Offer ends <input data-f="offer_ends" type="date" value="${dateVal(c.offer_ends_at)}"></label>
+        <button class="tw-btn tw-btn-orange tw-btn-sm" type="button" data-save>Save</button>
+      </div>`).join('') || '<p class="muted">No courses yet.</p>'}</div></div>
+
+    <div class="panel box"><h2>Group session rates</h2>
+      <p class="muted" style="margin:-6px 0 12px;font-size:14.5px">Powers the <a href="group-quote.html" target="_blank" rel="noopener">group quote builder</a> (schools, camps, hotels, companies). All prices in KES.</p>
+      <form id="qf"><div class="grid2">
+        <label class="field-in">3-hour session (per child) <input name="rate_3h" type="number" min="1" value="${q.rate_3h}"></label>
+        <label class="field-in">4-hour session (per child) <input name="rate_4h" type="number" min="1" value="${q.rate_4h}"></label>
+        <label class="field-in">Full day (per child) <input name="rate_full" type="number" min="1" value="${q.rate_full}"></label>
+        <label class="field-in">8-week club, per term (per child) <input name="rate_term" type="number" min="1" value="${q.rate_term}"></label>
+        <label class="field-in">Full-year club, 3 terms (per child) <input name="rate_year" type="number" min="1" value="${q.rate_year}"></label>
+        <label class="field-in">Group discount % <input name="discount_pct" type="number" min="0" max="90" value="${q.discount_pct}"></label>
+        <label class="field-in">Discount applies above (learners) <input name="discount_min" type="number" min="0" value="${q.discount_min}"></label>
+        <label class="field-in">Kits markup % <input name="kits_pct" type="number" min="0" value="${q.kits_pct}"></label>
+        <label class="field-in">Learners per trainer — day session <input name="ratio_day" type="number" min="1" value="${q.ratio_day}"></label>
+        <label class="field-in">Learners per trainer — club session <input name="ratio_term" type="number" min="1" value="${q.ratio_term}"></label>
+        <label class="field-in">Maximum trainers <input name="trainer_cap" type="number" min="1" value="${q.trainer_cap}"></label>
+        <label class="field-in">Single-session capacity (learners) <input name="capacity" type="number" min="1" value="${q.capacity}"></label>
+      </div><div class="btns"><button class="tw-btn tw-btn-orange" type="submit">Save rates</button></div></form>
+    </div>`;
+  $('view').onclick = async e => {
+    const b = e.target.closest('[data-save]'); if (!b) return;
+    const row = b.closest('[data-pid]'), g = f => row.querySelector(`[data-f="${f}"]`).value;
+    const offKes = parseInt(g('offer_price_kes'), 10) > 0 ? parseInt(g('offer_price_kes'), 10) : null, offEnds = g('offer_ends');
+    if (offKes && !offEnds) return toast('Pick the offer end date for that course.');
+    const patch = {
+      price_kes: Math.max(0, parseInt(g('price_kes'), 10) || 0),
+      price_usd: g('price_usd') === '' ? null : Math.max(0, parseInt(g('price_usd'), 10) || 0),
+      offer_price_kes: offKes,
+      offer_price_usd: parseInt(g('offer_price_usd'), 10) > 0 ? parseInt(g('offer_price_usd'), 10) : null,
+      offer_ends_at: offEnds ? offEnds + 'T23:59:59+03:00' : null };
+    b.disabled = true;
+    try { must(await db().from('lms_courses').update(patch).eq('id', row.dataset.pid).select('id').single()); toast('Saved ✓'); }
+    catch (err) { toast(err.message); }
+    b.disabled = false;
+  };
+  const qf = $('qf'); watch(qf);
+  qf.onsubmit = async e => {
+    e.preventDefault();
+    const data = {};
+    ['rate_3h', 'rate_4h', 'rate_full', 'rate_term', 'rate_year', 'discount_pct', 'discount_min', 'kits_pct', 'ratio_day', 'ratio_term', 'trainer_cap', 'capacity']
+      .forEach(k => { data[k] = Math.max(0, parseInt(qf[k].value, 10) || 0); });
+    try {
+      must(await db().from('site_content').upsert({ key: 'group_quote_pricing', data }).select('key').single());
+      dirty = false; toast('Rates saved ✓ — live on the quote builder');
+    } catch (err) {
+      toast(/violates|check|constraint/i.test(err.message)
+        ? 'Run supabase/group-quote-pricing.sql once to allow this setting, then save again.' : err.message);
+    }
+  };
+}
+
+/* ── This week's Tinker Challenge (homepage hero corner) ── */
+async function challenge() {
+  $('view').innerHTML = '<p class="loading">Loading…</p>';
+  const row = must(await db().from('site_content').select('data').eq('key', 'tinker_challenge').maybeSingle());
+  const c = Object.assign({ active: true, week: '', headline: '', body: '', image: '', cta_text: '', cta_url: '' }, (row && row.data) || {});
+  $('view').innerHTML = `
+    <div class="panel box"><h2>This week&rsquo;s Tinker Challenge</h2>
+      <p class="muted" style="margin:-6px 0 12px;font-size:14.5px">Shows in a corner of the homepage hero, with Share + Save-image buttons for socials. Untick &ldquo;Show&rdquo; to hide the card. Saves go live immediately.</p>
+      <form id="chf"><div class="grid2">
+        <label class="check wide"><input type="checkbox" name="active" ${c.active !== false ? 'checked' : ''}> Show on the homepage</label>
+        <label class="field-in">Date label (optional) <input name="week" maxlength="40" value="${esc(c.week || '')}" placeholder="e.g. 24 Nov — leave blank for none"></label>
+        <label class="field-in wide">Challenge headline <input name="headline" maxlength="120" value="${esc(c.headline || '')}" placeholder="Build something that moves using only recycled parts"></label>
+        <label class="field-in wide">Details <textarea name="body" maxlength="400" placeholder="One or two lines of instructions / encouragement.">${esc(c.body || '')}</textarea></label>
+        <label class="field-in">Button text (optional) <input name="cta_text" maxlength="40" value="${esc(c.cta_text || '')}" placeholder="Share your build"></label>
+        <label class="field-in">Button link (optional) <input name="cta_url" maxlength="200" value="${esc(c.cta_url || '')}" placeholder="stories.html"></label>
+        <div class="field-in wide">Image (optional)
+          <div class="btns" style="margin-top:0"><input name="image" maxlength="400" placeholder="Image link, or upload →" value="${esc(c.image || '')}" style="flex:1">
+          <button class="ib" type="button" data-upload="image">Upload</button></div>
+          <small>Shown on the hero card and the shareable image.</small></div>
+      </div><div class="btns"><button class="tw-btn tw-btn-orange" type="submit">Save challenge</button>
+        <a class="ib" href="index.html" target="_blank" rel="noopener">View homepage</a></div></form></div>`;
+  const f = $('chf'); watch(f); wireUploads(f);
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const data = { active: f.active.checked, week: f.week.value.trim(), headline: f.headline.value.trim(),
+      body: f.body.value.trim(), image: f.image.value.trim(), cta_text: f.cta_text.value.trim(), cta_url: f.cta_url.value.trim() };
+    if (!data.headline) return toast('Add a challenge headline.');
+    try {
+      must(await db().from('site_content').upsert({ key: 'tinker_challenge', data }).select('key').single());
+      dirty = false; toast('Saved ✓ — live on the homepage');
+    } catch (err) {
+      toast(/violates|check|constraint/i.test(err.message) ? 'Run supabase/tinker-challenge.sql once to allow this, then save again.' : err.message);
+    }
   };
 }
 
@@ -509,6 +617,7 @@ function wireUploads(form) {
         if (up.error) throw new Error(up.error.message);
         const url = db().storage.from('lms-media').getPublicUrl(path).data.publicUrl;
         if (b.dataset.upload === 'cover') form.cover_url.value = url;
+        else if (form[b.dataset.upload] && form[b.dataset.upload].tagName === 'INPUT') form[b.dataset.upload].value = url;
         else {
           const ta = form[b.dataset.upload], at = ta.selectionStart ?? ta.value.length;
           const snippet = `\n![${file.name.replace(/\.[^.]+$/, '')}](${url})\n`;
@@ -600,14 +709,14 @@ async function leads() {
     .sort((a, b) => b[1] - a[1]).slice(0, 5);
   $('view').innerHTML = `
     <div class="panel box"><h2>Leads</h2>
-      <p class="muted" style="margin:-6px 0 12px;font-size:14.5px">Enquiries from the courses page and the For schools page (🏫). Reply on WhatsApp, then move each one along.</p>
+      <p class="muted" style="margin:-6px 0 12px;font-size:14.5px">Enquiries from the courses page, the For schools page (🏫) and the group quote builder (🧾). Reply on WhatsApp, then move each one along.</p>
       <div class="btns" style="margin:0 0 14px">${[...Object.keys(LEAD_STATUS), 'all'].map(k =>
         `<button class="ib${leadFilter === k ? ' cur-f' : ''}" type="button" data-lf="${k}">${k === 'all' ? `All (${all.length})` : `${LEAD_STATUS[k]} (${n(k)})`}</button>`).join('')}</div>
       ${popular.length ? `<p class="muted" style="font-size:14px;margin-bottom:12px">Most asked about: ${popular.map(([t, c]) => `${esc(t)} (${c})`).join(' · ')}</p>` : ''}
       <div class="rows">${list.map(l => `<div class="row" style="align-items:flex-start" data-lead="${l.id}">
-        <div class="grow"><strong>${esc(l.parent_name)}</strong>${l.source === 'schools' ? ` <span class="pill on">🏫 ${esc(l.extras.organisation || 'School')}</span>` : ''}
-          ${l.source === 'schools' ? `<small>${esc([l.extras.role, l.extras.type, l.extras.learners && l.extras.learners + ' learners'].filter(Boolean).join(' · '))}</small>` : ''}
-          <small>${when(l.created_at)} · ${l.source === 'schools' ? 'ages' : 'child'} ${esc(l.child_age)} · ${esc(MODE[l.mode] || l.mode)} · ${esc(l.preferred_dates)}</small>
+        <div class="grow"><strong>${esc(l.parent_name)}</strong>${l.source === 'schools' ? ` <span class="pill on">🏫 ${esc(l.extras.organisation || 'School')}</span>` : l.source === 'group-quote' ? ` <span class="pill on">🧾 Quote${l.extras.total ? ' · KES ' + Number(l.extras.total).toLocaleString() : ''}${(l.extras.organisation ? ' · ' + esc(l.extras.organisation) : '')}</span>` : ''}
+          ${l.source === 'schools' ? `<small>${esc([l.extras.role, l.extras.type, l.extras.learners && l.extras.learners + ' learners'].filter(Boolean).join(' · '))}</small>` : l.source === 'group-quote' ? `<small>${esc([l.extras.type, l.extras.learners && l.extras.learners + ' learners', l.extras.format, l.extras.perChild && 'KES ' + Number(l.extras.perChild).toLocaleString() + '/child', l.extras.discount && '−10%', l.extras.kits && '+kits', l.extras.location].filter(Boolean).join(' · '))}</small>` : ''}
+          <small>${when(l.created_at)} · ${(l.source === 'schools' || l.source === 'group-quote') ? 'ages' : 'child'} ${esc(l.child_age)} · ${esc(MODE[l.mode] || l.mode)} · ${esc(l.preferred_dates)}</small>
           <div style="font-size:14.5px;margin-top:4px">${l.courses.map(c => `<span class="pill off" style="margin:2px 4px 2px 0;display:inline-block">${esc(c.title)}</span>`).join('')}</div>
           ${extras(l.extras) ? `<small>Kit: ${esc(extras(l.extras))}</small>` : ''}
           ${l.message ? `<p style="font-size:14px;margin-top:4px">“${esc(l.message)}”</p>` : ''}
@@ -719,9 +828,12 @@ async function payments() {
   $('view').innerHTML = '<p class="loading">Loading payments…</p>';
   const [list, d] = await Promise.all([LMS.rpc('lms_admin_payments'), premium().catch(() => ({ courses: [] }))]);
   list.forEach(p => { if (p.kind === 'curriculum') { const c = d.courses.find(x => x.id === p.product); p.title = `Curriculum: ${c ? c.title : p.product}`; } });
-  const pend = list.filter(p => p.pending), done = list.filter(p => !p.pending);
+  const isAuto = p => /auto-approved/i.test(p.note || '');
+  const pend = list.filter(p => p.pending);
+  const done = list.filter(p => !p.pending && !isAuto(p));
+  const auto = list.filter(p => !p.pending && isAuto(p));
   const when = d => new Date(d).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-  const what = p => p.kind === 'trainer' ? `Trainer, ${p.hours} hr${p.hours > 1 ? 's' : ''}` : p.kind === 'renewal' ? 'Renewal' : p.kind === 'curriculum' ? 'Curriculum (download)' : p.kind === 'bundle' ? 'Bundle (unlocks every course in it)' : 'New enrolment';
+  const what = p => p.kind === 'trainer' ? `Trainer, ${p.hours} hr${p.hours > 1 ? 's' : ''}` : p.kind === 'renewal' ? 'Renewal' : p.kind === 'curriculum' ? 'Curriculum (download)' : p.kind === 'bundle' ? 'Bundle (unlocks every course in it)' : p.kind === 'combo' ? '⭐ Course + live hour — arrange the live session' : p.kind === 'pass' ? 'Membership pass (no auto-renew)' : 'New enrolment';
   const amount = p => p.method === 'paystack' ? `💳 Paystack · verify the reference in your Paystack dashboard (expected KES ${p.expected_kes.toLocaleString()} or US$${p.expected_usd ?? TWPrice.usdFor(p.expected_kes)})`
     : p.method === 'card' ? `💳 Card · check HustleSasa (US$${p.expected_usd ?? TWPrice.usdFor(p.expected_kes)} or KES ${p.expected_kes.toLocaleString()})`
     : p.amount_kes == null ? `<span class="pay-warn">amount not found, expected KES ${p.expected_kes.toLocaleString()}</span>`
@@ -739,7 +851,10 @@ async function payments() {
     <div class="panel box"><h2>Waiting for approval (${pend.length})</h2>
       <p class="muted" style="margin:-6px 0 12px;font-size:14.5px">Check each M-Pesa code against your M-Pesa statement, and each card order number against your HustleSasa orders, then approve. Approving a course or renewal unlocks 12 months straight away.</p>
       <div class="rows">${pend.map(p => row(p, true)).join('') || '<p class="muted">Nothing waiting. 🎉</p>'}</div></div>
-    ${done.length ? `<div class="panel box"><h2>Recent decisions</h2><div class="rows">${done.map(p => row(p, false)).join('')}</div></div>` : ''}`;
+    ${done.length ? `<div class="panel box"><h2>Recent decisions</h2><div class="rows">${done.map(p => row(p, false)).join('')}</div></div>` : ''}
+    ${auto.length ? `<div class="panel box"><h2>Auto-approved by Paystack (${auto.length})</h2>
+      <p class="muted" style="margin:-6px 0 10px;font-size:14px">Unlocked automatically on payment — no action needed.</p>
+      <details><summary class="muted" style="cursor:pointer;font-size:14px">Show ${auto.length}</summary><div class="rows" style="margin-top:10px">${auto.map(p => row(p, false)).join('')}</div></details></div>` : ''}`;
   $('view').onclick = async e => {
     const a = e.target.closest('[data-approve]'), r = e.target.closest('[data-reject]');
     if (!a && !r) return;
@@ -824,6 +939,197 @@ async function students() {
       else { const [uid, cid] = b.dataset.unenrol.split('|'); must(await db().from('lms_enrollments').delete().eq('user_id', uid).eq('course_id', cid)); }
       toast('Removed'); students();
     } catch (err) { toast(err.message); }
+  };
+}
+
+/* ── Timetable: the weekly live sessions members see (learn.html + membership.html) ── */
+const TT_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+async function timetable(editId) {
+  $('view').innerHTML = '<p class="loading">Loading timetable…</p>';
+  const rows = must(await db().from('lms_timetable').select('*').order('weekday').order('start_time'));
+  const editing = editId ? rows.find(r => r.id === editId) : null;
+  const e = editing || { cohort: '', tier: 'all', weekday: 6, start_time: '', end_time: '', join_url: '', note: '' };
+  const dayOpts = TT_DAYS.map((d, i) => `<option value="${i}" ${i === e.weekday ? 'selected' : ''}>${d}</option>`).join('');
+  const tierOpts = [['all', 'All members'], ['club', 'Club+'], ['premium', 'Premium only']]
+    .map(([v, l]) => `<option value="${v}" ${v === e.tier ? 'selected' : ''}>${l}</option>`).join('');
+  const tierLbl = t => t === 'all' ? 'All members' : t === 'club' ? 'Club+' : 'Premium only';
+  const when = r => `${TT_DAYS[r.weekday]} · ${r.start_time}${r.end_time ? '–' + r.end_time : ''} EAT`;
+  $('view').innerHTML = `
+    <div class="panel box"><h2>${editing ? 'Edit session' : 'Add a weekly session'}</h2>
+      <p class="muted" style="margin:-6px 0 12px;font-size:14.5px">Recurring every week. <b>Who sees it</b>: <b>All members</b> &amp; <b>Club+</b> = Club and Premium; <b>Premium only</b> = Premium. The join link is shown only to those members. Times are <b>EAT</b>.</p>
+      <form id="ttf">
+        <label class="field-in">Cohort / session name <input name="cohort" required maxlength="80" value="${esc(e.cohort)}" placeholder="e.g. Builders (10–12)"></label>
+        <div class="grid2">
+          <label class="field-in">Who sees it <select name="tier">${tierOpts}</select></label>
+          <label class="field-in">Day <select name="weekday">${dayOpts}</select></label>
+        </div>
+        <div class="grid2">
+          <label class="field-in">Start (EAT) <input name="start_time" type="time" required value="${esc(e.start_time)}"></label>
+          <label class="field-in">End (EAT) <input name="end_time" type="time" value="${esc(e.end_time || '')}"></label>
+        </div>
+        <label class="field-in">Join link (Zoom / Meet) <input name="join_url" type="url" value="${esc(e.join_url || '')}" placeholder="https://meet.google.com/…"></label>
+        <label class="field-in">Project image <input name="image_url" value="${esc(e.image_url || '')}" placeholder="assets/robot.jpg or https://…"><small class="muted" style="display:block;margin-top:4px;font-size:13px">A photo or picture of what they’re building that week. Shows on the timetable (and the public teaser). Paste a link, or a site path like <code>assets/robot.jpg</code>.</small></label>
+        <label class="field-in">Note (optional) <input name="note" maxlength="140" value="${esc(e.note || '')}" placeholder="e.g. bring your build"></label>
+        <div class="btns"><button class="tw-btn tw-btn-orange" type="submit">${editing ? 'Save changes' : 'Add session'}</button>
+          ${editing ? '<button class="tw-btn tw-btn-white" type="button" data-cancel>Cancel</button>' : ''}</div>
+        <p id="ttf-err" style="color:#C0392B;font-weight:600;margin-top:8px"></p>
+      </form></div>
+    <div class="panel box"><h2>Weekly sessions (${rows.length})</h2>
+      <p class="muted" style="margin:-6px 0 12px;font-size:14.5px">These show on the learn page and the membership page. Turn one <b>Off</b> to hide it without deleting.</p>
+      <div class="rows">${rows.map(r => `<div class="row">
+        ${r.image_url ? `<img src="${esc(r.image_url)}" alt="" style="width:42px;height:42px;object-fit:cover;border:2px solid var(--ink);border-radius:8px;flex:none">` : ''}
+        <div class="grow"><strong>${esc(r.cohort)}</strong>
+          <small>${esc(tierLbl(r.tier))} · ${esc(when(r))}${r.join_url ? ' · link set' : ' · no link'}${r.image_url ? ' · image set' : ''}${r.note ? ' · ' + esc(r.note) : ''}</small></div>
+        <span class="pill ${r.active ? 'on' : 'off'}">${r.active ? 'On' : 'Off'}</span>
+        <button class="ib" type="button" data-toggle="${r.id}" data-on="${r.active ? 1 : ''}">${r.active ? 'Turn off' : 'Turn on'}</button>
+        <button class="ib" type="button" data-edit="${r.id}">Edit</button>
+        <button class="ib danger" type="button" data-del="${r.id}">Delete</button></div>`).join('') || '<p class="muted">No sessions yet. Add your first above.</p>'}</div></div>`;
+  $('ttf').onsubmit = async ev => {
+    ev.preventDefault();
+    const f = ev.target, btn = f.querySelector('button'), err = $('ttf-err'); btn.disabled = true; err.textContent = '';
+    const payload = {
+      cohort: f.cohort.value.trim(), tier: f.tier.value, weekday: +f.weekday.value,
+      start_time: f.start_time.value, end_time: f.end_time.value || null,
+      join_url: f.join_url.value.trim() || null, image_url: f.image_url.value.trim() || null,
+      note: f.note.value.trim() || null,
+      updated_at: new Date().toISOString(),
+    };
+    try {
+      if (editing) must(await db().from('lms_timetable').update(payload).eq('id', editing.id).select('id').single());
+      else must(await db().from('lms_timetable').insert(payload).select('id').single());
+      toast(editing ? 'Saved ✓' : 'Added ✓'); timetable();
+    } catch (x) { err.textContent = x.message || 'Could not save.'; btn.disabled = false; }
+  };
+  $('view').onclick = async ev => {
+    if (ev.target.closest('[data-cancel]')) return timetable();
+    const ed = ev.target.closest('[data-edit]'), t = ev.target.closest('[data-toggle]'), d = ev.target.closest('[data-del]');
+    if (ed) return timetable(ed.dataset.edit);
+    if (t) {
+      try { must(await db().from('lms_timetable').update({ active: !t.dataset.on, updated_at: new Date().toISOString() }).eq('id', t.dataset.toggle).select('id').single()); timetable(editId); }
+      catch (x) { toast(x.message); }
+    } else if (d) {
+      if (!confirm('Delete this session for good?')) return;
+      try { must(await db().from('lms_timetable').delete().eq('id', d.dataset.del)); toast('Deleted'); timetable(editId); }
+      catch (x) { toast(x.message); }
+    }
+  };
+}
+
+/* ── Schools (B2B licensing) ── */
+const ORG_KINDS = [['school','School'],['hotel','Hotel'],['club','Club'],['other','Other']];
+const ORG_TIERS = [['starter','Starter'],['facilitated','Facilitated'],['academy','Academy']];
+const orgSlugify = s => String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'');
+const fmtDate = d => d ? new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'2-digit'}) : '—';
+
+async function schools() {
+  const sm = location.hash.match(/^#schools=([0-9a-f-]{36})$/);
+  $('view').innerHTML = '<p class="loading">Loading schools…</p>';
+  const orgs = must(await db().from('lms_orgs').select('*').order('name'));
+  if (sm) return schoolManage(orgs.find(o => o.id === sm[1]) || null);
+  schoolForm(orgs);
+}
+
+function orgFormHTML(e) {
+  e = e || { name:'', slug:'', kind:'school', tier:'facilitated', seats_purchased:30, kits_included:false, term_start:'', term_end:'', contact_name:'', contact_email:'', notes:'' };
+  const kindOpts = ORG_KINDS.map(([v,l]) => `<option value="${v}" ${v===e.kind?'selected':''}>${l}</option>`).join('');
+  const tierOpts = ORG_TIERS.map(([v,l]) => `<option value="${v}" ${v===e.tier?'selected':''}>${l}</option>`).join('');
+  return `<form id="orgf">
+    <label class="field-in">School / organisation name <input name="name" required maxlength="120" value="${esc(e.name)}" placeholder="e.g. Riverside Junior Academy"></label>
+    <div class="grid2">
+      <label class="field-in">URL slug <input name="slug" value="${esc(e.slug)}" placeholder="auto from name"></label>
+      <label class="field-in">Kind <select name="kind">${kindOpts}</select></label>
+    </div>
+    <div class="grid2">
+      <label class="field-in">Tier <select name="tier">${tierOpts}</select></label>
+      <label class="field-in">Seats <input name="seats" type="number" min="0" value="${e.seats_purchased||0}"></label>
+    </div>
+    <div class="grid2">
+      <label class="field-in">Term start <input name="term_start" type="date" value="${e.term_start?String(e.term_start).slice(0,10):''}"></label>
+      <label class="field-in">Term end <input name="term_end" type="date" value="${e.term_end?String(e.term_end).slice(0,10):''}"></label>
+    </div>
+    <div class="grid2">
+      <label class="field-in">Contact name <input name="contact_name" value="${esc(e.contact_name||'')}"></label>
+      <label class="field-in">Contact email <input name="contact_email" type="email" value="${esc(e.contact_email||'')}"></label>
+    </div>
+    <label class="field-in" style="flex-direction:row;align-items:center;gap:9px"><input name="kits" type="checkbox" ${e.kits_included?'checked':''} style="width:auto"> Kits included</label>
+    <label class="field-in">Notes <input name="notes" value="${esc(e.notes||'')}" placeholder="Anything useful about this account"></label>
+    <div class="btns"><button class="tw-btn tw-btn-orange" type="submit">${e.id?'Save changes':'Create school'}</button></div>
+    <p id="orgf-err" style="color:#C0392B;font-weight:600;margin-top:8px"></p>
+  </form>`;
+}
+
+function wireOrgForm(after) {
+  $('orgf').onsubmit = async ev => {
+    ev.preventDefault();
+    const f = ev.target, btn = f.querySelector('button'), err = $('orgf-err'); btn.disabled = true; err.textContent = '';
+    const name = f.name.value.trim();
+    try {
+      const id = await LMS.rpc('lms_admin_upsert_org', {
+        p_name: name, p_slug: (f.slug.value.trim() || orgSlugify(name)), p_kind: f.kind.value, p_tier: f.tier.value,
+        p_seats: +f.seats.value || 0, p_kits: f.kits.checked,
+        p_term_start: f.term_start.value || null, p_term_end: f.term_end.value || null,
+        p_contact_name: f.contact_name.value.trim() || null, p_contact_email: f.contact_email.value.trim() || null,
+        p_notes: f.notes.value.trim() || null,
+      });
+      toast('Saved ✓'); after(id);
+    } catch (x) { err.textContent = x.message || 'Could not save.'; btn.disabled = false; }
+  };
+}
+
+function schoolForm(orgs) {
+  $('view').innerHTML = `
+    <div class="panel box"><h2>Add a school</h2>
+      <p class="muted" style="margin:-6px 0 12px;font-size:14.5px">Create the organisation, then open <b>Manage</b> to add a teacher and issue seat codes. Needs <code>supabase/school-licensing.sql</code> applied.</p>
+      ${orgFormHTML(null)}</div>
+    <div class="panel box"><h2>Schools (${orgs.length})</h2>
+      <div class="rows">${orgs.map(o => `<div class="row">
+        <a class="grow" href="#schools=${o.id}"><strong>${esc(o.name)}</strong>
+          <small>${esc(o.tier)} · ${o.seats_purchased} seats${o.kits_included?' · kits':''} · ${fmtDate(o.term_start)}–${fmtDate(o.term_end)}</small></a>
+        <button class="ib" type="button" onclick="location.hash='#schools=${o.id}'">Manage</button></div>`).join('') || '<p class="muted">No schools yet. Create your first above.</p>'}</div></div>`;
+  wireOrgForm(id => { location.hash = '#schools=' + id; });
+}
+
+async function schoolManage(org) {
+  if (!org) { $('view').innerHTML = '<div class="notice err">School not found.</div>'; return; }
+  const courses = must(await db().from('lms_courses').select('id,title').eq('is_published', true).order('title'));
+  let seats = null; try { const d = await LMS.rpc('lms_org_dashboard', { p_org: org.id }); seats = d.org; } catch (e) {}
+  const courseChecks = courses.map(c => `<label style="display:block;font-weight:400;font-size:14px"><input type="checkbox" class="gc" value="${c.id}"> ${esc(c.title)}</label>`).join('') || '<p class="muted">No published courses found.</p>';
+  $('view').innerHTML = `
+    <p style="margin-bottom:12px"><a href="#schools">&larr; All schools</a></p>
+    <div class="panel box"><div class="sec-h"><h2>${esc(org.name)}</h2>
+      <span class="muted" style="font-weight:600">${seats ? `${seats.seats_used}/${seats.seats_purchased} seats used · ${seats.seats_free} free${seats.seats_pending?` · ${seats.seats_pending} pending`:''}` : `${org.seats_purchased} seats`}</span></div>
+      <div class="grid2">
+        <div><h3 style="margin:4px 0 8px;font-size:16px">Add a teacher</h3>
+          <form id="tf"><label class="field-in">Teacher email <input name="email" type="email" required placeholder="teacher@school.ac.ke"></label>
+            <label class="field-in">Role <select name="role"><option value="teacher">Teacher</option><option value="owner">Owner</option></select></label>
+            <div class="btns"><button class="tw-btn tw-btn-orange tw-btn-sm" type="submit">Add teacher</button></div>
+            <p class="muted" style="font-size:13px;margin-top:4px">They must have signed up once (matched by email).</p>
+            <p id="tf-err" style="color:#C0392B;font-weight:600"></p></form></div>
+        <div><h3 style="margin:4px 0 8px;font-size:16px">Issue a seat code</h3>
+          <div style="max-height:150px;overflow:auto;border:2px solid var(--ink);border-radius:10px;padding:8px">${courseChecks}</div>
+          <div class="grid2" style="margin-top:8px">
+            <label class="field-in">Uses <input id="gc-max" type="number" min="1" value="${org.seats_purchased||30}"></label>
+            <label class="field-in">Valid days <input id="gc-days" type="number" min="1" placeholder="∞"></label></div>
+          <div class="btns"><button class="tw-btn tw-btn-orange tw-btn-sm" type="button" id="gc-go">Generate code</button></div>
+          <p id="gc-out" style="font-weight:600;margin-top:6px"></p></div>
+      </div>
+      <p style="margin-top:12px"><a class="tw-btn tw-btn-white tw-btn-sm" href="school-dashboard.html?org=${esc(org.slug)}" target="_blank" rel="noopener">Open dashboard &rarr;</a></p>
+    </div>
+    <div class="panel box"><h2>Edit school</h2>${orgFormHTML(org)}</div>`;
+  wireOrgForm(() => schoolManage(org));
+  $('tf').onsubmit = async ev => {
+    ev.preventDefault();
+    const f = ev.target, err = $('tf-err'); err.textContent = '';
+    try { await LMS.rpc('lms_admin_set_org_staff', { p_org: org.id, p_email: f.email.value.trim(), p_role: f.role.value }); toast('Teacher added ✓'); f.reset(); }
+    catch (x) { err.textContent = x.message; }
+  };
+  $('gc-go').onclick = async () => {
+    const picked = [...document.querySelectorAll('.gc:checked')].map(c => c.value);
+    const out = $('gc-out');
+    try {
+      const r = await LMS.rpc('lms_org_create_code', { p_org: org.id, p_courses: picked, p_max_uses: +$('gc-max').value || 1, p_days_valid: +$('gc-days').value || null });
+      out.innerHTML = `Code <span style="font-family:var(--font-mono);background:var(--cream);border:2px solid var(--ink);border-radius:6px;padding:2px 8px">${esc(r.code)}</span> · ${r.max_uses} uses${r.expires_at?` · expires ${fmtDate(r.expires_at)}`:''} <button class="ib" type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText('${r.code}');toast('Copied ✓')">Copy</button>`;
+    } catch (x) { out.textContent = x.message; }
   };
 }
 </script>
