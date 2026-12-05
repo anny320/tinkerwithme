@@ -632,10 +632,14 @@ async function runCompiledHex(hex){
     stopAvr(); running=true; startTime=performance.now();
     setStatus('ok','✓ Compiled. This part (OLED) isn\'t emulated yet — showing the built-in preview.'); return;
   }
-  try{ if(!avrMod) avrMod=await import(AVR8JS_URL); }
+  if(!avrMod){
+    try{ avrMod = await Promise.race([ import(AVR8JS_URL), new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')), 12000)) ]); }
+    catch(e){ stopAvr(); running=true; startTime=performance.now();
+      setStatus('ok','✓ Compiled, but the live engine couldn\'t load — showing the built-in preview.'); return; }
+  }
+  try{ startAvr(hex); }
   catch(e){ stopAvr(); running=true; startTime=performance.now();
-    setStatus('ok','✓ Compiled, but the live engine could not load — showing the built-in preview.'); return; }
-  startAvr(hex);
+    setStatus('ok','✓ Compiled — showing the built-in preview.'); }
 }
 
 /* Attach a duty-cycle tracker to a pin (fraction of time HIGH). */
@@ -670,6 +674,7 @@ function startAvr(hex){
 
   avr={cpu, ports, dead:false, inst:M.avrInstruction, PinState:M.PinState, track, adc};
   engine='avr'; running=true;
+  setStatus('ok','✓ Running the compiled lesson on the simulated Uno R3.');
   $('#runBtn').textContent='▶ Running'; $('#runBtn').classList.remove('paused');
   avrRAF=requestAnimationFrame(pumpAvr);
 }
