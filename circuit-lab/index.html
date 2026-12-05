@@ -605,6 +605,7 @@ async function compileAndRun(){
           const hex=await res.text();
           if(hex && hex.indexOf(':')===0){
             $('#backendHint').innerHTML='This lesson is running <b>real compiled code</b> in your browser — no server needed. Edit it, then use <b>⤴ Export</b> to compile your own version on a real Arduino.';
+            if(window.twMarkDone) twMarkDone();   // ran the compiled lesson = a passed checkpoint
             runCompiledHex(hex); return;   // sets its own ✓ status / falls back if avr8js can't load
           }
         }
