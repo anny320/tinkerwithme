@@ -6,6 +6,16 @@
 <title>Tinkerwith_ · Circuit Lab</title>
 <meta name="description" content="A free browser Arduino Uno R3 simulator for kids. Guided mode: change the numbers. Code mode: write real C++, compiled by our backend and run live on a simulated Uno R3. LEDs, RGB, servo, potentiometer, buzzer and OLED.">
 <link rel="canonical" href="https://tinkerwith.me/circuit-lab/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tinkerwith_">
+<meta property="og:title" content="Circuit Lab — build an Arduino in your browser">
+<meta property="og:description" content="A free browser Arduino Uno R3 simulator for kids. Blink LEDs, mix RGB, drive a robot, read sensors — then build it for real.">
+<meta property="og:url" content="https://tinkerwith.me/circuit-lab/">
+<meta property="og:image" content="https://tinkerwith.me/circuit-lab/previews/overview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Circuit Lab — build an Arduino in your browser">
+<meta name="twitter:description" content="Free browser Arduino simulator for young makers — then build it for real.">
+<meta name="twitter:image" content="https://tinkerwith.me/circuit-lab/previews/overview.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -122,6 +132,13 @@
   .choice-btn{font-family:var(--font-display);font-weight:700;font-size:13px;border:1.5px solid var(--border-strong);background:var(--white);color:var(--text);padding:7px 12px;border-radius:var(--radius-pill);cursor:pointer;transition:all .12s}
   .choice-btn:hover{border-color:var(--orange)}
   .choice-btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .share-block{margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
+  .share-title{font-size:11px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--text-3);margin-bottom:8px}
+  .share-native{width:100%;font-family:var(--font-display);font-weight:700;font-size:14px;border:none;background:var(--green);color:#fff;border-radius:var(--radius-sm);padding:11px;cursor:pointer;margin-bottom:8px}
+  .share-row{display:flex;gap:8px;flex-wrap:wrap}
+  .share-btn{flex:1;min-width:80px;font-family:var(--font-display);font-weight:700;font-size:13px;border:1.5px solid var(--border-strong);background:var(--white);color:var(--text);border-radius:var(--radius-sm);padding:9px 10px;cursor:pointer;transition:all .12s}
+  .share-btn:hover{border-color:var(--orange);transform:translateY(-1px)}
+  .share-btn[data-net=wa]{color:#128C7E}.share-btn[data-net=x]{color:#111}.share-btn[data-net=fb]{color:#1877F2}
   .hidden{display:none !important}
 </style>
 </head>
@@ -362,6 +379,16 @@
       <button id="exArduino">🔗 Open in Arduino Web Editor</button>
       <button id="exPdf" class="primary">📄 Export PDF build sheet</button>
     </div>
+    <div class="share-block">
+      <div class="share-title">Share your build</div>
+      <button id="exShareNative" class="share-native hidden">📲 Share…</button>
+      <div class="share-row">
+        <button id="exWA" class="share-btn" data-net="wa">WhatsApp</button>
+        <button id="exX" class="share-btn" data-net="x">X</button>
+        <button id="exFB" class="share-btn" data-net="fb">Facebook</button>
+        <button id="exLink" class="share-btn">🔗 Copy link</button>
+      </div>
+    </div>
     <p class="ex-note" id="exNote"></p>
   </div>
 </div>
@@ -426,6 +453,7 @@ function selectLesson(id){
   if('pot' in io) setKnob(io.pot);
   renderCode(); renderParams(); renderInputs(); loadEditor();
   blurbEl.innerHTML=current.blurb; setStatus('idle','Ready. Edit the sketch, then Compile & Run.');
+  try{ history.replaceState(null,'',location.pathname+location.search+'#'+id); }catch(e){}
 }
 
 /* ── Build a plain-text sketch from the tokens (what Code mode shows & sends) ── */
@@ -604,10 +632,14 @@ async function runCompiledHex(hex){
     stopAvr(); running=true; startTime=performance.now();
     setStatus('ok','✓ Compiled. This part (OLED) isn\'t emulated yet — showing the built-in preview.'); return;
   }
-  try{ if(!avrMod) avrMod=await import(AVR8JS_URL); }
+  if(!avrMod){
+    try{ avrMod = await Promise.race([ import(AVR8JS_URL), new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')), 12000)) ]); }
+    catch(e){ stopAvr(); running=true; startTime=performance.now();
+      setStatus('ok','✓ Compiled, but the live engine couldn\'t load — showing the built-in preview.'); return; }
+  }
+  try{ startAvr(hex); }
   catch(e){ stopAvr(); running=true; startTime=performance.now();
-    setStatus('ok','✓ Compiled, but the live engine could not load — showing the built-in preview.'); return; }
-  startAvr(hex);
+    setStatus('ok','✓ Compiled — showing the built-in preview.'); }
 }
 
 /* Attach a duty-cycle tracker to a pin (fraction of time HIGH). */
@@ -642,6 +674,7 @@ function startAvr(hex){
 
   avr={cpu, ports, dead:false, inst:M.avrInstruction, PinState:M.PinState, track, adc};
   engine='avr'; running=true;
+  setStatus('ok','✓ Running the compiled lesson on the simulated Uno R3.');
   $('#runBtn').textContent='▶ Running'; $('#runBtn').classList.remove('paused');
   avrRAF=requestAnimationFrame(pumpAvr);
 }
@@ -844,6 +877,46 @@ function exportPDF(){
   }catch(e){ setExNote('Could not build the sheet — please try again.'); }
 }
 
+/* ── Share to socials ── */
+const SHARE_BASE='https://tinkerwith.me/circuit-lab/';
+function shareURL(){ return SHARE_BASE+'#'+current.id; }
+function shareText(){ return 'I built "'+current.name+'" in the Tinkerwith_ Circuit Lab! 🔌 Try it free:'; }
+/* Render the live circuit to a branded PNG for native file-sharing (mobile). */
+function buildShareImage(){
+  return new Promise((resolve,reject)=>{
+    try{
+      const svg=sceneSnapshotSVG(), url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'})), im=new Image();
+      im.onload=()=>{ try{
+        const W=1000,H=720,c=document.createElement('canvas'); c.width=W;c.height=H; const x=c.getContext('2d');
+        x.fillStyle='#F7F3F0'; x.fillRect(0,0,W,H);
+        x.fillStyle='#220111'; x.font='bold 42px Jost, sans-serif'; x.fillText('Tinkerwith_', 40, 66);
+        x.fillStyle='#FF7F32'; x.fillRect(40,84,W-80,4);
+        x.fillStyle='#220111'; x.font='bold 36px Jost, sans-serif'; x.fillText(current.name, 40, 142);
+        x.fillStyle='#5E8700'; x.font='bold 22px Jost, sans-serif'; x.fillText('✓ Built in the Circuit Lab', 40, 178);
+        const iw=900, ih=iw*340/520, ix=(W-iw)/2; x.drawImage(im, ix, 200, iw, ih);
+        x.fillStyle='#A89E97'; x.font='22px Jost, sans-serif'; x.fillText('tinkerwith.me/circuit-lab — free browser Arduino simulator', 40, H-28);
+        URL.revokeObjectURL(url);
+        c.toBlob(bl=>{ bl ? resolve(new File([bl],'my-arduino-build.png',{type:'image/png'})) : reject(); },'image/png');
+      }catch(e){ reject(e); } };
+      im.onerror=reject; im.src=url;
+    }catch(e){ reject(e); }
+  });
+}
+async function shareBuild(){
+  const url=shareURL(), text=shareText();
+  try{
+    let files;
+    try{ const f=await buildShareImage(); if(f && navigator.canShare && navigator.canShare({files:[f]})) files=[f]; }catch(e){}
+    await navigator.share(files ? {title:'Tinkerwith_ Circuit Lab', text:text+' '+url, files} : {title:'Tinkerwith_ Circuit Lab', text, url});
+    setExNote('✓ Shared!');
+  }catch(e){ if(!(e&&e.name==='AbortError')) setExNote('Use the buttons below to share.'); }
+}
+function openShare(net){
+  const u=encodeURIComponent(shareURL()), t=encodeURIComponent(shareText());
+  const map={ wa:'https://wa.me/?text='+t+'%20'+u, x:'https://twitter.com/intent/tweet?text='+t+'&url='+u, fb:'https://www.facebook.com/sharer/sharer.php?u='+u };
+  window.open(map[net],'_blank','noopener');
+}
+
 /* ── Controls ── */
 $('#runBtn').onclick=function(){ running=!running; this.textContent=running?'▶ Running':'⏸ Paused'; this.classList.toggle('paused',!running); if(!running){ setTone(0); setBuzzerActive(false); } };
 $('#resetBtn').onclick=()=>{ serialEl.innerHTML='<span class="muted">Serial Monitor</span>'; lastSerial=''; if(engine==='avr'&&avrHex) startAvr(avrHex); else startTime=performance.now(); };
@@ -858,11 +931,19 @@ $('#exCopy').onclick=()=>{ copyText(sketchText()); setExNote('✓ Code copied �
 $('#exIno').onclick=()=>{ downloadFile(current.id+'.ino', sketchText(), 'text/x-arduino'); setExNote('✓ Downloaded '+current.id+'.ino — open it in the Arduino IDE.'); };
 $('#exArduino').onclick=()=>{ copyText(sketchText()); window.open('https://create.arduino.cc/editor','_blank','noopener'); setExNote('✓ Code copied — paste it into the Arduino Web Editor tab that just opened.'); };
 $('#exPdf').onclick=()=>{ setExNote('Opening your build sheet… choose “Save as PDF”.'); exportPDF(); };
+/* share */
+if(navigator.share) $('#exShareNative').classList.remove('hidden');
+$('#exShareNative').onclick=shareBuild;
+$('#exWA').onclick=()=>openShare('wa');
+$('#exX').onclick=()=>openShare('x');
+$('#exFB').onclick=()=>openShare('fb');
+$('#exLink').onclick=()=>{ copyText(shareURL()); setExNote('✓ Link copied — paste it anywhere to share this lesson.'); };
 
 /* ── Go ── */
 initKnob();
 initPush();
-selectLesson('blink');
+const _h=(location.hash||'').replace('#','');
+selectLesson(LESSONS.some(l=>l.id===_h) ? _h : 'blink');
 $('#backendHint').innerHTML = COMPILE_ENDPOINT ? '' : 'Press ▶ Compile &amp; Run to run this lesson\'s pre-compiled code in your browser. Edit it, then ⤴ Export to build it on a real Arduino.';
 requestAnimationFrame(frame);
 </script>
