@@ -32,6 +32,69 @@ _Added 10 Nov 2026. Goal: rebuild the homepage to cut selection fatigue (34 cour
 
 **Status (10 Nov):** tackling the most urgent now — (1) ethical urgency + (2) single dominant CTA on the concept — then wire Concept C into `index.html` (keep the existing footer/nav) + add a `site_content` table and a "Homepage/Site content" tab in `admin.html`.
 
+## 🎓 Testable free lessons → membership funnel (JTBD, 2 Dec)
+
+**Thesis:** the free lessons *are* the taster. A paid taster asks parents to pay before proof; instead make the free lessons produce **visible, testable proof of learning**, then ask for the upgrade at the moment of proven engagement. Answers the JTBD pains directly — 🇰🇪 "want to see results first" / doubts online works for a 7-yr-old; 🌍 no brand/reviews (the proof is their own child's); social job "show it off"; emotional "am I a good parent?".
+
+**Funnel:** `LAND → TRY → CHECKPOINT → REWARD → RECORD → TRIGGER → CONVERT`
+
+| Stage | What happens | Reuse / build |
+|---|---|---|
+| 0 Land | Homepage promises "free lessons that *prove* it" | Concept C copy |
+| 1 Try | Child does a free lesson | exists |
+| 2 Checkpoint | Pass verified: **auto** (Circuit Lab compiles+runs), **quiz** (courses/journal), **score** (train-an-ai /12), **result** (career quiz) | 3 of 4 exist |
+| 3 Reward | Certificate + shareable **badge** (social-job payoff: WhatsApp / family abroad) | certs exist in `course.html` + `train-an-ai.html`; add to Circuit Lab & crossword |
+| 4 Record | Per-child **"proof profile"**: checkpoints passed, badges, Builds Wall entries | **new** — extend `lms_complete_lesson` to Circuit Lab + standalone tests |
+| 5 Trigger | At a milestone (1st certificate / 3 checkpoints / 1st Circuit Lab pass) fire upgrade nudge + **parent results card/email** | **new** (the conversion engine) |
+| 6 Convert | Club join | `membership.html` |
+
+**Audit — already testable (don't rebuild, connect):**
+- `course.html` (incl. 3 free courses): lesson **quizzes gate completion** (`quiz_count`), progress line, auto-complete, **printable certificate** + name, progress persisted via `LMS.rpc('lms_complete_lesson')`. ✅ — just needs the completion → Club nudge.
+- `train-an-ai.html`: real **scored test** (score /12 + bar) + its own certificate. ✅
+- `career-quiz.html`: 10-Q → career-match **result**. ◑ point result at a free course + Club.
+- `ai-careers-crossword.html`: answer-checking. ◑ add a "solved!" badge + completion event.
+- **Circuit Lab** (`circuit-lab/index.html`): compiles + runs = auto-verifiable, but **records/celebrates nothing**. ❌→ add checkpoint + badge (build #1).
+- 34 Arduino projects (`project_content/ar*.json`): instructions only, no quiz field → make the **Circuit Lab run the checkpoint** for the Arduino ones; 3-Q check / "show your build" for the rest.
+- Coloring book: not scoreable → soft "I made it" → Builds Wall.
+
+**The real gap** is connective tissue, not tests: (1) Circuit Lab doesn't record/celebrate a pass; (2) no per-child proof profile spanning lessons; (3) nothing surfaces results **to the parent** (the exact "see results first" need).
+
+**Build order:** (1) **Circuit Lab checkpoint + badge** [in progress] → (2) milestone nudge after 1st cert / 3rd checkpoint (reuse LMS progress) → (3) parent results card (reuse cert styling; works for diaspora family-back-home) → (4) crossword checkpoint + point Arduino projects at Circuit Lab → (5) reframe Concept C free ladder as *try → pass → certificate → results → Club*.
+
+**Metrics:** checkpoint completion rate → certificate earns → nudge CTR → free-to-Club conversion.
+
+## 📲 "Send to my parent" share + homepage-build handoff (3 Dec)
+
+> Handoff note so the homepage/funnel build can resume in a fresh session. The kid becomes the salesperson: build → share proof to a parent on WhatsApp → parent redeems a discount for a live session.
+
+**Decisions locked:**
+- **Keystone offer = a KES 500 _discount_ off a live group session** (NOT a KES 500 session). The share hands the parent this discount; it's the trust-bridge between free proof and Club membership.
+- **Build-sheet share = a richer _generated image card_** (canvas), not just text.
+
+**"Send to my parent" — share from the Circuit Lab checkpoint (reusable on other testable lessons later):**
+- CTA lives in the checkpoint nudge: primary **"📲 Send to my parent"**, secondary "or join the Club →".
+- Share chain (no server, no accounts): `navigator.share({files:[png], text, url})` when `navigator.canShare({files})` → else `https://wa.me/?text=<message + link>` → else download the image + "now send it".
+- Kid-voiced message: *"Look what I built! 🤖 I made a real Arduino &lt;lesson&gt; in the browser on TinkerWith. Come see → &lt;link&gt;"*
+- **Build sheet image** (~1080×1080 canvas): "I built &lt;lesson&gt;! 🤖" + a circuit motif + "TinkerWith_ Circuit Lab" + **"KES 500 off a live group session"** + a **QR** to the tagged link. No face, no surname (first name optional) — reinforces the safeguarding promise.
+- **Tagged link per export** (lets us track without accounts):
+  `https://tinkerwith.me/taster.html?ref=cl-<lesson>-<rand4>&utm_source=whatsapp&utm_medium=kid-share&utm_campaign=circuit-lab`
+- **Tracking:** GA4 (`G-26H8GCM572`), already sitewide. Events: `share_to_parent {lesson, method}`, `taster_view`, `taster_book_click`. `ref` encodes the lesson → see which builds drive shares; distinct `ref` = exports (kids who shared); landings = parents who clicked.
+- **QR lib:** `qrcode-generator` 1.4.4 via cdnjs (CSP already allows cdnjs — CodeMirror loads from there).
+
+**Taster/discount landing — new `taster.html`:**
+- Offer: **KES 500 off a live group session** they can book and join (small group, ~45–60 min, Kenyan trainer, no kit).
+- Shell: `brand.css` + `analytics.js` + Jost/Space Mono + copy `tw-nav` / `tw-footer` from `career-quiz.html`.
+- Reads `?ref`/`utm` → shows *"They just built: &lt;lesson&gt; 🎉"* and frames the 500-off.
+- Primary CTA: **Book on WhatsApp** → `https://wa.me/254117784724?text=...` prefilled with the 500-off ask + the `ref`. Secondary: full membership link. QR for desktop→phone. Trust line (safeguarding; 500+ since 2020).
+- **Open question for owner:** how the KES 500-off actually redeems — a code to quote on WhatsApp? auto-applied at a Paystack one-off? And what's the live-group-session price it discounts?
+
+**Funnel:** kid builds → ✓ checkpoint → 📲 Send to my parent → WhatsApp proof + **KES 500 off** → parent books a live group session → experiences it → Club.
+
+**Status / prerequisites:**
+- **Circuit Lab checkpoint: BUILT + committed** on `claude/serene-gauss-9x9db2` (commit `8d7d219`), **not pushed** — force-push to the stale dev branch was denied, and `CLAUDE.md` requires a PR, so ship via a **fresh branch + PR**.
+- **"Send to my parent" + `taster.html`: NOT built yet** — next session.
+- **Homepage (Concept C v4 → `index.html`):** artifact `https://claude.ai/artifact/38XfoqzWtaneL8VHLG9PzN`. To wire in: namespace under `#cc`, rebase on current `main`, keep the real footer/nav, and reframe the free ladder as *try → pass → certificate → results → KES 500 off a live session → Club*. Still pending from owner: **USD prices**, the **Fireside 70-kids video**, and **consented parent quotes**.
+
 ## 🗂️ Backlog (priority order)
 
 ### Teachers / tutors (continue #25)
