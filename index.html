@@ -175,7 +175,8 @@
 .faq details[open] summary::after{content:'–'}
 .faq p{margin-top:8px;color:var(--text-2);font-size:15.5px}
 .faq a{color:var(--blue);font-weight:600}
-.wa-float{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;align-items:center;gap:6px;background:#25D366;color:#fff;font-weight:700;font-size:15px;
+/* Sits above the site-wide share FAB (social.js, ~52px at bottom:16px) so the two don't overlap. */
+.wa-float{position:fixed;right:16px;bottom:84px;z-index:50;display:flex;align-items:center;gap:6px;background:#25D366;color:#fff;font-weight:700;font-size:15px;
   text-decoration:none;border-radius:99px;padding:12px 18px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 .wa-float:hover{filter:brightness(1.05)}
 @media(max-width:600px){.wa-float span{display:none}.wa-float{padding:13px 15px;font-size:20px}}
@@ -417,6 +418,33 @@
 .plan li::before{content:'✓';color:var(--green-deep);font-weight:700;flex:0 0 auto}
 .plan .tw-btn{margin-top:auto;align-self:stretch}
 .plans-foot{text-align:center;font-size:14px;color:var(--text-2);margin-top:1.2rem}
+.plans-foot .plans-fx{display:block;margin-top:6px;font-size:13px;color:var(--text-3)}
+
+/* Hero parent promise line */
+.hero-promise{font-size:18px;font-weight:600;color:var(--ink);margin:-6px 0 16px;max-width:30ch}
+@media(max-width:900px){.hero-promise{max-width:none}}
+
+/* Free-things row under the picker */
+.free-row{list-style:none;display:flex;flex-wrap:wrap;gap:10px 14px;margin:1.4rem 0 0;justify-content:center}
+.free-row a{display:inline-block;background:var(--white);border:2px solid var(--ink);border-radius:var(--radius-pill);box-shadow:3px 3px 0 var(--ink);padding:9px 15px;font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;transition:transform .12s,box-shadow .12s}
+.free-row a:hover{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink);background:var(--cream)}
+
+/* Four-up plans (Free · Taster · Club · Premium) */
+.plans.plans-4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:1040px){.plans.plans-4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.plans.plans-4{grid-template-columns:1fr}}
+
+/* Partner strip (schools · teachers · hotels · organisations) */
+.partner-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem}
+@media(max-width:860px){.partner-row{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.partner-row{grid-template-columns:1fr}}
+.partner-card{display:flex;flex-direction:column;gap:5px;background:var(--white);border:2px solid var(--ink);border-radius:var(--radius-lg);box-shadow:6px 6px 0 var(--ink);padding:1.3rem 1.4rem;color:var(--ink);text-decoration:none;transition:transform .12s,box-shadow .12s}
+.partner-card:hover{transform:translate(3px,3px);box-shadow:3px 3px 0 var(--ink)}
+.partner-card .pc-ic{font-size:28px}
+.partner-card b{font-size:18px}
+.partner-card span{font-size:14px;color:var(--text-2)}
+.partner-foot{text-align:center;margin-top:1.3rem;font-size:15px;color:var(--text-2)}
+.partner-foot a{color:var(--blue);font-weight:600}
 </style>
 <script src="analytics.js"></script>
 <script src="price.js"></script>
@@ -456,8 +484,9 @@
      through the HustleSasa store.
      ═══════════════════════════════════════════════════════════ -->
 
-<a class="promo-ribbon is-membership" href="membership.html" data-ga="promo-ribbon-membership">
-  <b>Membership</b>Real robots &amp; AI, live, for the whole family &mdash; build with everyday parts, no expensive kit. <u>See plans &rarr;</u>
+<!-- December-only holiday banner. After December, restore the Membership ribbon from git history. -->
+<a class="promo-ribbon is-membership" href="free-for-kids.html" data-ga="promo-ribbon-holiday">
+  <b>🎄 This holiday</b>Swap &ldquo;I&rsquo;m bored&rdquo; for &ldquo;I built a robot&rdquo; &mdash; 34 free, hands-on projects, no card. <u>Explore the 34 projects &rarr;</u>
 </a>
 <nav class="tw-nav" id="nav">
   <div class="tw-nav-inner">
@@ -494,7 +523,7 @@
     </div>
     <div class="tw-nav-tail">
       <a class="tw-nav-meta" href="https://wa.me/254117784724" target="_blank" rel="noopener">WhatsApp</a>
-      <a class="tw-btn tw-btn-orange tw-btn-sm" href="#free">Start free</a>
+      <a class="tw-btn tw-btn-orange tw-btn-sm" href="index.html#router" data-ga="nav-start-free">Start free</a>
     </div>
   </div>
 </nav>
@@ -509,13 +538,14 @@
       </div>
       <span class="tw-eyebrow-pill" id="heroEyebrow">Ages 5&ndash;16 &middot; Online worldwide &amp; in Nairobi</span>
       <h1 class="tw-h1">Build robots.<br>Break things.<br>Learn everything.</h1>
+      <p class="hero-promise">The skills school won&rsquo;t teach them, before AI does.</p>
       <p class="hero-lede" id="heroLede">Hands-on robotics, electronics and AI for ages 5&ndash;16. Your child builds real things with <strong>everyday parts &mdash; no expensive kit</strong>. Online across Kenya &amp; live in Nairobi.</p>
       <p class="hero-modeline" id="heroMode">🛡️ We never ask for your child&rsquo;s surname or photos &mdash; safe by design.</p>
       <div class="hero-btns">
-        <a class="tw-btn tw-btn-ink" href="#router" data-ga="hero-free-course">Start a free project <span aria-hidden="true">&rarr;</span></a>
-        <a class="tw-btn tw-btn-white" href="#membership" data-ga="hero-club">See the club</a>
+        <a class="tw-btn tw-btn-ink" href="#router" data-ga="hero-picker">Find their free first project <span aria-hidden="true">&rarr;</span></a>
+        <a class="tw-link-arrow" href="#membership" data-ga="hero-see-plans">See plans <span aria-hidden="true">&rarr;</span></a>
       </div>
-      <p class="hero-note">34 free projects + games for ages 5&ndash;16 &middot; no card needed &middot; start in 2 minutes</p>
+      <p class="hero-note">No card needed &middot; start in 2 minutes</p>
       <ul class="hero-trust">
         <li>★ 170+ young makers taught</li>
         <li>🏫 6 partner schools in Nairobi</li>      </ul>
@@ -578,40 +608,13 @@
   </div>
 </section>
 
-<!-- ── HOLIDAY PROMO: 34 FREE PROJECTS ──────────────────── -->
-<section class="promo">
-  <div class="tw-container">
-    <div class="promo-card">
-      <span class="promo-flag">🎄 This holiday</span>
-      <div>
-        <span class="tw-eyebrow">Give the gift of curiosity</span>
-        <h2 class="tw-h2">Swap &ldquo;I&rsquo;m bored&rdquo; for &ldquo;I built a robot.&rdquo;</h2>
-        <p class="tw-lede">Turn the school holidays into a season of discovery &mdash; <strong>34 free, hands-on robotics, AI &amp; creative-tech projects</strong>, step-by-step, each with a certificate to show off. No card, no catch.</p>
-        <ul class="promo-list">
-          <li><strong>For your child:</strong> build robots, create games and explore AI by doing</li>
-          <li><strong>For you:</strong> a rich holiday activity &mdash; with no extra cost</li>
-          <li><strong>For their future:</strong> an early taste of the skills shaping what&rsquo;s next</li>
-        </ul>
-        <div class="promo-btns">
-          <a class="tw-btn tw-btn-ink" href="free-for-kids.html" data-ga="promo-34-projects">Explore the 34 projects <span aria-hidden="true">&rarr;</span></a>
-          <a class="tw-btn tw-btn-outline" href="free-for-kids.html#courses" data-ga="promo-34-projects-courses">See the free courses</a>
-        </div>
-      </div>
-      <a class="promo-art" href="free-for-kids.html" data-ga="promo-34-projects-art">
-        <img src="assets/courses/free/robots-smart-builds.svg" alt="A friendly orange robot from the free Robots &amp; Smart Builds course" loading="lazy">
-        <span>34 projects. Zero boredom.</span>
-      </a>
-    </div>
-  </div>
-</section>
-
-<!-- ── COURSE ROUTER: give your child their first win today ── -->
+<!-- ── 4 · FREE FIRST PROJECT (the one free path) ──────── -->
 <section class="tw-section tw-section-tight" id="router">
   <div class="tw-container">
     <div class="tw-section-head">
       <span class="tw-eyebrow">Not sure where to start?</span>
       <h2 class="tw-h2"><span class="tw-squiggle">Give your child their first win today.</span></h2>
-      <p class="tw-lede">Two quick taps and we&rsquo;ll pick the perfect free first project &mdash; no card, no guesswork.</p>
+      <p class="tw-lede">Two taps: their age, then what they love. We&rsquo;ll pick the perfect free project &mdash; no card, no guesswork.</p>
     </div>
     <div class="router">
       <div class="router-head">
@@ -654,7 +657,7 @@
               <div class="meta" id="recMeta"></div>
               <div class="why" id="recWhy"></div>
               <div class="rec-cta">
-                <a class="tw-btn tw-btn-orange" id="recStart" href="#">Start free <span aria-hidden="true">&rarr;</span></a>
+                <a class="tw-btn tw-btn-orange" id="recStart" href="#" data-ga="picker-start">Start free <span aria-hidden="true">&rarr;</span></a>
                 <span class="free-badge">Free &middot; no card</span>
               </div>
             </div>
@@ -665,125 +668,90 @@
         </div>
       </div>
     </div>
+    <ul class="free-row" aria-label="More free things to try">
+      <li><a href="free-for-kids.html" data-ga="free-all-projects">All 34 free projects</a></li>
+      <li><a href="free-for-kids.html#courses" data-ga="free-courses">Free courses</a></li>
+      <li><a href="coloring-book.html" data-ga="free-coloring-book">Coloring book</a></li>
+      <li><a href="train-an-ai.html" data-ga="free-train-an-ai">Train an AI game</a></li>
+      <li><a href="ai-careers-crossword.html" data-ga="free-crossword">AI careers crossword</a></li>
+    </ul>
   </div>
 </section>
 
-<!-- ── FREE FOR KIDS ───────────────────────────────────── -->
-<section class="tw-section tw-section-tight" id="free">
-  <div class="tw-container">
-    <div class="tw-section-head">
-      <span class="tw-eyebrow">🎁 Free for kids</span>
-      <h2 class="tw-h2"><span class="tw-squiggle">Start free, today.</span></h2>
-      <p class="tw-lede">No card, no catch. A real course and hands-on activities to try at home.</p>
-    </div>
-    <div class="free-grid">
-      <div class="free-card is-lead">
-        <span class="tw-sticker" id="free-count">34 free projects</span>
-        <h3 class="tw-h3">Free online courses</h3>
-        <p class="free-meta">34 hands-on projects across 10 free courses &middot; certificate &middot; no card</p>
-        <ul class="free-courses">
-          <li><a href="course.html?c=ai-skills-for-kids" data-ga="free-ai-course"><strong>AI Skills for Kids</strong><span>Ages 7&ndash;9 &middot; how AI works and how to use it kindly and safely</span></a></li>
-          <li><a href="course.html?c=what-is-ai" data-ga="free-what-is-ai"><strong>What is Artificial Intelligence?</strong><span>Ages 10+ &middot; spot AI around you and see how chatbots work</span></a></li>
-          <li><a href="course.html?c=robotics-101" data-ga="free-robotics-101"><strong>Robotics 101</strong><span>Ages 8&ndash;14 &middot; build Arduino traffic lights</span></a></li>
-        </ul>
-        <a class="tw-link-arrow" href="free-for-kids.html#courses" data-ga="free-see-all-courses" style="margin-top:10px">See all free courses <span aria-hidden="true">&rarr;</span></a>
-      </div>
-      <a class="free-card" href="coloring-book.html" data-ga="free-coloring-book">
-        <img src="assets/coloring-preview.svg" alt="" loading="lazy">
-        <h3 class="tw-h3">Robot coloring book</h3>
-        <p class="free-meta">Ages 5&ndash;8 &middot; color online or print</p>
-        <p>12 real robots to color, a quiz on every page and a certificate.</p>
-      </a>
-      <a class="free-card" href="train-an-ai.html" data-ga="free-train-an-ai">
-        <img src="assets/train-ai-preview.svg" alt="" loading="lazy">
-        <h3 class="tw-h3">Train an AI game</h3>
-        <p class="free-meta">Ages 9&ndash;12 &middot; 3 missions</p>
-        <p>Teach Robo to sort alien creatures and see how machine learning works.</p>
-      </a>
-      <a class="free-card" href="ai-careers-crossword.html" data-ga="free-crossword">
-        <img src="assets/crossword-preview.svg" alt="" loading="lazy">
-        <h3 class="tw-h3">AI careers crossword</h3>
-        <p class="free-meta">Ages 9&ndash;13 &middot; 15 clues</p>
-        <p>Discover the jobs AI is creating and unlock a card for each.</p>
-      </a>
-    </div>
-    <p style="margin-top:1.2rem"><a class="tw-link-arrow" href="free-for-kids.html">All free activities <span aria-hidden="true">&rarr;</span></a></p>
-  </div>
-</section>
-
-<!-- ── MEMBERSHIP ───────────────────────────────────────── -->
+<!-- ── 5 · MEMBERSHIP ───────────────────────────────────── -->
 <section class="tw-section tw-section-tight" id="membership">
   <div class="tw-container">
     <div class="tw-section-head">
-      <span class="tw-eyebrow">New — Membership</span>
-      <h2 class="tw-h2"><span class="tw-squiggle">Build real robots &amp; AI, together.</span></h2>
-      <p class="tw-lede">Live sessions with local trainers and a cohort of young makers — building with <strong>what you already have</strong>, no expensive kit required. Start <strong>free</strong>, then join <strong>Club</strong> or <strong>Premium</strong>. One account covers the whole family.</p>
+      <span class="tw-eyebrow">Membership</span>
+      <h2 class="tw-h2"><span class="tw-squiggle">Hooked? Keep them building.</span></h2>
+      <p class="tw-lede">Every free project ends in a certificate. Membership keeps the next build coming, with live trainers &mdash; the skills school won&rsquo;t teach them, before AI does. One account covers the whole family.</p>
     </div>
     <p class="club-urgency">⏳ Premium cohorts stay small &mdash; <strong>max 8 kids</strong> per group, so spots are limited. New cohorts open by age &amp; level.</p>
-    <div class="plans">
+    <div class="plans plans-4">
       <div class="plan">
         <h3>Free</h3>
         <div class="pr">KES 0</div>
         <div class="yr">Forever &middot; no card</div>
         <ul>
-          <li>34 build-along projects + Builds Wall</li>
-          <li>A certificate for each</li>
+          <li>34 build-along projects + certificates</li>
+          <li>Circuit Lab &mdash; real Arduino in the browser</li>
           <li>Self-paced AI games to try</li>
         </ul>
-        <a class="tw-btn tw-btn-outline" href="#router">Start free</a>
+        <a class="tw-btn tw-btn-outline" href="#router" data-ga="plan-free-start">Start free</a>
+      </div>
+      <div class="plan">
+        <h3>Taster</h3>
+        <div class="pr" data-kes="2500">KES 2,500</div>
+        <div class="yr">Once &middot; no subscription &middot; KES 500 off a live class</div>
+        <ul>
+          <li>One live session with a trainer</li>
+          <li>A real build, guided live</li>
+          <li>No kit included &middot; try before you commit</li>
+        </ul>
+        <a class="tw-btn tw-btn-white" href="https://wa.me/254117784724?text=Hi%20Anne%2C%20I%27d%20like%20to%20book%20a%20taster%20session" target="_blank" rel="noopener" data-ga="plan-taster-book">Book a taster</a>
       </div>
       <div class="plan is-feat">
         <span class="pop">★ Most popular</span>
         <h3>Club</h3>
-        <div class="pr">KES 3,000 <small>/mo</small></div>
-        <div class="yr">or 30,000/yr &middot; one account for the family</div>
+        <div class="pr" data-kes="3000" data-period="/mo">KES 3,000 <small>/mo</small></div>
+        <div class="yr" data-kes-yr="30000">or 30,000/yr</div>
         <ul>
           <li>Everything in Free</li>
           <li>Monthly live group session with a Kenyan trainer</li>
-          <li>All AI self-paced courses &mdash; no kit, in the browser</li>
+          <li>All self-paced AI courses &mdash; no kit, in the browser</li>
           <li>A new build each month + the maker community</li>
         </ul>
-        <a class="tw-btn tw-btn-orange" href="membership.html" data-ga="home-membership-club">Join the Club <span aria-hidden="true">&rarr;</span></a>
+        <a class="tw-btn tw-btn-orange" href="membership.html?src=plan-club" data-ga="plan-club-join">Join the Club <span aria-hidden="true">&rarr;</span></a>
       </div>
       <div class="plan">
         <h3>Premium</h3>
-        <div class="pr">KES 9,500 <small>/mo</small></div>
-        <div class="yr">or 95,000/yr</div>
+        <div class="pr" data-kes="9500" data-period="/mo">KES 9,500 <small>/mo</small></div>
+        <div class="yr" data-kes-yr="95000">or 95,000/yr</div>
         <ul>
           <li>Everything in Club</li>
-          <li>Small live cohort &mdash; max 8 + your own trainer, 2&times;/month</li>
+          <li>Cohort of up to 8 &mdash; your own trainer, 2&times;/month</li>
           <li>All 17 courses incl. the robotics lab (kit-optional)</li>
           <li>Parent progress reports + termly demo day</li>
         </ul>
-        <a class="tw-btn tw-btn-ink" href="membership.html" data-ga="home-membership-premium">Go Premium <span aria-hidden="true">&rarr;</span></a>
+        <a class="tw-btn tw-btn-ink" href="membership.html?src=plan-premium" data-ga="plan-premium-go">Go Premium <span aria-hidden="true">&rarr;</span></a>
       </div>
     </div>
-    <p class="plans-foot">Pay by card (auto-renews) or M-Pesa &middot; full refund within 10 days if you haven&rsquo;t completed a course or joined a live session. <a class="tw-link-arrow" href="membership.html" data-ga="home-membership" style="display:inline-flex">See full membership <span aria-hidden="true">&rarr;</span></a></p>
+    <p class="plans-foot">Pay by M-Pesa or card &middot; full refund within 10 days if you haven&rsquo;t completed a course or joined a live session.
+      <span class="plans-fx" hidden>US$ prices are indicative &mdash; your card is charged in KES.</span>
+      <a class="tw-link-arrow" href="membership.html?src=membership-foot" data-ga="home-membership" style="display:inline-flex">See full membership <span aria-hidden="true">&rarr;</span></a></p>
     <div id="tt-public" style="margin-top:1.6rem"></div>
-  </div>
-</section>
 
-<!-- ── ENROL NOW ────────────────────────────────────────── -->
-<section class="tw-section" id="courses">
-  <div class="tw-container">
-    <div class="tw-section-head">
-      <span class="tw-eyebrow">💻 At your own pace</span>
-      <h2 class="tw-h2"><span class="tw-squiggle">Online courses.</span></h2>
-      <p class="tw-lede">Lessons, quizzes and a certificate, at your own pace from anywhere. Sign in, pay by M-Pesa or card, and keep access for 12 months.</p>
-    </div>
-
+    <h3 class="shop-head">Also available</h3>
     <div class="enrol-grid">
-      <!-- Published online courses from the course platform, filled in by loadOnline() below. -->
+      <!-- Published online courses from the course platform, filled in by loadHomeOnline() below. -->
       <div class="enrol-live" id="online-courses" style="display:contents">
         <article class="enrol">
           <h3 class="tw-h3">Online courses</h3>
           <p>Short, hands-on AI and robotics courses with quizzes and a certificate. Start with a free one today.</p>
-          <a class="tw-btn tw-btn-orange" href="learn.html">See online courses <span aria-hidden="true">&rarr;</span></a>
+          <a class="tw-btn tw-btn-orange" href="learn.html?src=membership-online">See online courses <span aria-hidden="true">&rarr;</span></a>
         </article>
       </div>
-
     </div>
-    <h3 class="shop-head">Also in our shop</h3>
     <div class="enrol-grid shop-grid">
       <article class="enrol enrol-buy">
         <div class="enrol-badges"><span class="tw-sticker">Save KES 300</span></div>
@@ -791,7 +759,7 @@
         <p class="enrol-age">Ages 8&ndash;16 &middot; Instant download</p>
         <p>From screen time to skill time &mdash; the hands-on workbook that turns your child into a confident creator, writing stories and building real projects with AI tools.</p>
         <p class="enrol-price">KES 1,000 <s>1,300</s></p>
-        <a class="tw-btn tw-btn-ink" href="https://tinkerwithme.hustlesasa.shop/products/69e1ffbdca2bdb1097c3f83d" target="_blank" rel="noopener">Buy the workbook</a>
+        <a class="tw-btn tw-btn-ink" href="https://tinkerwithme.hustlesasa.shop/products/69e1ffbdca2bdb1097c3f83d" target="_blank" rel="noopener" data-ga="home-workbook">Buy the workbook <span style="font-weight:400">(opens our shop)</span></a>
       </article>
 
       <article class="enrol enrol-buy" id="bundle-card">
@@ -803,32 +771,10 @@
         <a class="tw-btn tw-btn-ink" href="bundle.html?b=ai-young-engineers" data-ga="home-bundle">See the bundle</a>
       </article>
     </div>
-
-    </div>
   </div>
 </section>
 
-<!-- ── LIVE COURSES ─────────────────────────────────────── -->
-<section class="tw-section tw-section-tight" id="live">
-  <div class="tw-container">
-    <div class="tw-section-head">
-      <span class="tw-eyebrow">Live with a trainer</span>
-      <h2 class="tw-h2"><span class="tw-squiggle">Live courses &amp; camps.</span></h2>
-      <p class="tw-lede">Project-rich courses, live online (1:1 or small group) or in person. Kids build something real, with an optional kit to keep.</p>
-      <ul class="live-points">
-        <li>🌍 Families abroad: we schedule live online classes in your time zone</li>        <li>Prices in <span id="cur-switch"></span></li>
-      </ul>
-    </div>
-    <div class="explore" id="explore">
-      <a class="explore-card t-arduino" href="courses.html#arduino"><span class="ex-icon">🔧</span><b>Explore Arduino</b><span>Robotics &amp; electronics</span></a>
-      <a class="explore-card t-ai" href="courses.html#ai"><span class="ex-icon">🤖</span><b>Explore AI</b><span>Create, think and build with AI</span></a>
-    </div>
-    <p style="margin-top:1.2rem"><a class="tw-link-arrow" href="courses.html#live">See all live courses <span aria-hidden="true">&rarr;</span></a></p>
-    <p style="margin-top:.6rem;font-size:15px;color:var(--text-2)">📘 Teaching it yourself, in a classroom or at home? Get any course&rsquo;s <a href="curriculum.html" style="color:var(--blue);font-weight:600">full curriculum</a> for <span id="cur-price">KES 1,500</span>.</p>
-  </div>
-</section>
-
-<!-- ── HOW IT WORKS ─────────────────────────────────────── -->
+<!-- ── 6 · HOW IT WORKS ─────────────────────────────────── -->
 <section class="tw-section tw-section-ink">
   <div class="tw-container">
     <span class="tw-eyebrow">How it works</span>
@@ -837,77 +783,43 @@
       <div class="step">
         <div class="step-num" style="color:var(--green)">01</div>
         <h3 class="tw-h3">Try it free</h3>
-        <p>Start a free course or activity today. No card needed, and every one ends with a certificate.</p>
+        <p>A project or the Circuit Lab &mdash; no card needed, and every one ends with a certificate.</p>
       </div>
       <div class="step">
         <div class="step-num" style="color:var(--orange)">02</div>
         <h3 class="tw-h3">Choose how to learn</h3>
-        <p>Online courses at your own pace, or live with a trainer: online 1:1, small groups, or in person in Nairobi.</p>
+        <p>Online at your own pace, live in Nairobi, or a holiday camp.</p>
       </div>
       <div class="step">
         <div class="step-num" style="color:var(--blue)">03</div>
         <h3 class="tw-h3">Build something real</h3>
-        <p>Robots, circuits and AI projects your child can show off, with quizzes and a certificate for every course.</p>
+        <p>And show it off &mdash; with a certificate and a build sheet for every project.</p>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ── TEACHERS / SCHOOLS / PARTNERS DOOR ──────────────── -->
-<section class="tw-section tw-section-tight" id="choose">
+<!-- ── 7 · LIVE COURSES & CAMPS ─────────────────────────── -->
+<section class="tw-section tw-section-tight" id="live">
   <div class="tw-container">
     <div class="tw-section-head">
-      <span class="tw-eyebrow">Not shopping for your own child?</span>
-      <h2 class="tw-h2"><span class="tw-squiggle">Teachers, schools &amp; partners.</span></h2>
-      <p class="tw-lede">Bring robotics &amp; AI to a classroom, camp or programme &mdash; with what you already have.</p>
+      <span class="tw-eyebrow">Live with a trainer</span>
+      <h2 class="tw-h2"><span class="tw-squiggle">Live courses and holiday camps in Nairobi.</span></h2>
+      <p class="tw-lede">Project-rich courses, live online (1:1 or small group) or in person. Kids build something real, with an optional kit to keep.</p>
+      <ul class="live-points">
+        <li>🌍 Families abroad: we schedule live online classes in your time zone</li>        <li>Prices in <span id="cur-switch"></span></li>
+      </ul>
     </div>
-    <div class="choose">
-      <a class="choose-card" href="teachers.html" style="--accent:var(--orange)" data-ga="choose-teacher"><span class="ch-icon">🧑&zwj;🏫</span><b>I'm a teacher</b>
-        <span>Teach robotics &amp; AI with what you have &mdash; curriculums, planners and free projects.</span><i>Open the Workbench &rarr;</i></a>
-      <a class="choose-card" href="schools.html" style="--accent:var(--blue)"><span class="ch-icon">🏫</span><b>I'm a school</b>
-        <span>Bring AI, robotics &amp; engineering to your classroom or holiday camp.</span><i>See school programmes &rarr;</i></a>
-      <a class="choose-card" href="organisation.html" style="--accent:#7A3FB0"><span class="ch-icon">🤝</span><b>I'm an organisation</b>
-        <span>Sponsor or run a STEM programme with real, measurable impact.</span><i>Partner with us &rarr;</i></a>
+    <div class="explore" id="explore">
+      <a class="explore-card t-arduino" href="courses.html#arduino"><span class="ex-icon">🔧</span><b>Arduino robotics &amp; electronics</b><span>Robots, circuits &amp; sensors</span></a>
+      <a class="explore-card t-ai" href="courses.html#ai"><span class="ex-icon">🤖</span><b>Create, think &amp; build with AI</b><span>Games, chatbots &amp; models</span></a>
     </div>
+    <p style="margin-top:1.2rem"><a class="tw-link-arrow" href="courses.html#live" data-ga="live-see-all">See all live courses <span aria-hidden="true">&rarr;</span></a></p>
+    <p style="margin-top:.6rem;font-size:15px;color:var(--text-2)">📘 Teaching it yourself, in a classroom or at home? Get any course&rsquo;s <a href="curriculum.html" style="color:var(--blue);font-weight:600">full curriculum</a> for <span id="cur-price">KES 1,500</span>.</p>
   </div>
 </section>
 
-<!-- ── FOR PARENTS, TUTORS & SCHOOLS ──────────────────── -->
-<section class="tw-section" id="tools">
-  <div class="tw-container">
-    <div class="tw-section-head">
-      <span class="tw-eyebrow">Free planning tools</span>
-      <h2 class="tw-h2">Plan sessions, camps and school programmes.</h2>
-      <p class="tw-lede">The planning tools we use ourselves &mdash; free to use, no account needed. Schools in Nairobi: we run holiday camps and term programmes with 6 partner schools.</p>
-    </div>
-    <div class="tools">
-      <a class="tool" href="picker.html">
-        <span class="tool-tag">Course picker</span>
-        <strong>Build a session plan</strong>
-        <p>Pick projects by track and age and get a custom plan for 1:1 or group sessions, from as low as KES 3,000.</p>
-        <span class="tool-more">Read more &rarr;</span>
-      </a>
-      <a class="tool" href="curriculumgenerator.html">
-        <span class="tool-tag">Generator</span>
-        <strong>Curriculum generator</strong>
-        <p>Turn any topic into a full printable curriculum with lessons and materials.</p>
-      </a>
-      <a class="tool" href="camp-planner-outsiders.html">
-        <span class="tool-tag">Schools &amp; camps</span>
-        <strong>Full-day camp planner</strong>
-        <p>Timings, activities, materials and a printable run sheet for a holiday camp or school day.</p>
-      </a>
-      <a class="tool" href="community.html">
-        <span class="tool-tag">Community</span>
-        <strong>Parent community</strong>
-        <p>Share what your child built and see what other families are making.</p>
-      </a>
-    </div>
-    <p style="margin-top:1.2rem"><a class="tw-link-arrow" href="https://wa.me/254117784724?text=Hi%20Anne%2C%20I%27d%20like%20to%20talk%20about%20a%20school%20programme%20or%20camp." target="_blank" rel="noopener">Plan a school programme with Anne <span aria-hidden="true">&rarr;</span></a></p>
-  </div>
-</section>
-
-<!-- ── TESTIMONIALS ─────────────────────────────────────── -->
+<!-- ── 8 · TESTIMONIALS (kids' builds section deferred until consented builds exist) ── -->
 <section class="tw-section tw-section-tight">
   <div class="tw-container">
     <div class="tw-section-head">
@@ -915,7 +827,24 @@
       <h2 class="tw-h2">What families tell us.</h2>
     </div>
     <div class="quotes" id="quotes"></div>
-  
+
+  </div>
+</section>
+
+<!-- ── 9 · PARTNER STRIP ────────────────────────────────── -->
+<section class="tw-section tw-section-tight" id="partners">
+  <div class="tw-container">
+    <div class="tw-section-head">
+      <span class="tw-eyebrow">Work with us</span>
+      <h2 class="tw-h2"><span class="tw-squiggle">For schools, hotels and organisations.</span></h2>
+    </div>
+    <div class="partner-row">
+      <a class="partner-card" href="schools.html?src=partner-schools" data-ga="partner-schools"><span class="pc-ic">🏫</span><b>Schools</b><span>Clubs, camps, curriculums</span></a>
+      <a class="partner-card" href="teachers.html?src=partner-teachers" data-ga="partner-teachers"><span class="pc-ic">🧑&zwj;🏫</span><b>Teachers</b><span>Ready-to-teach lessons</span></a>
+      <a class="partner-card" href="schools.html#venues" data-ga="partner-hotels"><span class="pc-ic">🏨</span><b>Hotels &amp; resorts</b><span>Kids club sessions</span></a>
+      <a class="partner-card" href="organisation.html?src=partner-orgs" data-ga="partner-orgs"><span class="pc-ic">🤝</span><b>Organisations</b><span>Sponsor or run a programme</span></a>
+    </div>
+    <p class="partner-foot"><a href="https://wa.me/254117784724?text=Hi%20Anne%2C%20I%27d%20like%20to%20talk%20about%20a%20programme%20for%20my%20organisation." target="_blank" rel="noopener" data-ga="partner-whatsapp">WhatsApp or call +254&nbsp;117&nbsp;784&nbsp;724</a> &middot; <a href="mailto:tinkerwithanne@gmail.com">tinkerwithanne@gmail.com</a></p>
   </div>
 </section>
 
@@ -928,6 +857,7 @@
       <h2 class="tw-h2">Anne Salim</h2>
       <p class="tw-lede">Product manager, entrepreneur, consultant and teacher. Anne curates every lesson on TinkerWith_ so that students actually get their hands on electronics and robotics &mdash; not just read about them.</p>
       <p class="tw-lede" style="margin-top:14px">We&rsquo;re not just teaching skills; we&rsquo;re nurturing the next generation of thinkers, makers and doers.</p>
+      <p class="tw-lede" style="margin-top:14px">Anne has taught STEM in Kenya since 2013 &mdash; first through <a href="https://www.facebook.com/wazaexperience/" target="_blank" rel="noopener" style="color:var(--blue);font-weight:600">Waza Experience</a> (2013&ndash;2019) &mdash; and founded Tinkerwith_ in 2020.</p>
       <div style="margin-top:26px">
         <a class="tw-btn tw-btn-outline" href="https://wa.me/254117784724?text=Hi%20Anne%2C%20I%27d%20like%20to%20talk%20about%20sessions%20for%20my%20child." target="_blank" rel="noopener">Talk to Anne</a>
       </div>
@@ -944,7 +874,7 @@
     </div>
     <div class="faq">
       <details><summary>We don&rsquo;t live in Kenya. Can my child join?</summary>
-        <p>Yes. Online courses work from anywhere, and live classes run online 1:1 or in small groups, scheduled in your time zone. Prices show in US$, and you can pay by card.</p></details>
+        <p>Yes. Online courses work from anywhere, and live classes run online 1:1 or in small groups, scheduled in your time zone. Switch to <strong>US$</strong> to see indicative prices; your card is charged in KES (our payments run in Kenyan shillings).</p></details>
       <details><summary>What does my child need?</summary>
         <p>A computer or tablet with internet for online lessons. AI courses need nothing else. Arduino courses need only a microcontroller and everyday parts — you can build free in the Tinkercad simulator, tinker with what you have, or buy the optional Tinkerwith Maker Kit.</p></details>
       <details><summary>How do I pay?</summary>
@@ -985,10 +915,10 @@
 <section class="cta">
   <div class="tw-container">
     <h2 class="tw-h2">Ready to start building?</h2>
-    <p>Start a free course today, or tell us your child's age and what they're curious about and we'll suggest the right course.</p>
+    <p>Two taps and we&rsquo;ll pick the perfect free first project for your child &mdash; by age and what they love.</p>
     <div class="cta-btns">
-      <a class="tw-btn tw-btn-white" href="#router" data-ga="cta-free-course">Find your free project</a>
-      <a class="tw-btn tw-btn-ink" href="https://wa.me/254117784724?text=Hi%20Anne%2C%20I%27d%20like%20to%20find%20out%20more%20about%20TinkerWith_%20sessions%20for%20my%20child." target="_blank" rel="noopener">Chat with Anne on WhatsApp</a>
+      <a class="tw-btn tw-btn-white" href="#router" data-ga="cta-picker">Find their free first project</a>
+      <a class="tw-btn tw-btn-ink" href="https://wa.me/254117784724?text=Hi%20Anne%2C%20I%27d%20like%20to%20find%20out%20more%20about%20TinkerWith_%20sessions%20for%20my%20child." target="_blank" rel="noopener" data-ga="cta-whatsapp">Chat with Anne on WhatsApp</a>
       <a class="tw-btn tw-btn-white" href="mailto:tinkerwithanne@gmail.com">Email us</a>
     </div>
   </div>
@@ -1167,6 +1097,23 @@ function renderLive(){
 fetch('premium_courses.json').then(r => r.json()).then(d => { LIVE = d; renderLive(); }).catch(() => {});
 document.addEventListener('tw:currency', () => { renderLive(); loadHomeOnline(); });
 
+/* Membership plan prices follow the KES ↔ US$ toggle. US$ is indicative (TWPrice.usdFor);
+   payment is always charged in KES — Paystack settles in Kenyan shillings. */
+function renderPlans(){
+  if(!window.TWPrice) return;
+  document.querySelectorAll('.plan .pr[data-kes]').forEach(function(el){
+    var kes=+el.getAttribute('data-kes'), per=el.getAttribute('data-period')||'';
+    el.innerHTML=TWPrice.fmt(kes, TWPrice.usdFor(kes))+(per?' <small>'+per+'</small>':'');
+  });
+  document.querySelectorAll('.plan .yr[data-kes-yr]').forEach(function(el){
+    var yr=+el.getAttribute('data-kes-yr');
+    el.textContent='or '+TWPrice.fmt(yr, TWPrice.usdFor(yr))+'/yr';
+  });
+  var fx=document.querySelector('.plans-fx'); if(fx) fx.hidden=(TWPrice.currency!=='USD');
+}
+renderPlans();
+document.addEventListener('tw:currency', renderPlans);
+
 </script>
 <script src="timetable.js"></script>
 <script>
@@ -1273,7 +1220,9 @@ document.addEventListener('tw:currency', () => { renderLive(); loadHomeOnline();
     if(eye)eye.textContent=d.eye; if(lede)lede.innerHTML=d.lede; if(mode)mode.innerHTML=d.mode;
     btns.forEach(function(x){var on=x.getAttribute('data-aud')===a;x.classList.toggle('is-on',on);x.setAttribute('aria-selected',on?'true':'false');});
   }
-  btns.forEach(function(x){x.addEventListener('click',function(){set(x.getAttribute('data-aud'));});});
+  btns.forEach(function(x){x.addEventListener('click',function(){var a=x.getAttribute('data-aud');set(a);if(window.TWPrice)TWPrice.set(a==='dia'?'USD':'KES');});});
+  // Default to Kenya / KES for every visitor; prices switch to US$ only when the toggle is flipped.
+  if(window.TWPrice) TWPrice.set('KES');
   set('ke');
 })();
 
