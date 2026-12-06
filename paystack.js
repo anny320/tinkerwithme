@@ -78,7 +78,15 @@
       if (!whole || whole <= 0) throw new Error('This item has no KES price set.');
       tx.amount = Math.round(whole * 100);   // Paystack takes the smallest unit (KES cents)
       tx.currency = 'KES';
+      // Explicitly request M-Pesa (mobile money) alongside card so the popup
+      // offers the STK push, not only card. Paystack still shows only the
+      // channels enabled on the account, so this can't surface a disabled one —
+      // it just stops a card-first dashboard default from hiding M-Pesa.
+      tx.channels = opts.channels || ['mobile_money', 'card', 'bank', 'ussd'];
     }
+    // A subscription (plan) renews by card token, so leave its channels to the
+    // account default; only one-off charges force the mobile-money option above.
+    if (opts.plan && opts.channels) tx.channels = opts.channels;
     new window.PaystackPop().newTransaction(tx);
     return ref;
   }
