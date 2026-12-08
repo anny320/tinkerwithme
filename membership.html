@@ -467,15 +467,15 @@ async function openPass(tier, months) {
   }
 }
 
-// The pay-once pass panel (card only; independent of the monthly/annual toggle).
+// The pay-once pass panel (card or M-Pesa; independent of the monthly/annual toggle).
 function renderPasses() {
   const box = $('passes'); if (!box) return;
   if (!(window.TWPaystack && TWPaystack.enabled())) { box.innerHTML = ''; return; }
   const opt = (tier, months) => `<button class="tw-btn tw-btn-white" type="button" data-pass="${tier}:${months}" data-ga="membership-pass-${tier}-${months}m" style="justify-content:space-between;width:100%">
       <span>${TIERS[tier].name} · ${months} months</span><strong>${fmt(PASS[tier][months])}</strong></button>`;
   box.innerHTML = `<div class="join" style="margin-top:1.4rem">
-    <h2>Prefer to pay once? Get a pass</h2>
-    <p class="muted" style="margin-bottom:10px">One payment, <strong>no subscription</strong> and no card saved — perfect if you don&rsquo;t want a recurring charge. Your membership runs for the months you buy, then simply stops. Same club, same courses.</p>
+    <h2 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">Prefer to pay once? Get a pass <span style="font-family:var(--font-mono);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:#E9F7E0;color:#2f7a00;border:1.5px solid #2f7a00;border-radius:99px;padding:3px 11px">💚 Pay with M-Pesa</span></h2>
+    <p class="muted" style="margin-bottom:10px">One payment by <strong>M-Pesa or card</strong> — <strong>no subscription</strong>, no card saved, perfect if you don&rsquo;t want a recurring charge. Pay by M-Pesa and your membership switches on <strong>automatically</strong>; it runs for the months you buy, then simply stops. Same club, same courses.</p>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <div style="display:flex;flex-direction:column;gap:8px">${opt('club', 3)}${opt('club', 6)}</div>
       <div style="display:flex;flex-direction:column;gap:8px">${opt('premium', 3)}${opt('premium', 6)}</div>
