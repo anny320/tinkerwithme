@@ -124,6 +124,95 @@ window.Pinout3D = (function () {
       tips:['One SG90 on USB power is fine. If the board resets when the servo moves, use a power bank.',
         'Turn the knob and the servo arm follows — that is analogRead() mapped to an angle.'] },
 
+    /* ar3 — Fade an LED: LED on D9 PWM (circuit-lab/sketches/fade) */
+    ar3: { name:'Fade an LED', idea:'PWM · Brightness',
+      parts:['LED','220Ω resistor'],
+      comps:[ {id:'led',type:'led',x:0,color:'#ff8a1e',label:'LED'} ],
+      wires:[ ['t:led.+','p:D9','orange',1], ['t:led.-','r:gnd','black'] ],
+      rows:[
+        ['LED + (long leg)','D9 (PWM ~) through 220Ω','orange','Fades bright ↔ dim'],
+        ['LED − (short leg)','GND (blue rail)','black',''] ],
+      tips:['Use a pin with a ~ (like 9). Those pins can do PWM with analogWrite().',
+        'analogWrite(9, 0–255) sets the brightness; loop it up and down to fade.'] },
+
+    /* ar7 — Morse code blinker: LED on D13 (circuit-lab/sketches/blink) */
+    ar7: { name:'Morse code blinker', idea:'Timing · Encryption',
+      parts:['LED','220Ω resistor','Push button (optional)'],
+      comps:[ {id:'led',type:'led',x:0,color:'#ffd600',label:'Signal LED'} ],
+      wires:[ ['t:led.+','p:D13','cyan',1], ['t:led.-','r:gnd','black'] ],
+      rows:[
+        ['LED + (long leg)','D13 through 220Ω','cyan','Blinks the message'],
+        ['LED − (short leg)','GND (blue rail)','black',''] ],
+      tips:['Short blink = dot, long blink = dash. A short gap splits letters.',
+        'Print a Morse chart at the station and decode by watching the light.'] },
+
+    /* ar4 — RGB colour mixer: RGB LED R/G/B on D9/D10/D11, 3 pots on A0/A1/A2 (sketches/rgb) */
+    ar4: { name:'RGB LED colour mixer', idea:'RGB LED + 3 knobs · Colour',
+      view:{ x:-0.4, z:-5.3, zoom:1.2 },
+      parts:['RGB LED','3 knobs (potentiometers)','3 × 220Ω resistor'],
+      comps:[
+        {id:'rgb',type:'rgb',x:1.6,label:'RGB LED'},
+        {id:'p1',type:'pot',x:-3.3,label:'Red knob'},
+        {id:'p2',type:'pot',x:-2.1,label:'Green knob'},
+        {id:'p3',type:'pot',x:-0.9,label:'Blue knob'} ],
+      wires:[
+        ['t:rgb.R','p:D9','red',1], ['t:rgb.G','p:D10','green',1], ['t:rgb.B','p:D11','blue',1], ['t:rgb.C','r:gnd','black'],
+        ['t:p1.L','r:5v','red'], ['t:p1.W','p:A0','orange'], ['t:p1.R','r:gnd','black'],
+        ['t:p2.L','r:5v','red'], ['t:p2.W','p:A1','teal'], ['t:p2.R','r:gnd','black'],
+        ['t:p3.L','r:5v','red'], ['t:p3.W','p:A2','purple'], ['t:p3.R','r:gnd','black'] ],
+      rows:[
+        ['RGB red leg','D9 (PWM ~) through 220Ω','red','Red brightness'],
+        ['RGB green leg','D10 (PWM ~) through 220Ω','green','Green brightness'],
+        ['RGB blue leg','D11 (PWM ~) through 220Ω','blue','Blue brightness'],
+        ['RGB longest leg (common −)','GND (blue rail)','black','Shared ground (common-cathode LED)'],
+        ['Each knob middle leg','A0 / A1 / A2','orange','Red → A0, green → A1, blue → A2'],
+        ['Each knob outer legs','5V and GND','red','One side 5V, the other GND'] ],
+      tips:['A common-cathode RGB LED has one long leg for − and three for R, G, B.',
+        'Read each knob with analogRead, then analogWrite its colour — mix any colour.'] },
+
+    /* ar11 — Light-activated LED: LDR divider on A0, LED on D13 (sketches/nightlight) */
+    ar11: { name:'Light-activated LED', idea:'LDR · Light sensing',
+      parts:['Light sensor (LDR)','10kΩ resistor','LED','220Ω resistor'],
+      comps:[
+        {id:'ldr',type:'ldr',x:-1.7,label:'Light sensor (LDR)'},
+        {id:'led',type:'led',x:0.9,color:'#ffd600',label:'LED'} ],
+      wires:[
+        ['t:ldr.a','r:5v','red'], ['t:ldr.b','p:A0','purple'], ['t:ldr.b','r:gnd','black','10kΩ'],
+        ['t:led.+','p:D13','cyan',1], ['t:led.-','r:gnd','black'] ],
+      rows:[
+        ['LDR one leg','5V (red rail)','red','Power'],
+        ['LDR other leg','A0','purple','Voltage changes with light'],
+        ['10kΩ resistor','A0 → GND','black','Pull-down — makes a voltage divider'],
+        ['LED + (long leg)','D13 through 220Ω','cyan','Turns on in the dark'],
+        ['LED − (short leg)','GND (blue rail)','black',''] ],
+      tips:['The LDR and the 10kΩ share one hole — that junction goes to A0.',
+        'analogRead(A0) is low in the dark → switch the LED on.'] },
+
+    /* ar13 — Basic alarm: PIR D2, buzzer D8, red D13, green D12 (sketches/motion) */
+    ar13: { name:'Basic alarm system', idea:'PIR sensor · Security',
+      parts:['PIR motion sensor','Buzzer','Red LED','Green LED','2 × 220Ω resistor'],
+      comps:[
+        {id:'pir',type:'pir',x:-2.1,label:'PIR motion sensor'},
+        {id:'buz',type:'buzzer',x:0.2,label:'Buzzer'},
+        {id:'rled',type:'led',x:1.4,color:'#ff2a2a',label:'Red LED (alarm)'},
+        {id:'gled',type:'led',x:2.5,color:'#22e05a',label:'Green LED (armed)'} ],
+      wires:[
+        ['t:pir.VCC','r:5v','red'], ['t:pir.OUT','p:D2','yellow'], ['t:pir.GND','r:gnd','black'],
+        ['t:buz.+','p:D8','pink'], ['t:buz.-','r:gnd','black'],
+        ['t:rled.+','p:D13','cyan',1], ['t:rled.-','r:gnd','black'],
+        ['t:gled.+','p:D12','green',1], ['t:gled.-','r:gnd','black'] ],
+      rows:[
+        ['PIR VCC','5V (red rail)','red','Sensor power'],
+        ['PIR OUT','D2','yellow','Goes HIGH when it sees motion'],
+        ['PIR GND','GND (blue rail)','black',''],
+        ['Buzzer +','D8','pink','Alarm sound'],
+        ['Buzzer −','GND (blue rail)','black',''],
+        ['Red LED + (long leg)','D13 through 220Ω','cyan','Alarm light'],
+        ['Green LED + (long leg)','D12 through 220Ω','green','Armed / all clear'],
+        ['Both LEDs − (short legs)','GND (blue rail)','black',''] ],
+      tips:['After power-up the PIR needs 30–60 seconds to settle before it stops false alarms.',
+        'The two orange knobs on the PIR set how sensitive it is and how long it stays triggered.'] },
+
     /* ---- PREMIUM: Robot Arm & Claw, session 1 (assets/wiring/robot-arm-claw-1.svg) ---- */
     'robot-arm-claw-1': { name:'Robot Arm & Claw — build & wire', idea:'3 servos + joystick · external power',
       view:{ x:2.4, z:-5.9, zoom:1.55 },
@@ -322,7 +411,37 @@ window.Pinout3D = (function () {
     var sn = label('−', '#2b2b2b', 0.26); sn.position.set(1.35, 0.6, -0.45); g.add(sn);
     return { g: g, t: { '+': V(1.25, 0.3, 0.45), '-': V(1.25, 0.3, -0.45) } };
   }
-  var BUILD = { led: cLED, button: cButton, buzzer: cBuzzer, hcsr04: cHC, servo: cServo, pot: cPot, joystick: cJoystick, battery: cBattery };
+  function cPIR() {
+    var g = new THREE.Group(), lm = legM(), xs = [-0.25, 0, 0.25];
+    for (var i = 0; i < xs.length; i++) { var l = box(0.05, 0.42, 0.05, lm); l.position.set(xs[i], 0.21, 0.45); g.add(l); }
+    var pcb = box(0.95, 0.06, 0.95, M('#2e7d32')); pcb.position.y = 0.45; g.add(pcb);
+    var dome = mesh(new THREE.SphereGeometry(0.42, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), M('#f4f4f2', { transparent: true, opacity: .95, roughness: .3 })); dome.position.y = 0.48; g.add(dome);
+    for (var k = -0.33; k <= 0.33; k += 0.66) { var kn = cyl(0.07, 0.07, 0.08, M('#ff8f00'), 12); kn.position.set(k, 0.52, -0.38); g.add(kn); }
+    return { g: g, t: { VCC: V(-0.25, 0, 0.45), OUT: V(0, 0, 0.45), GND: V(0.25, 0, 0.45) } };
+  }
+  function cLDR() {
+    var g = new THREE.Group();
+    var body = cyl(0.22, 0.22, 0.12, M('#e8c37a', { roughness: .6 })); body.rotation.x = Math.PI / 2; body.position.y = 0.5; g.add(body);
+    var face = cyl(0.2, 0.2, 0.03, M('#8a4a1c', { roughness: .5 })); face.rotation.x = Math.PI / 2; face.position.set(0, 0.5, 0.07); g.add(face);
+    var sq = mesh(new THREE.TorusGeometry(0.1, 0.02, 6, 16), M('#e8c37a')); sq.position.set(0, 0.5, 0.09); g.add(sq);
+    var lm = legM(), xs = [-0.1, 0.1];
+    for (var i = 0; i < xs.length; i++) { var l = cyl(0.022, 0.022, 0.5, lm, 8); l.position.set(xs[i], 0.25, 0); g.add(l); }
+    return { g: g, t: { a: V(-0.1, 0, 0), b: V(0.1, 0, 0) } };
+  }
+  function cRGB() {
+    var g = new THREE.Group();
+    var clear = new THREE.MeshStandardMaterial({ color: '#ffffff', transparent: true, opacity: .32, roughness: .1 });
+    var body = cyl(0.2, 0.2, 0.3, clear); body.position.y = 0.56; g.add(body);
+    var dome = mesh(new THREE.SphereGeometry(0.2, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), clear); dome.position.y = 0.71; g.add(dome);
+    var rim = cyl(0.24, 0.24, 0.06, clear); rim.position.y = 0.42; g.add(rim);
+    var glow = new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: .5, roughness: .2 }); pulse.push(glow);
+    var core = cyl(0.11, 0.11, 0.26, glow); core.position.y = 0.58; g.add(core);
+    g.add((function () { var pl = new THREE.PointLight('#ffffff', 0.6, 2.0); pl.position.y = 0.8; return pl; })());
+    var lm = legM(), xs = [-0.15, -0.05, 0.05, 0.15];
+    for (var i = 0; i < xs.length; i++) { var l = cyl(0.02, 0.02, 0.42, lm, 8); l.position.set(xs[i], 0.2, 0); g.add(l); }
+    return { g: g, t: { R: V(-0.15, 0, 0), C: V(-0.05, 0, 0), G: V(0.05, 0, 0), B: V(0.15, 0, 0) } };
+  }
+  var BUILD = { led: cLED, button: cButton, buzzer: cBuzzer, hcsr04: cHC, servo: cServo, pot: cPot, joystick: cJoystick, battery: cBattery, pir: cPIR, ldr: cLDR, rgb: cRGB };
 
   function pinPos(n) { return DIG.hasOwnProperty(n) ? V(DIG[n], 0.53, -2.45) : V(PWR[n], 0.53, 2.45); }
 
@@ -341,7 +460,7 @@ window.Pinout3D = (function () {
       var bands = [['#e53935', -0.13], ['#e53935', -0.05], ['#6d4c41', 0.03], ['#c9a227', 0.15]];
       for (var bi = 0; bi < bands.length; bi++) { var bd = cyl(0.095, 0.095, 0.04, M(bands[bi][0]), 16); bd.position.y = bands[bi][1]; rg.add(bd); }
       rg.position.copy(at); rg.quaternion.setFromUnitVectors(V(0, 1, 0), tg); group.add(rg);
-      var s = label('220Ω', '#d8c49a', 0.22); s.position.copy(at).add(V(0, 0.32, 0)); group.add(s);
+      var s = label(typeof res === 'string' ? res : '220Ω', '#d8c49a', 0.22); s.position.copy(at).add(V(0, 0.32, 0)); group.add(s);
     }
   }
 
@@ -402,7 +521,7 @@ window.Pinout3D = (function () {
       built.g.position.set(c.x, c.table ? 0 : BB_TOP, c.table ? c.z : COMP_Z); if (c.rot) built.g.rotation.y = c.rot;
       built.g.updateMatrixWorld(true); proj.add(built.g);
       terms[c.id] = {}; for (var tk in built.t) { if (built.t.hasOwnProperty(tk)) terms[c.id][tk] = built.g.localToWorld(built.t[tk].clone()); }
-      var s = label(c.label, '#ffffff', 0.3); s.position.set(c.x, (c.table ? 0 : BB_TOP) + (1.35 + (i % 2) * 0.45), (c.table ? c.z : COMP_Z) - 0.1); proj.add(s);
+      var s = label(c.label, '#ffffff', 0.3); s.position.set(c.x, (c.table ? 0 : BB_TOP) + (1.3 + (i % 3) * 0.5), (c.table ? c.z : COMP_Z) - 0.1); proj.add(s);
     }
     var used = {};
     var res = function (ref, other) {
