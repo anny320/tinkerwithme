@@ -1,0 +1,614 @@
+/* ------------------------------------------------------------------ *
+ * TinkerWith_ · 3D pinout viewer
+ * ------------------------------------------------------------------ *
+ * Turns a free Arduino lesson's flat wiring SVG into an interactive
+ * 3D build you can rotate and zoom, with a pin table underneath.
+ *
+ * Progressive enhancement:
+ *   - Three.js (vendored under assets/vendor/three/) is fetched ONLY
+ *     when a build with a 3D definition is shown on a WebGL-capable
+ *     browser. It is never loaded for AI lessons or old devices.
+ *   - If 3D can't run, the original SVG stays on screen and the pin
+ *     table is still rendered, so nothing is lost.
+ *
+ * Usage (see course.html):
+ *   Pinout3D.mount(figureEl)   // figureEl has data-build="ar1" etc.
+ * ------------------------------------------------------------------ */
+window.Pinout3D = (function () {
+  'use strict';
+
+  var THREE_BASE = 'assets/vendor/three/';
+
+  /* ---------- wire colours (name -> hex + friendly label) ---------- */
+  var COL = { red:'#e53935', black:'#2b2b2b', yellow:'#f2c200', blue:'#1e88e5', purple:'#8e24aa',
+    pink:'#ec407a', orange:'#fb8c00', teal:'#26a69a', green:'#43a047', cyan:'#00acc1', brown:'#6d4c41', gray:'#8a949b' };
+  var CNAME = { red:'Red', black:'Black', yellow:'Yellow', blue:'Blue', purple:'Purple', pink:'Pink',
+    orange:'Orange', teal:'Teal', green:'Green', cyan:'Cyan', brown:'Brown', gray:'USB cable' };
+
+  /* Power the breadboard rails from the Arduino (drawn on every build) */
+  var FEEDS = [ ['p:5V','r:5v@-3.2','red'], ['p:GNDT','r:gnd@-2.9','black'] ];
+  var FEED_ROWS = [
+    ['Arduino 5V','Breadboard red rail (+)','red','Power for every part'],
+    ['Arduino GND','Breadboard blue rail (−)','black','Shared ground for every part']
+  ];
+
+  /* ---------------- the five pilot Arduino builds ------------------ *
+   * Pins match the lesson sketches in circuit-lab/sketches/.           */
+  var BUILDS = {
+    /* ar1 — Traffic light: R=13, Y=12, G=11 (circuit-lab/sketches/traffic) */
+    ar1: { name:'Traffic light', idea:'3 LEDs · Outputs',
+      parts:['Red LED','Yellow LED','Green LED','3 × 220Ω resistor'],
+      comps:[
+        {id:'rled',type:'led',x:-1.8,color:'#ff2a2a',label:'Red LED'},
+        {id:'yled',type:'led',x:-0.2,color:'#ffd600',label:'Yellow LED'},
+        {id:'gled',type:'led',x:1.4,color:'#22e05a',label:'Green LED'} ],
+      wires:[
+        ['t:rled.+','p:D13','cyan',1], ['t:rled.-','r:gnd','black'],
+        ['t:yled.+','p:D12','blue',1], ['t:yled.-','r:gnd','black'],
+        ['t:gled.+','p:D11','green',1], ['t:gled.-','r:gnd','black'] ],
+      rows:[
+        ['Red LED + (long leg)','D13 through 220Ω','cyan','Stop light'],
+        ['Yellow LED + (long leg)','D12 through 220Ω','blue','Get ready'],
+        ['Green LED + (long leg)','D11 through 220Ω','green','Go light'],
+        ['Each LED − (short leg)','GND (blue rail)','black','Put the resistor by the long leg'] ],
+      tips:['Long leg is +, short leg is −. The 220Ω resistor stops the LED burning out.',
+        'All three short legs share the blue (−) rail.'] },
+
+    /* ar2 — Button controlled LED: button D2 (INPUT_PULLUP), LED D13 (sketches/button) */
+    ar2: { name:'Button controlled LED', idea:'Button · Inputs',
+      parts:['Push button','LED','220Ω resistor'],
+      comps:[
+        {id:'btn',type:'button',x:-1.7,cap:'#f2c200',label:'Push button'},
+        {id:'led',type:'led',x:0.7,color:'#ff2a2a',label:'LED'} ],
+      wires:[
+        ['t:btn.a','p:D2','yellow'], ['t:btn.b','r:gnd','black'],
+        ['t:led.+','p:D13','cyan',1], ['t:led.-','r:gnd','black'] ],
+      rows:[
+        ['Button (one leg)','D2','yellow','Press = turn the light on'],
+        ['Button (opposite corner leg)','GND (blue rail)','black','INPUT_PULLUP — no resistor needed'],
+        ['LED + (long leg)','D13 through 220Ω','cyan','The light'],
+        ['LED − (short leg)','GND (blue rail)','black',''] ],
+      tips:['Use the two legs on opposite corners of the button, so it works whichever way it sits.',
+        'The code uses INPUT_PULLUP, so the button only needs a wire to GND.'] },
+
+    /* ar6 — Buzzer melody: piezo on D8 (sketches/buzzer) */
+    ar6: { name:'Buzzer melody', idea:'Piezo buzzer · Sound',
+      parts:['Piezo buzzer'],
+      comps:[ {id:'buz',type:'buzzer',x:0,label:'Piezo buzzer'} ],
+      wires:[ ['t:buz.+','p:D8','pink'], ['t:buz.-','r:gnd','black'] ],
+      rows:[
+        ['Buzzer + (long leg)','D8','pink','Plays the tune'],
+        ['Buzzer − (short leg)','GND (blue rail)','black',''] ],
+      tips:['The long leg is +. A piezo buzzer needs no resistor.',
+        'tone(8, note) plays a note; noTone(8) stops it.'] },
+
+    /* ar9 — Ultrasonic distance sensor: TRIG D9, ECHO D10, buzzer D8 (sketches/ranger) + warning LED D13 */
+    ar9: { name:'Ultrasonic distance sensor', idea:'HC-SR04 · Sensing',
+      parts:['HC-SR04 sensor','Buzzer','Warning LED','220Ω resistor'],
+      comps:[
+        {id:'hc',type:'hcsr04',x:-1.3,label:'HC-SR04 distance sensor'},
+        {id:'buz',type:'buzzer',x:1.4,label:'Buzzer'},
+        {id:'led',type:'led',x:2.6,color:'#ff2a2a',label:'Warning LED'} ],
+      wires:[
+        ['t:hc.VCC','r:5v','red'], ['t:hc.TRIG','p:D9','orange'], ['t:hc.ECHO','p:D10','teal'], ['t:hc.GND','r:gnd','black'],
+        ['t:buz.+','p:D8','pink'], ['t:buz.-','r:gnd','black'],
+        ['t:led.+','p:D13','cyan',1], ['t:led.-','r:gnd','black'] ],
+      rows:[
+        ['HC-SR04 VCC','5V (red rail)','red','Sensor power'],
+        ['HC-SR04 TRIG','D9','orange','Sends the sound pulse'],
+        ['HC-SR04 ECHO','D10','teal','Hears the echo come back'],
+        ['HC-SR04 GND','GND (blue rail)','black',''],
+        ['Buzzer +','D8','pink','Beeps when something is close'],
+        ['Buzzer −','GND (blue rail)','black',''],
+        ['Warning LED + (long leg)','D13 through 220Ω','cyan','Lights up when close'],
+        ['LED − (short leg)','GND (blue rail)','black',''] ],
+      tips:['The sensor reads about 2–400 cm. Aim the two silver eyes at what you want to measure.',
+        'The buzzer and LED are optional — they turn the sensor into a reversing alarm.'] },
+
+    /* ar10 — Servo control with a knob: servo SIG D9, pot wiper A0 (sketches/servo, knobservo) */
+    ar10: { name:'Servo motor control', idea:'SG90 servo + knob · Motors',
+      parts:['SG90 servo','Knob (potentiometer)'],
+      comps:[
+        {id:'pot',type:'pot',x:-2.0,label:'Knob (potentiometer)'},
+        {id:'servo',type:'servo',x:4.3,z:-5.6,table:1,label:'Servo motor'} ],
+      wires:[
+        ['t:pot.L','r:5v','red'], ['t:pot.W','p:A0','purple'], ['t:pot.R','r:gnd','black'],
+        ['t:servo.SIG','p:D9','orange'], ['t:servo.V','r:5v','red'], ['t:servo.G','r:gnd','brown'] ],
+      rows:[
+        ['Knob left leg','5V (red rail)','red','Power'],
+        ['Knob middle leg','A0','purple','Reads how far the knob is turned'],
+        ['Knob right leg','GND (blue rail)','black',''],
+        ['Servo orange wire','D9','orange','Turns the arm to the angle you pick'],
+        ['Servo red wire','5V (red rail)','red','Servo power'],
+        ['Servo brown wire','GND (blue rail)','brown',''] ],
+      tips:['One SG90 on USB power is fine. If the board resets when the servo moves, use a power bank.',
+        'Turn the knob and the servo arm follows — that is analogRead() mapped to an angle.'] },
+
+    /* ar3 — Fade an LED: LED on D9 PWM (circuit-lab/sketches/fade) */
+    ar3: { name:'Fade an LED', idea:'PWM · Brightness',
+      parts:['LED','220Ω resistor'],
+      comps:[ {id:'led',type:'led',x:0,color:'#ff8a1e',label:'LED'} ],
+      wires:[ ['t:led.+','p:D9','orange',1], ['t:led.-','r:gnd','black'] ],
+      rows:[
+        ['LED + (long leg)','D9 (PWM ~) through 220Ω','orange','Fades bright ↔ dim'],
+        ['LED − (short leg)','GND (blue rail)','black',''] ],
+      tips:['Use a pin with a ~ (like 9). Those pins can do PWM with analogWrite().',
+        'analogWrite(9, 0–255) sets the brightness; loop it up and down to fade.'] },
+
+    /* ar7 — Morse code blinker: LED on D13 (circuit-lab/sketches/blink) */
+    ar7: { name:'Morse code blinker', idea:'Timing · Encryption',
+      parts:['LED','220Ω resistor','Push button (optional)'],
+      comps:[ {id:'led',type:'led',x:0,color:'#ffd600',label:'Signal LED'} ],
+      wires:[ ['t:led.+','p:D13','cyan',1], ['t:led.-','r:gnd','black'] ],
+      rows:[
+        ['LED + (long leg)','D13 through 220Ω','cyan','Blinks the message'],
+        ['LED − (short leg)','GND (blue rail)','black',''] ],
+      tips:['Short blink = dot, long blink = dash. A short gap splits letters.',
+        'Print a Morse chart at the station and decode by watching the light.'] },
+
+    /* ar4 — RGB colour mixer: RGB LED R/G/B on D9/D10/D11, 3 pots on A0/A1/A2 (sketches/rgb) */
+    ar4: { name:'RGB LED colour mixer', idea:'RGB LED + 3 knobs · Colour',
+      view:{ x:-0.4, z:-5.3, zoom:1.2 },
+      parts:['RGB LED','3 knobs (potentiometers)','3 × 220Ω resistor'],
+      comps:[
+        {id:'rgb',type:'rgb',x:1.6,label:'RGB LED'},
+        {id:'p1',type:'pot',x:-3.3,label:'Red knob'},
+        {id:'p2',type:'pot',x:-2.1,label:'Green knob'},
+        {id:'p3',type:'pot',x:-0.9,label:'Blue knob'} ],
+      wires:[
+        ['t:rgb.R','p:D9','red',1], ['t:rgb.G','p:D10','green',1], ['t:rgb.B','p:D11','blue',1], ['t:rgb.C','r:gnd','black'],
+        ['t:p1.L','r:5v','red'], ['t:p1.W','p:A0','orange'], ['t:p1.R','r:gnd','black'],
+        ['t:p2.L','r:5v','red'], ['t:p2.W','p:A1','teal'], ['t:p2.R','r:gnd','black'],
+        ['t:p3.L','r:5v','red'], ['t:p3.W','p:A2','purple'], ['t:p3.R','r:gnd','black'] ],
+      rows:[
+        ['RGB red leg','D9 (PWM ~) through 220Ω','red','Red brightness'],
+        ['RGB green leg','D10 (PWM ~) through 220Ω','green','Green brightness'],
+        ['RGB blue leg','D11 (PWM ~) through 220Ω','blue','Blue brightness'],
+        ['RGB longest leg (common −)','GND (blue rail)','black','Shared ground (common-cathode LED)'],
+        ['Each knob middle leg','A0 / A1 / A2','orange','Red → A0, green → A1, blue → A2'],
+        ['Each knob outer legs','5V and GND','red','One side 5V, the other GND'] ],
+      tips:['A common-cathode RGB LED has one long leg for − and three for R, G, B.',
+        'Read each knob with analogRead, then analogWrite its colour — mix any colour.'] },
+
+    /* ar11 — Light-activated LED: LDR divider on A0, LED on D13 (sketches/nightlight) */
+    ar11: { name:'Light-activated LED', idea:'LDR · Light sensing',
+      parts:['Light sensor (LDR)','10kΩ resistor','LED','220Ω resistor'],
+      comps:[
+        {id:'ldr',type:'ldr',x:-1.7,label:'Light sensor (LDR)'},
+        {id:'led',type:'led',x:0.9,color:'#ffd600',label:'LED'} ],
+      wires:[
+        ['t:ldr.a','r:5v','red'], ['t:ldr.b','p:A0','purple'], ['t:ldr.b','r:gnd','black','10kΩ'],
+        ['t:led.+','p:D13','cyan',1], ['t:led.-','r:gnd','black'] ],
+      rows:[
+        ['LDR one leg','5V (red rail)','red','Power'],
+        ['LDR other leg','A0','purple','Voltage changes with light'],
+        ['10kΩ resistor','A0 → GND','black','Pull-down — makes a voltage divider'],
+        ['LED + (long leg)','D13 through 220Ω','cyan','Turns on in the dark'],
+        ['LED − (short leg)','GND (blue rail)','black',''] ],
+      tips:['The LDR and the 10kΩ share one hole — that junction goes to A0.',
+        'analogRead(A0) is low in the dark → switch the LED on.'] },
+
+    /* ar13 — Basic alarm: PIR D2, buzzer D8, red D13, green D12 (sketches/motion) */
+    ar13: { name:'Basic alarm system', idea:'PIR sensor · Security',
+      parts:['PIR motion sensor','Buzzer','Red LED','Green LED','2 × 220Ω resistor'],
+      comps:[
+        {id:'pir',type:'pir',x:-2.1,label:'PIR motion sensor'},
+        {id:'buz',type:'buzzer',x:0.2,label:'Buzzer'},
+        {id:'rled',type:'led',x:1.4,color:'#ff2a2a',label:'Red LED (alarm)'},
+        {id:'gled',type:'led',x:2.5,color:'#22e05a',label:'Green LED (armed)'} ],
+      wires:[
+        ['t:pir.VCC','r:5v','red'], ['t:pir.OUT','p:D2','yellow'], ['t:pir.GND','r:gnd','black'],
+        ['t:buz.+','p:D8','pink'], ['t:buz.-','r:gnd','black'],
+        ['t:rled.+','p:D13','cyan',1], ['t:rled.-','r:gnd','black'],
+        ['t:gled.+','p:D12','green',1], ['t:gled.-','r:gnd','black'] ],
+      rows:[
+        ['PIR VCC','5V (red rail)','red','Sensor power'],
+        ['PIR OUT','D2','yellow','Goes HIGH when it sees motion'],
+        ['PIR GND','GND (blue rail)','black',''],
+        ['Buzzer +','D8','pink','Alarm sound'],
+        ['Buzzer −','GND (blue rail)','black',''],
+        ['Red LED + (long leg)','D13 through 220Ω','cyan','Alarm light'],
+        ['Green LED + (long leg)','D12 through 220Ω','green','Armed / all clear'],
+        ['Both LEDs − (short legs)','GND (blue rail)','black',''] ],
+      tips:['After power-up the PIR needs 30–60 seconds to settle before it stops false alarms.',
+        'The two orange knobs on the PIR set how sensitive it is and how long it stays triggered.'] },
+
+    /* ---- PREMIUM: Robot Arm & Claw, session 1 (assets/wiring/robot-arm-claw-1.svg) ---- */
+    'robot-arm-claw-1': { name:'Robot Arm & Claw — build & wire', idea:'3 servos + joystick · external power',
+      view:{ x:2.4, z:-5.9, zoom:1.55 },
+      parts:['3 × SG90 servo','Joystick module','4×AA battery pack (5–6V)','1000µF capacitor'],
+      comps:[
+        {id:'js',type:'joystick',x:-1.9,label:'Joystick'},
+        {id:'sB',type:'servo',x:1.9,z:-8.1,table:1,label:'Base servo'},
+        {id:'sS',type:'servo',x:3.9,z:-8.1,table:1,label:'Shoulder servo'},
+        {id:'sE',type:'servo',x:5.9,z:-8.1,table:1,label:'Elbow servo'},
+        {id:'bat',type:'battery',x:7.9,z:-6.6,table:1,rot:-0.5,label:'4×AA ≈ 5–6V'} ],
+      wires:[
+        ['t:js.VRx','p:A0','purple'],['t:js.VRy','p:A1','blue'],['t:js.V','r:5v','red'],['t:js.G','r:gnd','black'],
+        ['t:sB.SIG','p:D9','orange'],['t:sS.SIG','p:D10','teal'],['t:sE.SIG','p:D11','green'],
+        ['t:sB.V','t:bat.+','red'],['t:sS.V','t:bat.+','red'],['t:sE.V','t:bat.+','red'],
+        ['t:sB.G','t:bat.-','brown'],['t:sS.G','t:bat.-','brown'],['t:sE.G','t:bat.-','brown'],
+        ['t:bat.-','r:gnd','black'] ],
+      rows:[
+        ['Joystick VRx','A0','purple','Left/right → base servo'],
+        ['Joystick VRy','A1','blue','Up/down → shoulder servo'],
+        ['Joystick +5V','5V (red rail)','red','Joystick power, from the Arduino'],
+        ['Joystick GND','GND (blue rail)','black',''],
+        ['Base servo signal','D9','orange','Turns the base'],
+        ['Shoulder servo signal','D10','teal','Raises and lowers the arm'],
+        ['Elbow servo signal','D11','green','Bends the elbow / claw'],
+        ['Every servo +V','Battery + (5–6V)','red','Servos run on their OWN supply, not the Arduino'],
+        ['Every servo GND','Battery −','brown','Servo ground'],
+        ['Battery −','Arduino GND (blue rail)','black','Common ground — this link is essential'] ],
+      tips:['Servos pull too much current for the Arduino’s 5V. Power them from 4×AA (5–6V), never the USB 5V.',
+        'Join the battery − to the Arduino GND so they share a ground, or the servos jitter.',
+        'A 1000µF capacitor across the battery rails smooths the current spikes when the servos move.'] }
+  };
+
+  /* ================= rendering helpers (Three.js) ================= */
+  var THREE; // set once loaded
+
+  var V = function (x, y, z) { return new THREE.Vector3(x, y, z); };
+  var BB_TOP = 0.35, COMP_Z = -5.8, RAIL = { '5v':-4.55, gnd:-4.82 };
+  var DIG = { GNDT:-2.0, D13:-1.75, D12:-1.5, D11:-1.25, D10:-1.0, D9:-0.75, D8:-0.5, D7:-0.05, D6:0.2, D5:0.45, D4:0.7, D3:0.95, D2:1.2, D1:1.45, D0:1.7 };
+  var PWR = { IOREF:-1.3, RESET:-1.05, '3V3':-0.8, '5V':-0.55, GND:-0.3, GND2:-0.05, VIN:0.2, A0:0.7, A1:0.95, A2:1.2, A3:1.45, A4:1.7, A5:1.95 };
+  var DLBL = { GNDT:'GND', D13:'13', D12:'12', D11:'~11', D10:'~10', D9:'~9', D8:'8', D7:'7', D6:'~6', D5:'~5', D4:'4', D3:'~3', D2:'2', D1:'TX1', D0:'RX0' };
+  var PLBL = { IOREF:'IOREF', RESET:'RESET', '3V3':'3.3V', '5V':'5V', GND:'GND', GND2:'GND', VIN:'VIN', A0:'A0', A1:'A1', A2:'A2', A3:'A3', A4:'A4', A5:'A5' };
+
+  function M(color, o) { o = o || {}; o.color = color; if (o.roughness == null) o.roughness = 0.6; if (o.metalness == null) o.metalness = 0; return new THREE.MeshStandardMaterial(o); }
+  function mesh(geo, mat) { var m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; return m; }
+  function box(w, h, d, mat) { return mesh(new THREE.BoxGeometry(w, h, d), mat); }
+  function cyl(rt, rb, h, mat, s) { return mesh(new THREE.CylinderGeometry(rt, rb, h, s || 24), mat); }
+  function ctex(c) { var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t; }
+  function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function lum(hex) { var n = parseInt(hex.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; }
+
+  function label(text, bg, size) {
+    bg = bg || '#ffffff'; size = size || 0.34;
+    var c = document.createElement('canvas'), x = c.getContext('2d'), fs = 64, font = '700 ' + fs + 'px Rubik, system-ui, sans-serif';
+    x.font = font; var w = Math.ceil(x.measureText(text).width) + 44, h = fs + 34; c.width = w; c.height = h;
+    x.font = font; rr(x, 3, 3, w - 6, h - 6, 22); x.fillStyle = bg; x.fill(); x.lineWidth = 4; x.strokeStyle = 'rgba(0,0,0,.18)'; x.stroke();
+    x.fillStyle = lum(bg) > 0.6 ? '#12191c' : '#ffffff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, w / 2, h / 2 + 3);
+    var s = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctex(c), depthTest: false, transparent: true }));
+    s.scale.set(size * w / h, size, 1); s.renderOrder = 10; return s;
+  }
+
+  function boardTex() {
+    var W = 1372, H = 1068, c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d');
+    x.fillStyle = '#00979c'; x.fillRect(0, 0, W, H);
+    x.strokeStyle = 'rgba(255,255,255,.18)'; x.lineWidth = 3;
+    for (var i = 0; i < 14; i++) { x.beginPath(); x.moveTo(200 + i * 60, 330); x.lineTo(260 + i * 60, 700); x.stroke(); }
+    var cx = function (v) { return (v + 3.43) / 6.86 * W; }, cz = function (v) { return (v + 2.67) / 5.34 * H; };
+    x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = '700 150px Rubik, system-ui, sans-serif'; x.fillText('UNO', cx(1.6), cz(0.35));
+    x.font = '700 70px Rubik, system-ui, sans-serif'; x.fillText('ARDUINO', cx(1.6), cz(-0.55));
+    x.font = '500 34px Rubik, system-ui, sans-serif'; x.fillText('DIGITAL (PWM ~)', cx(0.1), cz(-1.55)); x.fillText('POWER · ANALOG IN', cx(0.2), cz(1.6));
+    x.font = '700 30px Rubik, system-ui, sans-serif';
+    var k;
+    for (k in DIG) { if (!DIG.hasOwnProperty(k)) continue; x.save(); x.translate(cx(DIG[k]), cz(-2.05)); x.rotate(-Math.PI / 2); x.textAlign = 'right'; x.fillText(DLBL[k], 0, 0); x.restore(); }
+    for (k in PWR) { if (!PWR.hasOwnProperty(k)) continue; x.save(); x.translate(cx(PWR[k]), cz(2.05)); x.rotate(-Math.PI / 2); x.textAlign = 'left'; x.fillText(PLBL[k], 0, 0); x.restore(); }
+    return ctex(c);
+  }
+  function bbTex() {
+    var W = 1400, H = 480, c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d');
+    x.fillStyle = '#f6f4ee'; x.fillRect(0, 0, W, H);
+    var cz = function (z) { return (z + 6.8) / 2.4 * H; };
+    x.fillStyle = '#e2ded3'; x.fillRect(0, cz(COMP_Z) - 10, W, 20);
+    x.fillStyle = '#bdb7a8';
+    for (var i = 0; i < 60; i++) for (var j = 0; j < 5; j++) { var px = 30 + i * 22.8; x.fillRect(px - 4, cz(COMP_Z) - 30 - j * 22 - 4, 8, 8); x.fillRect(px - 4, cz(COMP_Z) + 30 + j * 22 - 4, 8, 8); }
+    for (i = 0; i < 54; i++) { var px2 = 60 + i * 24.5; x.fillRect(px2 - 4, cz(RAIL['5v']) - 4, 8, 8); x.fillRect(px2 - 4, cz(RAIL.gnd) - 4, 8, 8); }
+    x.fillStyle = '#e53935'; x.fillRect(20, cz(RAIL['5v']) + 16, W - 40, 5);
+    x.fillStyle = '#1e63c8'; x.fillRect(20, cz(RAIL.gnd) - 20, W - 40, 5);
+    x.fillStyle = '#9a9384'; x.font = '700 26px Rubik, sans-serif'; x.fillText('+', 4, cz(RAIL['5v']) + 9); x.fillText('−', 4, cz(RAIL.gnd) + 9);
+    return ctex(c);
+  }
+
+  function buildBench() {
+    var g = new THREE.Group();
+    var pcb = M('#00979c', { roughness: .7 }), top = new THREE.MeshStandardMaterial({ map: boardTex(), roughness: .7 });
+    var b = mesh(new THREE.BoxGeometry(6.86, 0.16, 5.34), [pcb, pcb, top, pcb, pcb, pcb]); b.position.y = 0.08; g.add(b);
+    var hdr = M('#1b1b1b'), gold = M('#c9a227', { metalness: .7, roughness: .3 });
+    var d = box(4.0, 0.35, 0.26, hdr); d.position.set(-0.15, 0.335, -2.45); g.add(d);
+    var p = box(3.4, 0.35, 0.26, hdr); p.position.set(0.1, 0.335, 2.45); g.add(p);
+    var v;
+    for (v in DIG) { if (!DIG.hasOwnProperty(v)) continue; var h1 = box(0.09, 0.02, 0.09, gold); h1.position.set(DIG[v], 0.52, -2.45); g.add(h1); }
+    for (v in PWR) { if (!PWR.hasOwnProperty(v)) continue; var h2 = box(0.09, 0.02, 0.09, gold); h2.position.set(PWR[v], 0.52, 2.45); g.add(h2); }
+    var chip = box(2.7, 0.2, 0.62, M('#1a1a1a', { roughness: .4 })); chip.position.set(0.7, 0.26, 1.0); g.add(chip);
+    for (var i = 0; i < 14; i++) for (var si = -1; si <= 1; si += 2) { var l = box(0.06, 0.05, 0.12, gold); l.position.set(-0.55 + i * 0.19, 0.2, 1.0 + si * 0.37); g.add(l); }
+    var usb = box(1.2, 0.9, 1.0, M('#c7ccd1', { metalness: .85, roughness: .25 })); usb.position.set(-3.25, 0.61, -1.3); g.add(usb);
+    var jack = box(1.3, 0.9, 0.85, M('#151515')); jack.position.set(-3.2, 0.61, 1.6); g.add(jack);
+    var rst = box(0.3, 0.15, 0.3, M('#d7d7d7')); rst.position.set(-2.7, 0.24, -2.0); g.add(rst);
+    var rb = cyl(0.09, 0.09, 0.12, M('#b71c1c'), 16); rb.position.set(-2.7, 0.35, -2.0); g.add(rb);
+    var caps = [[-1.8, 0.4], [-1.4, 0.4]];
+    for (var ci = 0; ci < caps.length; ci++) { var cap = cyl(0.16, 0.16, 0.45, M('#2a2f6a', { metalness: .4 })); cap.position.set(caps[ci][0], 0.38, caps[ci][1]); g.add(cap); }
+    var bb = new THREE.MeshStandardMaterial({ map: bbTex(), roughness: .85 }), bbs = M('#ece9e1');
+    var bread = mesh(new THREE.BoxGeometry(7.0, 0.35, 2.4), [bbs, bbs, bb, bbs, bbs, bbs]); bread.position.set(0, 0.175, -5.6); g.add(bread);
+    var r1 = label('+5V rail', '#e53935', 0.26); r1.position.set(3.95, 0.55, RAIL['5v']); g.add(r1);
+    var r2 = label('GND rail', '#2b2b2b', 0.26); r2.position.set(3.95, 0.55, RAIL.gnd - 0.05); g.add(r2);
+    var a = label('Arduino Uno', '#ffffff', 0.36); a.position.set(1.6, 1.0, 0.4); g.add(a);
+    return g;
+  }
+
+  /* ---------------- component builders --------------------------- */
+  var pulse = []; // emissive LED materials, animated in the render loop
+  function legM() { return M('#b8bec4', { metalness: .85, roughness: .3 }); }
+
+  function cLED(c) {
+    var color = c.color, g = new THREE.Group();
+    var mat = new THREE.MeshStandardMaterial({ color: color, emissive: color, emissiveIntensity: .6, transparent: true, opacity: .93, roughness: .2 }); pulse.push(mat);
+    var body = cyl(0.2, 0.2, 0.3, mat); body.position.y = 0.56; g.add(body);
+    var dome = mesh(new THREE.SphereGeometry(0.2, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat); dome.position.y = 0.71; g.add(dome);
+    var rim = cyl(0.24, 0.24, 0.06, mat); rim.position.y = 0.42; g.add(rim);
+    var lm = legM(); var l1 = cyl(0.022, 0.022, 0.42, lm, 8); l1.position.set(-0.1, 0.2, 0); g.add(l1); var l2 = cyl(0.022, 0.022, 0.42, lm, 8); l2.position.set(0.1, 0.2, 0); g.add(l2);
+    var pl = new THREE.PointLight(color, 0.7, 2.2); pl.position.y = 0.85; g.add(pl);
+    var s1 = label('+', '#ffffff', 0.2); s1.position.set(-0.24, 0.15, 0.18); g.add(s1);
+    return { g: g, t: { '+': V(-0.1, 0, 0), '-': V(0.1, 0, 0) } };
+  }
+  function cButton(c) {
+    var cap = c.cap, g = new THREE.Group(); var base = box(0.55, 0.22, 0.55, M('#2d2d2d')); base.position.y = 0.17; g.add(base);
+    var cc = cyl(0.17, 0.17, 0.17, M(cap, { roughness: .35 })); cc.position.y = 0.36; g.add(cc);
+    var lm = legM(); var legs = [[-.27, .27], [.27, .27], [-.27, -.27], [.27, -.27]];
+    for (var i = 0; i < legs.length; i++) { var l = box(0.05, 0.08, 0.05, lm); l.position.set(legs[i][0], 0.04, legs[i][1]); g.add(l); }
+    return { g: g, t: { a: V(-0.27, 0, 0.27), b: V(0.27, 0, -0.27) } };
+  }
+  function cBuzzer() {
+    var g = new THREE.Group(); var b = cyl(0.38, 0.38, 0.4, M('#151515', { roughness: .35 })); b.position.y = 0.3; g.add(b);
+    var h = cyl(0.07, 0.07, 0.02, M('#555')); h.position.y = 0.51; g.add(h);
+    var s = label('+', '#ffffff', 0.2); s.position.set(-0.3, 0.15, 0.35); g.add(s);
+    return { g: g, t: { '+': V(-0.15, 0, 0.2), '-': V(0.15, 0, 0.2) } };
+  }
+  function cHC() {
+    var g = new THREE.Group(); var lm = legM(); var xs = [-.38, -.13, .13, .38];
+    for (var i = 0; i < xs.length; i++) { var l = box(0.05, 0.18, 0.05, lm); l.position.set(xs[i], 0.09, 0.05); g.add(l); }
+    var pcb = box(1.8, 0.8, 0.06, M('#1565c0')); pcb.position.set(0, 0.58, 0); g.add(pcb);
+    var sil = M('#d0d5da', { metalness: .85, roughness: .25 }), mesh2 = M('#2b2b2b');
+    for (var sx = -0.5; sx <= 0.5; sx += 1) { var t = cyl(0.3, 0.3, 0.28, sil); t.rotation.x = Math.PI / 2; t.position.set(sx, 0.6, -0.17); g.add(t); var m = cyl(0.24, 0.24, 0.02, mesh2); m.rotation.x = Math.PI / 2; m.position.set(sx, 0.6, -0.32); g.add(m); }
+    var beam = new THREE.Mesh(new THREE.ConeGeometry(1.4, 4.5, 32, 1, true), new THREE.MeshBasicMaterial({ color: '#26a69a', transparent: true, opacity: .12, side: THREE.DoubleSide, depthWrite: false }));
+    beam.rotation.x = -Math.PI / 2; beam.position.set(0, 0.6, -2.6); g.add(beam);
+    var s = label('Sound beam → measures distance', '#26a69a', 0.26); s.position.set(0, 1.0, -3.6); g.add(s);
+    return { g: g, t: { VCC: V(-0.38, 0, 0.05), TRIG: V(-0.13, 0, 0.05), ECHO: V(0.13, 0, 0.05), GND: V(0.38, 0, 0.05) } };
+  }
+  function cServo() {
+    var g = new THREE.Group(); var blue = M('#3949ab', { transparent: true, opacity: .92, roughness: .3 });
+    var b = box(1.2, 0.9, 0.6, blue); b.position.y = 0.45; g.add(b);
+    var tab = box(1.65, 0.06, 0.6, blue); tab.position.y = 0.66; g.add(tab);
+    var w = M('#fafafa', { roughness: .4 }); var h = cyl(0.18, 0.18, 0.16, w); h.position.set(0.3, 0.98, 0); g.add(h);
+    var arm = box(1.0, 0.06, 0.16, w); arm.position.set(0.3, 1.08, 0); arm.rotation.y = 0.5; g.add(arm);
+    var cols = ['#fb8c00', '#e53935', '#6d4c41'];
+    for (var i = 0; i < cols.length; i++) { var z = 0.15 - i * 0.15; var cv = new THREE.CatmullRomCurve3([V(-0.6, 0.3, z * 0.5), V(-0.8, 0.3, z), V(-0.9, 0.25, z)]); g.add(mesh(new THREE.TubeGeometry(cv, 8, 0.035, 6, false), M(cols[i]))); }
+    var plug = box(0.12, 0.12, 0.42, M('#111')); plug.position.set(-0.93, 0.25, 0); g.add(plug);
+    return { g: g, t: { SIG: V(-0.95, 0.25, 0.15), V: V(-0.95, 0.25, 0), G: V(-0.95, 0.25, -0.15) } };
+  }
+  function cPot() {
+    var g = new THREE.Group();
+    var base = box(0.62, 0.3, 0.52, M('#1a4fa0', { roughness: .4 })); base.position.y = 0.2; g.add(base);
+    var collar = cyl(0.14, 0.14, 0.12, M('#c7ccd1', { metalness: .8, roughness: .3 })); collar.position.y = 0.4; g.add(collar);
+    var knob = cyl(0.17, 0.2, 0.26, M('#2b2b2b', { roughness: .5 })); knob.position.y = 0.58; g.add(knob);
+    var mark = box(0.04, 0.02, 0.17, M('#f2c200')); mark.position.set(0, 0.71, 0.05); g.add(mark);
+    var lm = legM(); var xs = [-0.2, 0, 0.2];
+    for (var i = 0; i < xs.length; i++) { var l = box(0.05, 0.1, 0.05, lm); l.position.set(xs[i], 0.03, 0.26); g.add(l); }
+    return { g: g, t: { L: V(-0.2, 0, 0.26), W: V(0, 0, 0.26), R: V(0.2, 0, 0.26) } };
+  }
+  function cJoystick() {
+    var g = new THREE.Group();
+    var legY = legM();
+    var xs = [-0.4, -0.2, 0, 0.2, 0.4];
+    for (var i = 0; i < xs.length; i++) { var l = box(0.05, 0.14, 0.05, legY); l.position.set(xs[i], 0.07, 0.55); g.add(l); }
+    var pcb = box(1.2, 0.1, 1.2, M('#1548a0')); pcb.position.y = 0.42; g.add(pcb);
+    var dome = cyl(0.3, 0.36, 0.16, M('#222', { roughness: .5 })); dome.position.set(0, 0.52, -0.15); g.add(dome);
+    var stick = cyl(0.1, 0.12, 0.4, M('#111')); stick.position.set(0, 0.75, -0.15); g.add(stick);
+    var cap = cyl(0.19, 0.19, 0.14, M('#2a2a2a', { roughness: .4 })); cap.position.set(0, 0.98, -0.15); g.add(cap);
+    return { g: g, t: { G: V(-0.4, 0, 0.55), V: V(-0.2, 0, 0.55), VRx: V(0, 0, 0.55), VRy: V(0.2, 0, 0.55) } };
+  }
+  function cBattery() {
+    var g = new THREE.Group();
+    var body = box(2.4, 0.7, 1.5, M('#1a1a1a', { roughness: .5 })); body.position.y = 0.35; g.add(body);
+    var cellM = M('#c9a227', { metalness: .6, roughness: .35 });
+    for (var i = 0; i < 4; i++) { var cell = cyl(0.26, 0.26, 2.0, cellM); cell.rotation.z = Math.PI / 2; cell.position.set(0, 0.75, -0.5 + i * 0.33); g.add(cell); }
+    var pos = box(0.1, 0.1, 0.3, M('#e53935')); pos.position.set(1.2, 0.3, 0.45); g.add(pos);
+    var neg = box(0.1, 0.1, 0.3, M('#2b2b2b')); neg.position.set(1.2, 0.3, -0.45); g.add(neg);
+    var sp = label('+', '#e53935', 0.26); sp.position.set(1.35, 0.6, 0.45); g.add(sp);
+    var sn = label('−', '#2b2b2b', 0.26); sn.position.set(1.35, 0.6, -0.45); g.add(sn);
+    return { g: g, t: { '+': V(1.25, 0.3, 0.45), '-': V(1.25, 0.3, -0.45) } };
+  }
+  function cPIR() {
+    var g = new THREE.Group(), lm = legM(), xs = [-0.25, 0, 0.25];
+    for (var i = 0; i < xs.length; i++) { var l = box(0.05, 0.42, 0.05, lm); l.position.set(xs[i], 0.21, 0.45); g.add(l); }
+    var pcb = box(0.95, 0.06, 0.95, M('#2e7d32')); pcb.position.y = 0.45; g.add(pcb);
+    var dome = mesh(new THREE.SphereGeometry(0.42, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), M('#f4f4f2', { transparent: true, opacity: .95, roughness: .3 })); dome.position.y = 0.48; g.add(dome);
+    for (var k = -0.33; k <= 0.33; k += 0.66) { var kn = cyl(0.07, 0.07, 0.08, M('#ff8f00'), 12); kn.position.set(k, 0.52, -0.38); g.add(kn); }
+    return { g: g, t: { VCC: V(-0.25, 0, 0.45), OUT: V(0, 0, 0.45), GND: V(0.25, 0, 0.45) } };
+  }
+  function cLDR() {
+    var g = new THREE.Group();
+    var body = cyl(0.22, 0.22, 0.12, M('#e8c37a', { roughness: .6 })); body.rotation.x = Math.PI / 2; body.position.y = 0.5; g.add(body);
+    var face = cyl(0.2, 0.2, 0.03, M('#8a4a1c', { roughness: .5 })); face.rotation.x = Math.PI / 2; face.position.set(0, 0.5, 0.07); g.add(face);
+    var sq = mesh(new THREE.TorusGeometry(0.1, 0.02, 6, 16), M('#e8c37a')); sq.position.set(0, 0.5, 0.09); g.add(sq);
+    var lm = legM(), xs = [-0.1, 0.1];
+    for (var i = 0; i < xs.length; i++) { var l = cyl(0.022, 0.022, 0.5, lm, 8); l.position.set(xs[i], 0.25, 0); g.add(l); }
+    return { g: g, t: { a: V(-0.1, 0, 0), b: V(0.1, 0, 0) } };
+  }
+  function cRGB() {
+    var g = new THREE.Group();
+    var clear = new THREE.MeshStandardMaterial({ color: '#ffffff', transparent: true, opacity: .32, roughness: .1 });
+    var body = cyl(0.2, 0.2, 0.3, clear); body.position.y = 0.56; g.add(body);
+    var dome = mesh(new THREE.SphereGeometry(0.2, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), clear); dome.position.y = 0.71; g.add(dome);
+    var rim = cyl(0.24, 0.24, 0.06, clear); rim.position.y = 0.42; g.add(rim);
+    var glow = new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: .5, roughness: .2 }); pulse.push(glow);
+    var core = cyl(0.11, 0.11, 0.26, glow); core.position.y = 0.58; g.add(core);
+    g.add((function () { var pl = new THREE.PointLight('#ffffff', 0.6, 2.0); pl.position.y = 0.8; return pl; })());
+    var lm = legM(), xs = [-0.15, -0.05, 0.05, 0.15];
+    for (var i = 0; i < xs.length; i++) { var l = cyl(0.02, 0.02, 0.42, lm, 8); l.position.set(xs[i], 0.2, 0); g.add(l); }
+    return { g: g, t: { R: V(-0.15, 0, 0), C: V(-0.05, 0, 0), G: V(0.05, 0, 0), B: V(0.15, 0, 0) } };
+  }
+  var BUILD = { led: cLED, button: cButton, buzzer: cBuzzer, hcsr04: cHC, servo: cServo, pot: cPot, joystick: cJoystick, battery: cBattery, pir: cPIR, ldr: cLDR, rgb: cRGB };
+
+  function pinPos(n) { return DIG.hasOwnProperty(n) ? V(DIG[n], 0.53, -2.45) : V(PWR[n], 0.53, 2.45); }
+
+  function wire(group, p1, p2, color, res, r) {
+    r = r || 0.045;
+    var d = p1.distanceTo(p2), lift = Math.min(0.55 + d * 0.17, 2.1), topY = Math.max(p1.y, p2.y) + lift;
+    var L = function (t, y) { var v = p1.clone().lerp(p2, t); v.y = y; return v; };
+    var pts = [p1.clone(), V(p1.x, p1.y + lift * 0.4, p1.z), L(0.3, topY * 0.94), L(0.5, topY), L(0.7, topY * 0.94), V(p2.x, p2.y + lift * 0.4, p2.z), p2.clone()];
+    var cv = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+    group.add(mesh(new THREE.TubeGeometry(cv, 72, r, 8, false), M(color, { roughness: .45 })));
+    var ends = [p1, p2];
+    for (var i = 0; i < ends.length; i++) { var e = cyl(r * 1.6, r * 1.6, 0.22, M('#151515'), 10); e.position.set(ends[i].x, ends[i].y + 0.11, ends[i].z); group.add(e); }
+    if (res) {
+      var at = cv.getPointAt(0.5), tg = cv.getTangentAt(0.5).normalize(), rg = new THREE.Group();
+      var bodyr = cyl(0.09, 0.09, 0.5, M('#d8c49a', { roughness: .5 }), 16); rg.add(bodyr);
+      var bands = [['#e53935', -0.13], ['#e53935', -0.05], ['#6d4c41', 0.03], ['#c9a227', 0.15]];
+      for (var bi = 0; bi < bands.length; bi++) { var bd = cyl(0.095, 0.095, 0.04, M(bands[bi][0]), 16); bd.position.y = bands[bi][1]; rg.add(bd); }
+      rg.position.copy(at); rg.quaternion.setFromUnitVectors(V(0, 1, 0), tg); group.add(rg);
+      var s = label(typeof res === 'string' ? res : '220Ω', '#d8c49a', 0.22); s.position.copy(at).add(V(0, 0.32, 0)); group.add(s);
+    }
+  }
+
+  /* ================= per-figure 3D instance ====================== */
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+
+  function tableHTML(b) {
+    var rowHTML = function (r, feed) {
+      return '<tr' + (feed ? ' class="feed"' : '') + '><td data-l="Component pin">' + esc(r[0]) + '</td><td class="pin" data-l="Arduino pin">' + esc(r[1]) +
+        '</td><td data-l="Wire"><i class="p3d-sw" style="background:' + COL[r[2]] + '"></i> ' + esc(CNAME[r[2]]) + '</td><td data-l="What it does">' + esc(r[3]) + '</td></tr>';
+    };
+    var out = '<table class="p3d-pins"><thead><tr><th>Component pin</th><th>Arduino pin</th><th>Wire</th><th>What it does</th></tr></thead><tbody>';
+    for (var i = 0; i < FEED_ROWS.length; i++) out += rowHTML(FEED_ROWS[i], 1);
+    for (var j = 0; j < b.rows.length; j++) out += rowHTML(b.rows[j]);
+    out += '</tbody></table>';
+    if (b.tips && b.tips.length) { out += '<ul class="p3d-tips">'; for (var k = 0; k < b.tips.length; k++) out += '<li>' + esc(b.tips[k]) + '</li>'; out += '</ul>'; }
+    return out;
+  }
+
+  function webglOK() {
+    try { var c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl'))); }
+    catch (e) { return false; }
+  }
+
+  var threeState = 0; // 0 none, 1 loading, 2 ready, 3 failed
+  var threeCbs = [];
+  function injectScript(src, cb, onerr) { var s = document.createElement('script'); s.src = src; s.onload = cb; s.onerror = onerr; document.head.appendChild(s); }
+  function loadThree(cb) {
+    if (threeState === 2) return cb(true);
+    if (threeState === 3) return cb(false);
+    threeCbs.push(cb);
+    if (threeState === 1) return;
+    threeState = 1;
+    var done = function (ok) { threeState = ok ? 2 : 3; if (ok) THREE = window.THREE; var q = threeCbs.slice(); threeCbs = []; for (var i = 0; i < q.length; i++) q[i](ok); };
+    injectScript(THREE_BASE + 'three.min.js', function () {
+      injectScript(THREE_BASE + 'OrbitControls.js', function () { done(!!(window.THREE && window.THREE.OrbitControls)); }, function () { done(false); });
+    }, function () { done(false); });
+  }
+
+  function makeScene(stage, canvas, b, reduced) {
+    var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    var scene = new THREE.Scene(); scene.background = new THREE.Color('#e9eef2');
+    var camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
+    var controls = new THREE.OrbitControls(camera, canvas); controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.48; controls.minDistance = 4; controls.maxDistance = 34; controls.autoRotateSpeed = 1.2;
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x8a9aa6, 0.75));
+    var sun = new THREE.DirectionalLight(0xffffff, 0.85); sun.position.set(6, 14, 8); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -12; sun.shadow.camera.right = 12; sun.shadow.camera.top = 12; sun.shadow.camera.bottom = -12; sun.shadow.camera.near = 1; sun.shadow.camera.far = 40; sun.shadow.bias = -0.0005; scene.add(sun);
+    var ground = mesh(new THREE.PlaneGeometry(80, 80), M('#dde3e8', { roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.position.y = -0.005; ground.castShadow = false; scene.add(ground);
+    scene.add(buildBench());
+
+    /* the build */
+    pulse = [];
+    var proj = new THREE.Group(), terms = {};
+    for (var i = 0; i < b.comps.length; i++) {
+      var c = b.comps[i], built = BUILD[c.type](c);
+      built.g.position.set(c.x, c.table ? 0 : BB_TOP, c.table ? c.z : COMP_Z); if (c.rot) built.g.rotation.y = c.rot;
+      built.g.updateMatrixWorld(true); proj.add(built.g);
+      terms[c.id] = {}; for (var tk in built.t) { if (built.t.hasOwnProperty(tk)) terms[c.id][tk] = built.g.localToWorld(built.t[tk].clone()); }
+      var s = label(c.label, '#ffffff', 0.3); s.position.set(c.x, (c.table ? 0 : BB_TOP) + (1.3 + (i % 3) * 0.5), (c.table ? c.z : COMP_Z) - 0.1); proj.add(s);
+    }
+    var used = {};
+    var res = function (ref, other) {
+      if (ref === 'usb') return V(-3.88, 0.61, -1.3);
+      var k = ref[0], rest = ref.slice(2);
+      if (k === 'p') return pinPos(rest);
+      if (k === 't') { var parts = rest.split('.'); return terms[parts[0]][parts[1]].clone(); }
+      var seg = rest.split('@'), rl = seg[0], xs = seg[1];
+      var x = xs !== undefined ? parseFloat(xs) : other.x; x = Math.max(-3.3, Math.min(3.3, x)); return V(x, 0.37, RAIL[rl]);
+    };
+    var allWires = FEEDS.concat(b.wires);
+    for (var w = 0; w < allWires.length; w++) {
+      var ww = allWires[w], a = res(ww[0]), bb = res(ww[1], a);
+      wire(proj, a, bb, COL[ww[2]], ww[3], ww[0] === 'usb' ? 0.07 : 0.045);
+      var ends = [ww[0], ww[1]];
+      for (var e = 0; e < ends.length; e++) if (ends[e].indexOf('p:') === 0) used[ends[e].slice(2)] = COL[ww[2]];
+    }
+    var usedKeys = Object.keys(used).sort(function (a2, b2) { return pinPos(a2).x - pinPos(b2).x; });
+    for (var u = 0; u < usedKeys.length; u++) {
+      var n = usedKeys[u], col = used[n], pp = pinPos(n), front = pp.z > 0;
+      var ring = mesh(new THREE.TorusGeometry(0.1, 0.03, 8, 20), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: .5 })); ring.rotation.x = Math.PI / 2; ring.position.set(pp.x, 0.54, pp.z); proj.add(ring);
+      var lbl = label((n === 'GNDT' || n === 'GND2') ? 'GND' : n, col, 0.27); lbl.position.set(pp.x, front ? 1.0 : 0.9 + (u % 3) * 0.4, pp.z + (front ? 0.35 : -0.05)); proj.add(lbl);
+    }
+    scene.add(proj);
+
+    function resetView() {
+      var f = camera.aspect < 0.8 ? 1.45 : camera.aspect < 1.2 ? 1.2 : 1;
+      var vw = b.view || {}, z = vw.zoom || 1, tx = vw.x != null ? vw.x : 0.4, ty = 0.3, tz = vw.z != null ? vw.z : -4.4;
+      controls.target.set(tx, ty, tz); camera.position.set(tx + 3.4 * f * z, ty + 7.4 * f * z, tz + 7.2 * f * z); controls.update();
+    }
+    function resize() { var w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+    resize(); resetView();
+    var clock = new THREE.Clock(), raf = 0, running = true;
+    function loop() { if (!running) return; var t = clock.getElapsedTime(); if (!reduced) for (var m = 0; m < pulse.length; m++) pulse[m].emissiveIntensity = 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(t * 3)); controls.update(); renderer.render(scene, camera); raf = requestAnimationFrame(loop); }
+    loop();
+    var ro = (window.ResizeObserver) ? new ResizeObserver(resize) : null; if (ro) ro.observe(stage); else window.addEventListener('resize', resize);
+    return {
+      resetView: resetView,
+      setSpin: function (on) { controls.autoRotate = on && !reduced; },
+      destroy: function () { running = false; cancelAnimationFrame(raf); if (ro) ro.disconnect(); else window.removeEventListener('resize', resize); try { renderer.dispose(); } catch (e) {} }
+    };
+  }
+
+  /* ---------------- public: mount a figure ----------------------- */
+  function mount(fig) {
+    if (!fig || fig.dataset.p3dMounted) return;
+    var id = fig.getAttribute('data-build');
+    var b = BUILDS[id];
+    if (!b) return; // no 3D definition yet for this build — leave the SVG as-is
+    fig.dataset.p3dMounted = '1';
+
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var stage = fig.querySelector('.p3d-stage');
+    var canvas = fig.querySelector('.p3d-canvas');
+    var hud = fig.querySelector('.p3d-hud');
+    var tableHost = fig.querySelector('.p3d-table');
+    var fallback = fig.querySelector('.p3d-fallback');
+
+    if (tableHost) tableHost.innerHTML = tableHTML(b); // table shows even without 3D
+
+    var loadNote = fig.querySelector('.p3d-load');
+    if (!webglOK() || !stage || !canvas) { if (loadNote) loadNote.remove(); return; } // keep SVG fallback visible
+
+    loadThree(function (ok) {
+      if (!ok) { if (loadNote) loadNote.remove(); return; } // SVG stays
+      var inst;
+      try { inst = makeScene(stage, canvas, b, reduced); }
+      catch (e) { if (loadNote) loadNote.remove(); return; } // SVG stays
+      // 3D is live: reveal canvas + controls, hide the flat fallback
+      if (fallback) fallback.hidden = true;
+      canvas.hidden = false;
+      if (hud) hud.hidden = false;
+      if (loadNote) loadNote.remove();
+      fig._p3d = inst;
+      var spinBtn = fig.querySelector('.p3d-spin'), resetBtn = fig.querySelector('.p3d-reset');
+      if (resetBtn) resetBtn.addEventListener('click', function () { inst.resetView(); });
+      if (spinBtn) spinBtn.addEventListener('click', function () {
+        var on = spinBtn.getAttribute('aria-pressed') !== 'true'; inst.setSpin(on);
+        spinBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); spinBtn.textContent = on ? 'Stop' : 'Spin';
+      });
+    });
+  }
+
+  function unmountAll(root) {
+    var figs = (root || document).querySelectorAll('.p3d[data-p3d-mounted]');
+    for (var i = 0; i < figs.length; i++) { var f = figs[i]; if (f._p3d) { f._p3d.destroy(); f._p3d = null; } delete f.dataset.p3dMounted; }
+  }
+
+  return { mount: mount, unmountAll: unmountAll, has: function (id) { return !!BUILDS[id]; }, BUILDS: BUILDS };
+})();
