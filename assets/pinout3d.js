@@ -122,7 +122,38 @@ window.Pinout3D = (function () {
         ['Servo red wire','5V (red rail)','red','Servo power'],
         ['Servo brown wire','GND (blue rail)','brown',''] ],
       tips:['One SG90 on USB power is fine. If the board resets when the servo moves, use a power bank.',
-        'Turn the knob and the servo arm follows — that is analogRead() mapped to an angle.'] }
+        'Turn the knob and the servo arm follows — that is analogRead() mapped to an angle.'] },
+
+    /* ---- PREMIUM: Robot Arm & Claw, session 1 (assets/wiring/robot-arm-claw-1.svg) ---- */
+    'robot-arm-claw-1': { name:'Robot Arm & Claw — build & wire', idea:'3 servos + joystick · external power',
+      view:{ x:2.4, z:-5.9, zoom:1.55 },
+      parts:['3 × SG90 servo','Joystick module','4×AA battery pack (5–6V)','1000µF capacitor'],
+      comps:[
+        {id:'js',type:'joystick',x:-1.9,label:'Joystick'},
+        {id:'sB',type:'servo',x:1.9,z:-8.1,table:1,label:'Base servo'},
+        {id:'sS',type:'servo',x:3.9,z:-8.1,table:1,label:'Shoulder servo'},
+        {id:'sE',type:'servo',x:5.9,z:-8.1,table:1,label:'Elbow servo'},
+        {id:'bat',type:'battery',x:7.9,z:-6.6,table:1,rot:-0.5,label:'4×AA ≈ 5–6V'} ],
+      wires:[
+        ['t:js.VRx','p:A0','purple'],['t:js.VRy','p:A1','blue'],['t:js.V','r:5v','red'],['t:js.G','r:gnd','black'],
+        ['t:sB.SIG','p:D9','orange'],['t:sS.SIG','p:D10','teal'],['t:sE.SIG','p:D11','green'],
+        ['t:sB.V','t:bat.+','red'],['t:sS.V','t:bat.+','red'],['t:sE.V','t:bat.+','red'],
+        ['t:sB.G','t:bat.-','brown'],['t:sS.G','t:bat.-','brown'],['t:sE.G','t:bat.-','brown'],
+        ['t:bat.-','r:gnd','black'] ],
+      rows:[
+        ['Joystick VRx','A0','purple','Left/right → base servo'],
+        ['Joystick VRy','A1','blue','Up/down → shoulder servo'],
+        ['Joystick +5V','5V (red rail)','red','Joystick power, from the Arduino'],
+        ['Joystick GND','GND (blue rail)','black',''],
+        ['Base servo signal','D9','orange','Turns the base'],
+        ['Shoulder servo signal','D10','teal','Raises and lowers the arm'],
+        ['Elbow servo signal','D11','green','Bends the elbow / claw'],
+        ['Every servo +V','Battery + (5–6V)','red','Servos run on their OWN supply, not the Arduino'],
+        ['Every servo GND','Battery −','brown','Servo ground'],
+        ['Battery −','Arduino GND (blue rail)','black','Common ground — this link is essential'] ],
+      tips:['Servos pull too much current for the Arduino’s 5V. Power them from 4×AA (5–6V), never the USB 5V.',
+        'Join the battery − to the Arduino GND so they share a ground, or the servos jitter.',
+        'A 1000µF capacitor across the battery rails smooths the current spikes when the servos move.'] }
   };
 
   /* ================= rendering helpers (Three.js) ================= */
@@ -269,7 +300,29 @@ window.Pinout3D = (function () {
     for (var i = 0; i < xs.length; i++) { var l = box(0.05, 0.1, 0.05, lm); l.position.set(xs[i], 0.03, 0.26); g.add(l); }
     return { g: g, t: { L: V(-0.2, 0, 0.26), W: V(0, 0, 0.26), R: V(0.2, 0, 0.26) } };
   }
-  var BUILD = { led: cLED, button: cButton, buzzer: cBuzzer, hcsr04: cHC, servo: cServo, pot: cPot };
+  function cJoystick() {
+    var g = new THREE.Group();
+    var legY = legM();
+    var xs = [-0.4, -0.2, 0, 0.2, 0.4];
+    for (var i = 0; i < xs.length; i++) { var l = box(0.05, 0.14, 0.05, legY); l.position.set(xs[i], 0.07, 0.55); g.add(l); }
+    var pcb = box(1.2, 0.1, 1.2, M('#1548a0')); pcb.position.y = 0.42; g.add(pcb);
+    var dome = cyl(0.3, 0.36, 0.16, M('#222', { roughness: .5 })); dome.position.set(0, 0.52, -0.15); g.add(dome);
+    var stick = cyl(0.1, 0.12, 0.4, M('#111')); stick.position.set(0, 0.75, -0.15); g.add(stick);
+    var cap = cyl(0.19, 0.19, 0.14, M('#2a2a2a', { roughness: .4 })); cap.position.set(0, 0.98, -0.15); g.add(cap);
+    return { g: g, t: { G: V(-0.4, 0, 0.55), V: V(-0.2, 0, 0.55), VRx: V(0, 0, 0.55), VRy: V(0.2, 0, 0.55) } };
+  }
+  function cBattery() {
+    var g = new THREE.Group();
+    var body = box(2.4, 0.7, 1.5, M('#1a1a1a', { roughness: .5 })); body.position.y = 0.35; g.add(body);
+    var cellM = M('#c9a227', { metalness: .6, roughness: .35 });
+    for (var i = 0; i < 4; i++) { var cell = cyl(0.26, 0.26, 2.0, cellM); cell.rotation.z = Math.PI / 2; cell.position.set(0, 0.75, -0.5 + i * 0.33); g.add(cell); }
+    var pos = box(0.1, 0.1, 0.3, M('#e53935')); pos.position.set(1.2, 0.3, 0.45); g.add(pos);
+    var neg = box(0.1, 0.1, 0.3, M('#2b2b2b')); neg.position.set(1.2, 0.3, -0.45); g.add(neg);
+    var sp = label('+', '#e53935', 0.26); sp.position.set(1.35, 0.6, 0.45); g.add(sp);
+    var sn = label('−', '#2b2b2b', 0.26); sn.position.set(1.35, 0.6, -0.45); g.add(sn);
+    return { g: g, t: { '+': V(1.25, 0.3, 0.45), '-': V(1.25, 0.3, -0.45) } };
+  }
+  var BUILD = { led: cLED, button: cButton, buzzer: cBuzzer, hcsr04: cHC, servo: cServo, pot: cPot, joystick: cJoystick, battery: cBattery };
 
   function pinPos(n) { return DIG.hasOwnProperty(n) ? V(DIG[n], 0.53, -2.45) : V(PWR[n], 0.53, 2.45); }
 
@@ -375,7 +428,11 @@ window.Pinout3D = (function () {
     }
     scene.add(proj);
 
-    function resetView() { var f = camera.aspect < 0.8 ? 1.45 : camera.aspect < 1.2 ? 1.2 : 1; controls.target.set(0.4, 0.3, -4.4); camera.position.set(0.4 + 3.4 * f, 0.3 + 7.4 * f, -4.4 + 7.2 * f); controls.update(); }
+    function resetView() {
+      var f = camera.aspect < 0.8 ? 1.45 : camera.aspect < 1.2 ? 1.2 : 1;
+      var vw = b.view || {}, z = vw.zoom || 1, tx = vw.x != null ? vw.x : 0.4, ty = 0.3, tz = vw.z != null ? vw.z : -4.4;
+      controls.target.set(tx, ty, tz); camera.position.set(tx + 3.4 * f * z, ty + 7.4 * f * z, tz + 7.2 * f * z); controls.update();
+    }
     function resize() { var w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
     resize(); resetView();
     var clock = new THREE.Clock(), raf = 0, running = true;

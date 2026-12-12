@@ -788,16 +788,19 @@ function wireLessonTools(L) {
   const dg = $('lesson-diagram');                                                 // diagram, both modes
   if (dg) {
     if (window.Pinout3D) Pinout3D.unmountAll(dg);                                 // release any previous 3D context
-    if (kid && kid.diagram) {
-      const wire = /^ar/.test(kid.diagram);                                       // ar* = wiring, a* = AI "how it works"
-      const alt = (wire ? 'Wiring diagram for ' : 'How it works — ') + L.title;
-      const has3d = wire && window.Pinout3D && Pinout3D.has(kid.diagram);
+    // Free lessons carry the diagram id in kids_content.json; premium lessons carry it on the
+    // lesson's own `diagram` column (set via SQL), so check both.
+    const diagramId = (kid && kid.diagram) || (L && L.diagram) || '';
+    if (diagramId) {
+      const isAI = /^a(i|[0-9])/.test(diagramId);                                 // a1..a13 / ai-* = AI "how it works"; ar*/premium = wiring
+      const alt = (isAI ? 'How it works — ' : 'Wiring diagram for ') + L.title;
+      const has3d = !!(window.Pinout3D && Pinout3D.has(diagramId));
       if (has3d) {                                                                // interactive 3D build, SVG kept as fallback
-        dg.innerHTML = `<figure class="wire-diagram p3d" data-build="${esc(kid.diagram)}">
+        dg.innerHTML = `<figure class="wire-diagram p3d" data-build="${esc(diagramId)}">
             <figcaption>🔌 3D wiring — drag to rotate · pinch or scroll to zoom</figcaption>
             <div class="p3d-stage">
               <span class="p3d-brand"><img src="assets/mark.png" alt="" aria-hidden="true"><b>Tinkerwith<i>_</i></b></span>
-              <img class="p3d-fallback" src="assets/wiring/${esc(kid.diagram)}.svg" alt="${esc(alt)}" loading="lazy">
+              <img class="p3d-fallback" src="assets/wiring/${esc(diagramId)}.svg" alt="${esc(alt)}" loading="lazy">
               <canvas class="p3d-canvas" aria-label="3D wiring for ${esc(L.title)}" hidden></canvas>
               <div class="p3d-hud" hidden><span class="p3d-hint">Drag to rotate</span><span class="p3d-btns"><button type="button" class="p3d-spin" aria-pressed="false">Spin</button><button type="button" class="p3d-reset">Reset view</button></span></div>
               <div class="p3d-load">Loading the 3D workbench…</div>
@@ -806,8 +809,8 @@ function wireLessonTools(L) {
           </figure>`;
         Pinout3D.mount(dg.querySelector('.p3d'));
       } else {
-        const cap = wire ? '🔌 Wiring diagram — how to connect it' : '🧠 How it works';
-        dg.innerHTML = `<figure class="wire-diagram"><figcaption>${cap}</figcaption><img src="assets/wiring/${esc(kid.diagram)}.svg" alt="${esc(alt)}" loading="lazy"></figure>`;
+        const cap = isAI ? '🧠 How it works' : '🔌 Wiring diagram — how to connect it';
+        dg.innerHTML = `<figure class="wire-diagram"><figcaption>${cap}</figcaption><img src="assets/wiring/${esc(diagramId)}.svg" alt="${esc(alt)}" loading="lazy"></figure>`;
       }
     } else dg.innerHTML = '';
   }
