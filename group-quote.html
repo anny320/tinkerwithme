@@ -109,19 +109,49 @@
 <body>
 <nav class="tw-nav" id="nav">
   <div class="tw-nav-inner">
-    <a class="tw-brand" href="index.html"><img src="assets/mark.png" alt=""><span>Tinkerwith_</span></a>
+    <a class="tw-brand" href="index.html">
+      <img src="assets/mark.png" alt="">
+      <span>Tinkerwith_</span>
+    </a>
     <input class="tw-nav-toggle" type="checkbox" id="nav-toggle" aria-hidden="true" tabindex="-1">
     <label class="tw-nav-burger" for="nav-toggle" role="button" tabindex="0" aria-label="Toggle navigation">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
     </label>
     <div class="tw-nav-links">
-      <a class="tw-nav-link" href="courses.html">Book a live class or camp</a>
-      <a class="tw-nav-link" href="learn.html">Learn online</a>
+      <div class="tw-nav-group">
+        <button class="tw-nav-link tw-nav-trigger is-active" type="button" aria-haspopup="true" aria-expanded="false">Learn <svg class="tw-nav-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="tw-nav-menu" role="menu">
+          <a class="tw-nav-sublink" role="menuitem" href="courses.html">Book a live class or camp</a>
+          <a class="tw-nav-sublink" role="menuitem" href="learn.html">Learn online, anytime</a>
+          <a class="tw-nav-sublink is-active" role="menuitem" href="group-quote.html" aria-current="page">Group session &amp; quote</a>
+        </div>
+      </div>
+      <a class="tw-nav-link" href="membership.html">Membership</a>
       <a class="tw-nav-link" href="picker.html">Plan a session</a>
-      <a class="tw-nav-link is-active" href="schools.html" aria-current="page">For schools</a>
+      <div class="tw-nav-group">
+        <button class="tw-nav-link tw-nav-trigger" type="button" aria-haspopup="true" aria-expanded="false">Free <svg class="tw-nav-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="tw-nav-menu" role="menu">
+          <a class="tw-nav-sublink" role="menuitem" href="free-for-kids.html">Free for kids</a>
+          <a class="tw-nav-sublink" role="menuitem" href="resources.html">Build with recycled parts</a>
+          <a class="tw-nav-sublink" role="menuitem" href="for-adults.html">Free for adults</a>
+          <a class="tw-nav-sublink" role="menuitem" href="circuit-lab/">Circuit Lab (Arduino simulator)</a>
+        </div>
+      </div>
+      <a class="tw-nav-link" href="schools.html">For schools</a>
+      <div class="tw-nav-group">
+        <button class="tw-nav-link tw-nav-trigger" type="button" aria-haspopup="true" aria-expanded="false">For teachers <svg class="tw-nav-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="tw-nav-menu" role="menu">
+          <a class="tw-nav-sublink" role="menuitem" href="teachers.html">For teachers</a>
+          <a class="tw-nav-sublink" role="menuitem" href="teachers.html#workbench">The Workbench</a>
+          <a class="tw-nav-sublink" role="menuitem" href="resources.html">Build with recycled parts</a>
+        </div>
+      </div>
       <a class="tw-nav-link" href="about.html">About</a>
     </div>
-    <div class="tw-nav-tail"><a class="tw-nav-meta" href="https://wa.me/254117784724" target="_blank" rel="noopener">WhatsApp</a></div>
+    <div class="tw-nav-tail">
+      <a class="tw-nav-meta" href="https://wa.me/254117784724" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="tw-btn tw-btn-orange tw-btn-sm" href="index.html#router" data-ga="nav-start-free">Start free</a>
+    </div>
   </div>
 </nav>
 
