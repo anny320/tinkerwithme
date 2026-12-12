@@ -389,7 +389,7 @@ async function banner() {
         <label class="check wide"><input type="checkbox" name="active" ${c.active ? 'checked' : ''}> Show the banner</label>
         <label class="field-in wide">Headline <input name="headline" maxlength="120" value="${esc(c.headline || '')}" placeholder="Totofest — a free month of courses!"></label>
         <label class="field-in wide">Details <textarea name="body" maxlength="300" placeholder="Sign in and enter the code to unlock the courses free for a month.">${esc(c.body || '')}</textarea></label>
-        <label class="field-in">Code <input name="code" maxlength="40" value="${esc(c.code || '')}" placeholder="TOTOFEST26" style="text-transform:uppercase"></label>
+        <p class="muted wide" style="margin:2px 0 0;font-size:13px">🔒 The access code itself is <strong>not</strong> shown here or on the banner (so visitors can&rsquo;t grab it) — it lives in Supabase and you give it out at the event. The banner just invites kids to redeem a code.</p>
         <label class="field-in">Button text <input name="cta_text" maxlength="40" value="${esc(c.cta_text || '')}" placeholder="Redeem code"></label>
         <label class="field-in">Hide after (optional) <input name="ends_at" type="date" value="${esc(c.ends_at || '')}">
           <small>Leave blank to show until you untick &ldquo;Show&rdquo;.</small></label>
@@ -399,7 +399,7 @@ async function banner() {
   f.onsubmit = async e => {
     e.preventDefault();
     const data = { active: f.active.checked, headline: f.headline.value.trim(), body: f.body.value.trim(),
-      code: f.code.value.trim().toUpperCase(), cta_text: f.cta_text.value.trim(), ends_at: f.ends_at.value || '' };
+      cta_text: f.cta_text.value.trim(), ends_at: f.ends_at.value || '' };
     if (data.active && !data.headline) return toast('Add a headline (or untick Show).');
     try {
       must(await db().from('site_content').upsert({ key: 'promo_banner', data }).select('key').single());

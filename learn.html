@@ -215,7 +215,7 @@ LMS.ready.then(async r => {
     $('redeem-box').innerHTML =
       '<form id="redeem-form" style="display:flex;gap:9px;flex-wrap:wrap;align-items:center;background:var(--white);border:2px solid var(--ink);border-radius:var(--radius);box-shadow:4px 4px 0 var(--ink);padding:14px 16px">'
       + '<strong style="font-size:15px">🎟️ Got a code?</strong>'
-      + '<input id="redeem-code" autocomplete="off" placeholder="e.g. TOTOFEST26" aria-label="Access code" style="font:inherit;text-transform:uppercase;letter-spacing:.04em;padding:9px 12px;border:1.5px solid var(--ink);border-radius:10px;min-width:150px">'
+      + '<input id="redeem-code" autocomplete="off" placeholder="Enter your code" aria-label="Access code" style="font:inherit;text-transform:uppercase;letter-spacing:.04em;padding:9px 12px;border:1.5px solid var(--ink);border-radius:10px;min-width:150px">'
       + '<button class="tw-btn tw-btn-orange" type="submit">Redeem</button>'
       + '<span id="redeem-msg" style="font-size:14px;color:var(--text-2)"></span></form>';
     $('redeem-form').addEventListener('submit', async (e) => {
@@ -296,22 +296,19 @@ LMS.ready.then(async r => {
   SiteData.get('promo_banner').then(function (c) {
     if (!c || !c.active || !c.headline) return;
     if (c.ends_at) { var end = new Date(c.ends_at + 'T23:59:59+03:00'); if (new Date() > end) return; }
-    var code = (c.code || '').toUpperCase();
-    var dkey = 'toto-off-' + (code || c.headline);
+    // The secret code is never shown or pre-filled on the page — kids type the
+    // code they were given. The banner only invites them to redeem it.
+    var dkey = 'toto-off-' + c.headline;
     try { if (localStorage.getItem(dkey) === '1') return; } catch (e) {}
 
     document.getElementById('toto-head').textContent = '🎟️ ' + c.headline;
-    var body = document.getElementById('toto-body');
-    body.textContent = (c.body || '') + (code ? ' ' : '');
-    if (code) { var b = document.createElement('b'); b.style.fontFamily = 'var(--font-mono)'; b.textContent = code; body.appendChild(b); }
+    document.getElementById('toto-body').textContent = c.body || '';
     var cta = document.getElementById('toto-cta');
-    cta.textContent = (c.cta_text || 'Redeem code') + ' →';
+    cta.textContent = (c.cta_text || 'Redeem your code') + ' →';
     cta.onclick = function () {
       if (window.LMS && LMS.user) {
-        var inp = document.getElementById('redeem-code');
-        if (inp && code) inp.value = code;
         var box = document.getElementById('redeem-box'); if (box) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        if (inp) inp.focus();
+        var inp = document.getElementById('redeem-code'); if (inp) inp.focus();
       } else if (window.LMS && LMS.signIn) { LMS.signIn(); }
     };
     if (x) x.onclick = function () { el.hidden = true; try { localStorage.setItem(dkey, '1'); } catch (e) {} };
