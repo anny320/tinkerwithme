@@ -338,7 +338,7 @@ document.getElementById('yr').textContent = new Date().getFullYear();
     { slug:'what-is-ai', title:'What is Artificial Intelligence?', age_range:'10+', cover_url:'assets/courses/free/what-is-ai.svg', summary:'Spot AI in everyday life, see how chatbots work, and think about fairness.' },
     { slug:'robotics-101', title:'Robotics 101', age_range:'8–14', cover_url:'assets/courses/free/robotics-101.svg', summary:'Wire up Arduino traffic lights — free in the Tinkercad simulator, or with a microcontroller and a few everyday parts.' },
   ];
-  const SLUGS = ['first-circuits-lights','sound-sensors-signals','machines-movement','robots-smart-builds','ai-creator-studio','how-ai-really-works','ai-and-your-future'];
+  const SLUGS = ['first-circuits-lights','sound-sensors-signals','machines-movement','robots-smart-builds','robot-security-agents','ai-creator-studio','how-ai-really-works','ai-and-your-future'];
   let curated = [];
   try {
     const url = 'https://xithafmrpqzwhkqzwfmk.supabase.co/rest/v1/lms_courses?select=slug,title,summary,age_range,cover_url,position&is_published=eq.true&slug=in.(' + SLUGS.join(',') + ')&order=position';
@@ -348,7 +348,7 @@ document.getElementById('yr').textContent = new Date().getFullYear();
   // Tag each free course with a track so parents can filter AI vs Robotics.
   const TRACKS = { 'ai-skills-for-kids':'ai','what-is-ai':'ai','robotics-101':'arduino',
     'first-circuits-lights':'arduino','sound-sensors-signals':'arduino','machines-movement':'arduino',
-    'robots-smart-builds':'arduino','ai-creator-studio':'ai','how-ai-really-works':'ai','ai-and-your-future':'ai' };
+    'robots-smart-builds':'arduino','robot-security-agents':'arduino','ai-creator-studio':'ai','how-ai-really-works':'ai','ai-and-your-future':'ai' };
   const trackOf = c => TRACKS[c.slug] || (/(^|[^a-z])ai([^a-z]|$)|chatbot|artificial|creator-studio/i.test(c.slug) ? 'ai' : 'arduino');
   const all = curated.concat(CLASSICS).map(c => ({ ...c, track: trackOf(c) }));
   const grid = document.getElementById('free-courses-grid');
