@@ -61,4 +61,12 @@
     soc.defer = true;
     document.head.appendChild(soc);
   } catch (e) {}
+
+  // Site-wide search box in the nav. Loaded once.
+  try {
+    var sea = document.createElement('script');
+    sea.src = 'search.js';
+    sea.defer = true;
+    document.head.appendChild(sea);
+  } catch (e) {}
 })();
