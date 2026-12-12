@@ -91,6 +91,17 @@
 
 <section class="tw-section tw-section-tight">
   <div class="tw-container">
+    <!-- Totofest promo banner — auto-hides after the date set in the script below -->
+    <div id="toto-banner" hidden style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between;background:#FFD23F;border:2.5px solid var(--ink);border-radius:var(--radius-lg);box-shadow:5px 5px 0 var(--ink);padding:16px 20px;margin-bottom:1.75rem">
+      <div style="min-width:220px">
+        <strong style="font-size:18px;display:block">🎟️ Totofest — a free month of courses!</strong>
+        <span style="font-size:14.5px;color:var(--text-2)">Sign in and enter code <b style="font-family:var(--font-mono)">TOTOFEST26</b> to unlock the Club courses free for a month.</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="tw-btn tw-btn-ink" type="button" id="toto-cta">Redeem TOTOFEST26 &rarr;</button>
+        <button type="button" id="toto-x" aria-label="Dismiss" style="font:inherit;font-size:22px;line-height:1;background:none;border:none;cursor:pointer;color:var(--ink);padding:2px 6px">&times;</button>
+      </div>
+    </div>
     <div id="status"></div>
 
     <div id="teacher-box" hidden style="margin-bottom:1.25rem"></div>
@@ -270,6 +281,29 @@ LMS.ready.then(async r => {
       </div></a>`).join('')
     : '<p class="muted">New courses are on the way. Check back soon!</p>';
 });
+</script>
+<script>
+/* Totofest promo banner: auto-hides after END, dismissible, and its button
+   prefills the code box (or opens sign-in). To end it early, change END to a
+   past date (or delete this banner block). */
+(function () {
+  var END = new Date('2026-12-20T23:59:59+03:00');   // ← banner disappears after this (EAT)
+  var el = document.getElementById('toto-banner');
+  if (!el) return;
+  var dismissed = false; try { dismissed = localStorage.getItem('toto-banner-off') === '1'; } catch (e) {}
+  if (new Date() <= END && !dismissed) el.hidden = false;
+  var x = document.getElementById('toto-x');
+  if (x) x.onclick = function () { el.hidden = true; try { localStorage.setItem('toto-banner-off', '1'); } catch (e) {} };
+  var cta = document.getElementById('toto-cta');
+  if (cta) cta.onclick = function () {
+    if (window.LMS && LMS.user) {
+      var inp = document.getElementById('redeem-code');
+      if (inp) inp.value = 'TOTOFEST26';
+      var box = document.getElementById('redeem-box'); if (box) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (inp) inp.focus();
+    } else if (window.LMS && LMS.signIn) { LMS.signIn(); }
+  };
+})();
 </script>
 </body>
 </html>
