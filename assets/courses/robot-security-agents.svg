@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><title>Robot Security Agents — build five Arduino security robots</title>
+<rect width="800" height="450" fill="#F0F7DE"/>
+<text x="400" y="46" text-anchor="middle" font-family="Jost,Arial,sans-serif" font-weight="800" font-size="28" fill="#220111">Robot Security Agents</text>
+<!-- robot body -->
+<g transform="translate(400 250)">
+  <!-- antenna -->
+  <line x1="0" y1="-118" x2="0" y2="-150" stroke="#220111" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="0" cy="-156" r="9" fill="#FF7F32" stroke="#220111" stroke-width="3"/>
+  <!-- head -->
+  <rect x="-70" y="-118" width="140" height="104" rx="22" fill="#FFD23F" stroke="#220111" stroke-width="4"/>
+  <circle cx="-30" cy="-66" r="17" fill="#fff" stroke="#220111" stroke-width="4"/>
+  <circle cx="30" cy="-66" r="17" fill="#fff" stroke="#220111" stroke-width="4"/>
+  <circle cx="-30" cy="-66" r="7" fill="#220111"/><circle cx="30" cy="-66" r="7" fill="#220111"/>
+  <path d="M-26 -30 q26 20 52 0" stroke="#220111" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <!-- body with shield -->
+  <rect x="-86" y="-4" width="172" height="118" rx="20" fill="#004C97" stroke="#220111" stroke-width="4"/>
+  <path d="M0 14 L52 30 V70 Q52 104 0 118 Q-52 104 -52 70 V30 Z" fill="#84BD00" stroke="#220111" stroke-width="4"/>
+  <!-- keyhole on shield -->
+  <circle cx="0" cy="56" r="13" fill="#F0F7DE" stroke="#220111" stroke-width="3.5"/>
+  <path d="M0 56 L0 84" stroke="#220111" stroke-width="7" stroke-linecap="round"/>
+  <!-- arms -->
+  <rect x="-116" y="6" width="26" height="74" rx="13" fill="#FFD23F" stroke="#220111" stroke-width="4"/>
+  <rect x="90" y="6" width="26" height="74" rx="13" fill="#FFD23F" stroke="#220111" stroke-width="4"/>
+</g>
+<!-- orbiting mission dots -->
+<g font-family="Jost,Arial,sans-serif" font-weight="700" font-size="14" fill="#220111" text-anchor="middle">
+  <circle cx="150" cy="150" r="30" fill="#FFD23F" stroke="#220111" stroke-width="3"/><text x="150" y="155">Alarm</text>
+  <circle cx="150" cy="300" r="30" fill="#84BD00" stroke="#220111" stroke-width="3"/><text x="150" y="305">Lock</text>
+  <circle cx="650" cy="150" r="30" fill="#FF7F32" stroke="#220111" stroke-width="3"/><text x="650" y="155">Morse</text>
+  <circle cx="650" cy="300" r="30" fill="#8ECae6" stroke="#220111" stroke-width="3"/><text x="650" y="305">Count</text>
+</g>
+<text x="400" y="420" text-anchor="middle" font-family="Jost,Arial,sans-serif" font-weight="500" font-size="15" fill="#6E5F56">Build five real Arduino robots that guard, lock, signal, ask first, and count.</text>
+</svg>
