@@ -29,6 +29,7 @@
 </style>
 <script src="analytics.js"></script>
 <script src="lms.js"></script>
+<script src="site-data.js"></script>
 <script src="timetable.js"></script>
 <script src="price.js"></script>
 </head>
@@ -91,6 +92,17 @@
 
 <section class="tw-section tw-section-tight">
   <div class="tw-container">
+    <!-- Promo banner — content & on/off controlled in teach.html → Banner -->
+    <div id="toto-banner" hidden style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between;background:#FFD23F;border:2.5px solid var(--ink);border-radius:var(--radius-lg);box-shadow:5px 5px 0 var(--ink);padding:16px 20px;margin-bottom:1.75rem">
+      <div style="min-width:220px">
+        <strong id="toto-head" style="font-size:18px;display:block"></strong>
+        <span id="toto-body" style="font-size:14.5px;color:var(--text-2)"></span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="tw-btn tw-btn-ink" type="button" id="toto-cta"></button>
+        <button type="button" id="toto-x" aria-label="Dismiss" style="font:inherit;font-size:22px;line-height:1;background:none;border:none;cursor:pointer;color:var(--ink);padding:2px 6px">&times;</button>
+      </div>
+    </div>
     <div id="status"></div>
 
     <div id="teacher-box" hidden style="margin-bottom:1.25rem"></div>
@@ -198,26 +210,38 @@ LMS.ready.then(async r => {
   else {
     $('admin-link').hidden = !LMS.isAdmin;
 
-    // Class code → redeem a seat + unlock courses
+    // Code → redeem a free-access promo, or a school class code
     $('redeem-box').hidden = false;
     $('redeem-box').innerHTML =
       '<form id="redeem-form" style="display:flex;gap:9px;flex-wrap:wrap;align-items:center;background:var(--white);border:2px solid var(--ink);border-radius:var(--radius);box-shadow:4px 4px 0 var(--ink);padding:14px 16px">'
-      + '<strong style="font-size:15px">🎟️ Got a class code?</strong>'
-      + '<input id="redeem-code" autocomplete="off" placeholder="e.g. ABCD2345" aria-label="Class code" style="font:inherit;text-transform:uppercase;letter-spacing:.04em;padding:9px 12px;border:1.5px solid var(--ink);border-radius:10px;min-width:150px">'
+      + '<strong style="font-size:15px">🎟️ Got a code?</strong>'
+      + '<input id="redeem-code" autocomplete="off" placeholder="e.g. TOTOFEST26" aria-label="Access code" style="font:inherit;text-transform:uppercase;letter-spacing:.04em;padding:9px 12px;border:1.5px solid var(--ink);border-radius:10px;min-width:150px">'
       + '<button class="tw-btn tw-btn-orange" type="submit">Redeem</button>'
       + '<span id="redeem-msg" style="font-size:14px;color:var(--text-2)"></span></form>';
     $('redeem-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const code = ($('redeem-code').value || '').trim().toUpperCase();
       const msg = $('redeem-msg');
-      if (!code) { msg.textContent = 'Enter the code your teacher gave you.'; return; }
-      msg.textContent = 'Checking…';
+      if (!code) { msg.textContent = 'Enter the code you were given.'; return; }
+      msg.style.color = 'var(--text-2)'; msg.textContent = 'Checking…';
+      const ok = (text) => { msg.style.color = 'var(--green-deep)'; msg.textContent = text; setTimeout(() => location.reload(), 1100); };
+      // 1) Try a free-access promo code (grants a month of courses).
+      try {
+        const res = await LMS.rpc('lms_redeem_promo', { p_code: code });
+        const mo = (res && res.months) || 1;
+        return ok(`Done! ${mo} month${mo === 1 ? '' : 's'} of courses unlocked — refreshing…`);
+      } catch (err) {
+        const m = (err && err.message) || '';
+        // Only fall through to the school class-code flow if this clearly isn't a promo code.
+        if (!/not valid|does not exist|could not find|schema cache|function/i.test(m)) {
+          msg.style.color = '#B00020'; msg.textContent = m || 'That code didn’t work.'; return;
+        }
+      }
+      // 2) Otherwise, try a school class code.
       try {
         const res = await LMS.rpc('lms_redeem_code', { p_code: code });
         const n = (res && res.courses_granted) || 0;
-        msg.style.color = 'var(--green-deep)';
-        msg.textContent = n ? `Done! ${n} course${n===1?'':'s'} unlocked — refreshing…` : 'Joined your school — refreshing…';
-        setTimeout(() => location.reload(), 1100);
+        return ok(n ? `Done! ${n} course${n === 1 ? '' : 's'} unlocked — refreshing…` : 'Joined your school — refreshing…');
       } catch (err) { msg.style.color = '#B00020'; msg.textContent = err.message || 'That code didn’t work.'; }
     });
 
@@ -261,6 +285,39 @@ LMS.ready.then(async r => {
       </div></a>`).join('')
     : '<p class="muted">New courses are on the way. Check back soon!</p>';
 });
+</script>
+<script>
+/* Promo banner — content, on/off and end-date come from site_content
+   'promo_banner' (edit in teach.html → Banner). Dismissible per device. */
+(function () {
+  var el = document.getElementById('toto-banner');
+  if (!el || !window.SiteData) return;
+  var x = document.getElementById('toto-x');
+  SiteData.get('promo_banner').then(function (c) {
+    if (!c || !c.active || !c.headline) return;
+    if (c.ends_at) { var end = new Date(c.ends_at + 'T23:59:59+03:00'); if (new Date() > end) return; }
+    var code = (c.code || '').toUpperCase();
+    var dkey = 'toto-off-' + (code || c.headline);
+    try { if (localStorage.getItem(dkey) === '1') return; } catch (e) {}
+
+    document.getElementById('toto-head').textContent = '🎟️ ' + c.headline;
+    var body = document.getElementById('toto-body');
+    body.textContent = (c.body || '') + (code ? ' ' : '');
+    if (code) { var b = document.createElement('b'); b.style.fontFamily = 'var(--font-mono)'; b.textContent = code; body.appendChild(b); }
+    var cta = document.getElementById('toto-cta');
+    cta.textContent = (c.cta_text || 'Redeem code') + ' →';
+    cta.onclick = function () {
+      if (window.LMS && LMS.user) {
+        var inp = document.getElementById('redeem-code');
+        if (inp && code) inp.value = code;
+        var box = document.getElementById('redeem-box'); if (box) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (inp) inp.focus();
+      } else if (window.LMS && LMS.signIn) { LMS.signIn(); }
+    };
+    if (x) x.onclick = function () { el.hidden = true; try { localStorage.setItem(dkey, '1'); } catch (e) {} };
+    el.hidden = false;
+  }).catch(function () {});
+})();
 </script>
 </body>
 </html>
