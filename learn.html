@@ -29,6 +29,7 @@
 </style>
 <script src="analytics.js"></script>
 <script src="lms.js"></script>
+<script src="site-data.js"></script>
 <script src="timetable.js"></script>
 <script src="price.js"></script>
 </head>
@@ -91,14 +92,14 @@
 
 <section class="tw-section tw-section-tight">
   <div class="tw-container">
-    <!-- Totofest promo banner — auto-hides after the date set in the script below -->
+    <!-- Promo banner — content & on/off controlled in teach.html → Banner -->
     <div id="toto-banner" hidden style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between;background:#FFD23F;border:2.5px solid var(--ink);border-radius:var(--radius-lg);box-shadow:5px 5px 0 var(--ink);padding:16px 20px;margin-bottom:1.75rem">
       <div style="min-width:220px">
-        <strong style="font-size:18px;display:block">🎟️ Totofest — a free month of courses!</strong>
-        <span style="font-size:14.5px;color:var(--text-2)">Sign in and enter code <b style="font-family:var(--font-mono)">TOTOFEST26</b> to unlock the Club courses free for a month.</span>
+        <strong id="toto-head" style="font-size:18px;display:block"></strong>
+        <span id="toto-body" style="font-size:14.5px;color:var(--text-2)"></span>
       </div>
       <div style="display:flex;gap:8px;align-items:center">
-        <button class="tw-btn tw-btn-ink" type="button" id="toto-cta">Redeem TOTOFEST26 &rarr;</button>
+        <button class="tw-btn tw-btn-ink" type="button" id="toto-cta"></button>
         <button type="button" id="toto-x" aria-label="Dismiss" style="font:inherit;font-size:22px;line-height:1;background:none;border:none;cursor:pointer;color:var(--ink);padding:2px 6px">&times;</button>
       </div>
     </div>
@@ -283,26 +284,36 @@ LMS.ready.then(async r => {
 });
 </script>
 <script>
-/* Totofest promo banner: auto-hides after END, dismissible, and its button
-   prefills the code box (or opens sign-in). To end it early, change END to a
-   past date (or delete this banner block). */
+/* Promo banner — content, on/off and end-date come from site_content
+   'promo_banner' (edit in teach.html → Banner). Dismissible per device. */
 (function () {
-  var END = new Date('2026-12-20T23:59:59+03:00');   // ← banner disappears after this (EAT)
   var el = document.getElementById('toto-banner');
-  if (!el) return;
-  var dismissed = false; try { dismissed = localStorage.getItem('toto-banner-off') === '1'; } catch (e) {}
-  if (new Date() <= END && !dismissed) el.hidden = false;
+  if (!el || !window.SiteData) return;
   var x = document.getElementById('toto-x');
-  if (x) x.onclick = function () { el.hidden = true; try { localStorage.setItem('toto-banner-off', '1'); } catch (e) {} };
-  var cta = document.getElementById('toto-cta');
-  if (cta) cta.onclick = function () {
-    if (window.LMS && LMS.user) {
-      var inp = document.getElementById('redeem-code');
-      if (inp) inp.value = 'TOTOFEST26';
-      var box = document.getElementById('redeem-box'); if (box) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      if (inp) inp.focus();
-    } else if (window.LMS && LMS.signIn) { LMS.signIn(); }
-  };
+  SiteData.get('promo_banner').then(function (c) {
+    if (!c || !c.active || !c.headline) return;
+    if (c.ends_at) { var end = new Date(c.ends_at + 'T23:59:59+03:00'); if (new Date() > end) return; }
+    var code = (c.code || '').toUpperCase();
+    var dkey = 'toto-off-' + (code || c.headline);
+    try { if (localStorage.getItem(dkey) === '1') return; } catch (e) {}
+
+    document.getElementById('toto-head').textContent = '🎟️ ' + c.headline;
+    var body = document.getElementById('toto-body');
+    body.textContent = (c.body || '') + (code ? ' ' : '');
+    if (code) { var b = document.createElement('b'); b.style.fontFamily = 'var(--font-mono)'; b.textContent = code; body.appendChild(b); }
+    var cta = document.getElementById('toto-cta');
+    cta.textContent = (c.cta_text || 'Redeem code') + ' →';
+    cta.onclick = function () {
+      if (window.LMS && LMS.user) {
+        var inp = document.getElementById('redeem-code');
+        if (inp && code) inp.value = code;
+        var box = document.getElementById('redeem-box'); if (box) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (inp) inp.focus();
+      } else if (window.LMS && LMS.signIn) { LMS.signIn(); }
+    };
+    if (x) x.onclick = function () { el.hidden = true; try { localStorage.setItem(dkey, '1'); } catch (e) {} };
+    el.hidden = false;
+  }).catch(function () {});
 })();
 </script>
 </body>

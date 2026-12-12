@@ -129,7 +129,7 @@
   <div class="tw-container">
     <div id="gate"><p class="loading">Loading&hellip;</p></div>
     <div id="app" hidden>
-      <nav class="tabs"><a href="#courses" id="t-courses">Courses</a><a href="#prices" id="t-prices">Prices</a><a href="#challenge" id="t-challenge">Challenge</a><a href="#students" id="t-students">Students</a><a href="#payments" id="t-payments">Payments</a><a href="#leads" id="t-leads">Leads</a><a href="#builds" id="t-builds">Builds</a><a href="#curriculums" id="t-curriculums">Curriculums</a><a href="#timetable" id="t-timetable">Timetable</a><a href="#schools" id="t-schools">Schools</a><a href="learn.html">View the site &rarr;</a></nav>
+      <nav class="tabs"><a href="#courses" id="t-courses">Courses</a><a href="#prices" id="t-prices">Prices</a><a href="#challenge" id="t-challenge">Challenge</a><a href="#banner" id="t-banner">Banner</a><a href="#students" id="t-students">Students</a><a href="#payments" id="t-payments">Payments</a><a href="#leads" id="t-leads">Leads</a><a href="#builds" id="t-builds">Builds</a><a href="#curriculums" id="t-curriculums">Curriculums</a><a href="#timetable" id="t-timetable">Timetable</a><a href="#schools" id="t-schools">Schools</a><a href="learn.html">View the site &rarr;</a></nav>
       <div id="view"></div>
     </div>
   </div>
@@ -229,11 +229,11 @@ function route() {
   dirty = false;
   $('view').onclick = null;
   const h = location.hash;
-  const tab = ['prices', 'challenge', 'students', 'payments', 'leads', 'builds', 'curriculums', 'timetable', 'schools'].find(t => h.startsWith('#' + t)) || 'courses';
-  ['courses', 'prices', 'challenge', 'students', 'payments', 'leads', 'builds', 'curriculums', 'timetable', 'schools'].forEach(t => $('t-' + t).classList.toggle('cur', t === tab));
+  const tab = ['prices', 'challenge', 'banner', 'students', 'payments', 'leads', 'builds', 'curriculums', 'timetable', 'schools'].find(t => h.startsWith('#' + t)) || 'courses';
+  ['courses', 'prices', 'challenge', 'banner', 'students', 'payments', 'leads', 'builds', 'curriculums', 'timetable', 'schools'].forEach(t => $('t-' + t).classList.toggle('cur', t === tab));
   payCount(); leadCount(); buildsCount(); studentCount();
   const m = h.match(/^#course=([0-9a-f-]{36}|new)$/), ml = h.match(/^#lesson=([0-9a-f-]{36}|new:[0-9a-f-]{36})$/);
-  const go = tab === 'prices' ? prices() : tab === 'challenge' ? challenge() : tab === 'students' ? students() : tab === 'payments' ? payments() : tab === 'leads' ? leads() : tab === 'builds' ? builds() : tab === 'curriculums' ? curriculums() : tab === 'timetable' ? timetable() : tab === 'schools' ? schools() : m ? courseEditor(m[1]) : ml ? lessonEditor(ml[1]) : courseList();
+  const go = tab === 'prices' ? prices() : tab === 'challenge' ? challenge() : tab === 'banner' ? banner() : tab === 'students' ? students() : tab === 'payments' ? payments() : tab === 'leads' ? leads() : tab === 'builds' ? builds() : tab === 'curriculums' ? curriculums() : tab === 'timetable' ? timetable() : tab === 'schools' ? schools() : m ? courseEditor(m[1]) : ml ? lessonEditor(ml[1]) : courseList();
   go.catch(e => { $('view').innerHTML = `<div class="notice err">${esc(e.message)}</div>`; });
   scrollTo(0, 0);
 }
@@ -370,6 +370,39 @@ async function challenge() {
       dirty = false; toast('Saved ✓ — live on the homepage');
     } catch (err) {
       toast(/violates|check|constraint/i.test(err.message) ? 'Run supabase/tinker-challenge.sql once to allow this, then save again.' : err.message);
+    }
+  };
+}
+
+/* ── Promo banner (learn.html) ── */
+async function banner() {
+  $('view').innerHTML = '<p class="loading">Loading…</p>';
+  const row = must(await db().from('site_content').select('data').eq('key', 'promo_banner').maybeSingle());
+  const c = Object.assign({ active: false, headline: '', body: '', code: '', cta_text: 'Redeem code', ends_at: '' }, (row && row.data) || {});
+  $('view').innerHTML = `
+    <div class="panel box"><h2>Courses promo banner</h2>
+      <p class="muted" style="margin:-6px 0 12px;font-size:14.5px">A yellow banner at the top of the online-courses page (learn.html), for promoting an access code. Untick &ldquo;Show&rdquo; to hide it. Saves go live immediately.</p>
+      <form id="pbf"><div class="grid2">
+        <label class="check wide"><input type="checkbox" name="active" ${c.active ? 'checked' : ''}> Show the banner</label>
+        <label class="field-in wide">Headline <input name="headline" maxlength="120" value="${esc(c.headline || '')}" placeholder="Totofest — a free month of courses!"></label>
+        <label class="field-in wide">Details <textarea name="body" maxlength="300" placeholder="Sign in and enter the code to unlock the courses free for a month.">${esc(c.body || '')}</textarea></label>
+        <label class="field-in">Code <input name="code" maxlength="40" value="${esc(c.code || '')}" placeholder="TOTOFEST26" style="text-transform:uppercase"></label>
+        <label class="field-in">Button text <input name="cta_text" maxlength="40" value="${esc(c.cta_text || '')}" placeholder="Redeem code"></label>
+        <label class="field-in">Hide after (optional) <input name="ends_at" type="date" value="${esc(c.ends_at || '')}">
+          <small>Leave blank to show until you untick &ldquo;Show&rdquo;.</small></label>
+      </div><div class="btns"><button class="tw-btn tw-btn-orange" type="submit">Save banner</button>
+        <a class="ib" href="learn.html" target="_blank" rel="noopener">View courses page</a></div></form></div>`;
+  const f = $('pbf'); watch(f);
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const data = { active: f.active.checked, headline: f.headline.value.trim(), body: f.body.value.trim(),
+      code: f.code.value.trim().toUpperCase(), cta_text: f.cta_text.value.trim(), ends_at: f.ends_at.value || '' };
+    if (data.active && !data.headline) return toast('Add a headline (or untick Show).');
+    try {
+      must(await db().from('site_content').upsert({ key: 'promo_banner', data }).select('key').single());
+      dirty = false; toast('Saved ✓ — live on the courses page');
+    } catch (err) {
+      toast(/violates|check|constraint/i.test(err.message) ? 'Run supabase/promo-banner.sql once to allow this, then save again.' : err.message);
     }
   };
 }
