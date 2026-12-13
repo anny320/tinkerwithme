@@ -9,6 +9,8 @@ on:
   push:
     paths:
       - 'circuit-lab/lessons.js'
+      - 'rsa-sketches.js'
+      - 'circuit-lab/build/gen-rsa-sketches.cjs'
       - '.github/workflows/circuit-lab-hex.yml'
   workflow_dispatch: {}
 
@@ -31,6 +33,9 @@ jobs:
 
       - name: Generate .ino sketches from lessons.js
         run: node circuit-lab/build/gen-sketches.cjs
+
+      - name: Generate Robot Security Agents .ino sketches (compile-check only)
+        run: node circuit-lab/build/gen-rsa-sketches.cjs /tmp/rsa-sketches
 
       - name: Install arduino-cli + AVR core + libraries
         uses: arduino/setup-arduino-cli@v2
@@ -56,6 +61,17 @@ jobs:
             fi
           done
           ls -la circuit-lab/hex
+
+      - name: Compile-check Robot Security Agents page sketches
+        run: |
+          set -e
+          for dir in /tmp/rsa-sketches/*/; do
+            id="$(basename "$dir")"
+            echo "::group::Compiling $id"
+            arduino-cli compile --fqbn arduino:avr:uno --warnings none \
+              --output-dir "/tmp/rsa-build/$id" "$dir"
+            echo "::endgroup::"
+          done
 
       - name: Commit hex (and regenerated sketches) if changed
         run: |
