@@ -7,7 +7,8 @@
 -- (that also removes its lessons and any progress — only do it before go-live).
 --
 -- Free (price 0) and published on insert, so Totofest kids (and anyone) can open
--- it straight away. Every lesson is a free preview, so no enrolment is needed.
+-- it straight away. Lessons require a free sign-in to open (is_preview = false),
+-- matching the other free courses: the overview is public, attempting needs sign-in.
 -- The 3D wiring guide lives at robot-security-agents.html (deep links #guard,
 -- #lock, #signals, #askfirst, #spy); older makers can rebuild each circuit in
 -- the Circuit Lab simulator at circuit-lab/.
@@ -85,7 +86,7 @@ A pin table has one row per wire. For example:
 
 Ready? Head to Mission A.$b$,
    $q$[{"q":"When should you plug the Arduino into the laptop?","options":["First, before any wiring","After the whole circuit is built","It doesn't matter"],"answer":1},{"q":"On the breadboard, the red rail carries…","options":["Ground (GND)","Power (+5V)","The signal"],"answer":1},{"q":"Why put a 220Ω resistor with each LED?","options":["To make it brighter","So it doesn't burn out","To change its colour"],"answer":1}]$q$::jsonb,
-   true),
+   false),
 
   (2, 'Mission A · Security', 'Guard the Treasure — a motion alarm',
    $b$## The idea: detect, then warn
@@ -158,7 +159,7 @@ void loop() {
 
 Wave your hand past the sensor. Flash and beep? You've built a working alarm. **Challenge:** change `1200` to a different number to retune the alarm sound, or make it flash 10 times instead of 5.$b$,
    $q$[{"q":"What does the PIR OUT pin do when it sees movement?","options":["It goes HIGH","It cuts the power","Nothing"],"answer":0},{"q":"Why wait 30–60 seconds after powering the PIR?","options":["To charge the LED","To let the sensor settle so it stops false alarms","To save battery"],"answer":1},{"q":"A motion alarm is an example of a system that…","options":["Detects something, then reacts","Only looks pretty","Stores your photos"],"answer":0}]$q$::jsonb,
-   true),
+   false),
 
   (3, 'Mission B · Passwords', 'Crack the Code — a password lock',
    $b$## The idea: a secret only the right person knows
@@ -285,7 +286,7 @@ void loop() {
 
 A 3-button code has only a few combinations — easy to guess. Real passwords are long and mixed so they're hard to guess. **Challenge:** make `CODE_LEN` 4 or 5 for a stronger code.$b$,
    $q$[{"q":"What makes the secret code in this lock?","options":["The colour of the buttons","The order the buttons are pressed","How hard you press"],"answer":1},{"q":"Why do real passwords need to be long and mixed?","options":["To look nice","So they're hard to guess","To use more battery"],"answer":1},{"q":"The buttons use INPUT_PULLUP, which means…","options":["They need a resistor each","No extra resistor is needed","They must connect to 5V"],"answer":1}]$q$::jsonb,
-   true),
+   false),
 
   (4, 'Mission C · Encryption', 'Secret Signals — a Morse-code key',
    $b$## The idea: hide a message in a code
@@ -354,7 +355,7 @@ void loop() {
 
 Open the **Serial Monitor** and tap out `.... ..` — that's "HI" in Morse. **Challenge:** change `300` to make the dot/dash cut-off faster or slower to match your tapping speed.$b$,
    $q$[{"q":"What does encryption do to a message?","options":["Makes it louder","Turns it into a code only the right person can read","Deletes it"],"answer":1},{"q":"In this Morse key, a long press makes a…","options":["Dot","Dash","Space"],"answer":1},{"q":"What number decides whether a press counts as a dot or a dash?","options":["800","300","9600"],"answer":1}]$q$::jsonb,
-   true),
+   false),
 
   (5, 'Mission D · Privacy', 'Ask First Robot — a consent camera',
    $b$## The idea: always ask first
@@ -434,7 +435,7 @@ void loop() {
 
 Why should a robot — or an app — ask before taking your photo? Because it's *your* face, and your choice. That's what privacy means. **Challenge:** make the NO button also flash the red LED once, to show the photo was cancelled.$b$,
    $q$[{"q":"When does the Ask First Robot flash its 'camera'?","options":["Whenever it wants","Only after someone presses YES","Never"],"answer":1},{"q":"What is 'consent'?","options":["Taking a photo quickly","Getting a yes before doing something to someone","A kind of battery"],"answer":1},{"q":"The REPORT button is there so you can…","options":["Delete the Arduino","Tell a grown-up","Turn up the volume"],"answer":1}]$q$::jsonb,
-   true),
+   false),
 
   (6, 'Mission E · Data', 'Spy Counter — a people counter',
    $b$## The idea: collect only what you need
@@ -510,6 +511,6 @@ This counter knows *how many* people passed, but not *who* — that's privacy-fr
 
 Five robots built. You now know how alarms detect, how passwords protect, how codes hide messages, why consent matters, and how to collect data without spying. Take these ideas everywhere — that's what a real security agent does.$b$,
    $q$[{"q":"What does the Spy Counter store about each person?","options":["Their photo","Just a count — a number","Their name"],"answer":1},{"q":"Good data collection gathers…","options":["As much as possible","Only the smallest amount needed","Nothing ever"],"answer":1},{"q":"The HC-SR04 measures distance by…","options":["Taking a picture","Sending a sound pulse and timing the echo","Using GPS"],"answer":1}]$q$::jsonb,
-   true)
+   false)
 
 ) as v(position, section, title, body, quiz, is_preview);
