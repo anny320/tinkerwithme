@@ -348,6 +348,15 @@
           <text x="360" y="300" fill="#8a7d84" font-size="8" font-family="monospace" text-anchor="middle">DC MOTOR</text>
         </g>
 
+        <!-- 4x4 keypad (keys injected by initKeypad) -->
+        <g id="keypad">
+          <rect x="52" y="198" width="150" height="126" rx="8" fill="#1b1b1b" stroke="#444"/>
+          <rect x="60" y="205" width="134" height="20" rx="3" fill="#0b2e1a"/>
+          <text id="kpDisplay" x="127" y="219" fill="#6ee7a0" font-size="11" font-family="monospace" text-anchor="middle">enter PIN</text>
+          <g id="kpKeys"></g>
+          <text x="127" y="334" fill="#8a7d84" font-size="8" font-family="monospace" text-anchor="middle">4×4 KEYPAD</text>
+        </g>
+
         <!-- OLED -->
         <g id="oledWrap">
           <rect x="52" y="214" width="150" height="86" rx="6" fill="#111"/>
@@ -458,7 +467,7 @@ const BOARD = 'arduino:avr:uno';
 
 /* ── State ── */
 let current=LESSONS[0], params={}, io={}, running=true, startTime=performance.now(), mode='guided', cm5=null, editorDirty=false, engine='sim';
-const ALL_COMPONENTS=['ledBoard','ledRed','ledYellow','ledGreen','wireRed','wireYellow','wireGreen','rgbLed','servo','buzzer','pot','button','dice','ldr','pir','ultrasonic','dht','l298n','motorA','robotFloor','robot','obstacle','oledWrap'];
+const ALL_COMPONENTS=['ledBoard','ledRed','ledYellow','ledGreen','wireRed','wireYellow','wireGreen','rgbLed','servo','buzzer','pot','button','dice','ldr','pir','ultrasonic','dht','l298n','motorA','robotFloor','robot','obstacle','keypad','oledWrap'];
 
 const $=s=>document.querySelector(s);
 const codeEl=$('#code'), paramsEl=$('#params'), inputsWrap=$('#inputsWrap'), blurbEl=$('#blurb'), serialEl=$('#serial'), statusEl=$('#status');
@@ -475,6 +484,8 @@ function selectLesson(id){
   for(const k in (current.inputs||{})) io[k]=current.inputs[k].value;
   diceAnim.rolling=false; diceAnim.shown=1; motorAngle={A:0,B:0};
   if(current.components.includes('robot')) resetRobot();
+  if(current.components.includes('keypad')) keypadReset();
+  peopleState={inFront:false,count:0};
   curBtnKey=Object.keys(current.inputs||{}).find(k=>current.inputs[k].type==='button')||null;
   startTime=performance.now(); editorDirty=false;
   document.querySelectorAll('.lesson-btn').forEach(b=>b.classList.toggle('active',b.dataset.id===id));
@@ -775,6 +786,43 @@ function robotStep(l,r,dtMs){ const dt=Math.min(dtMs||16,50)/1000, SPD=80, TURN=
   robotState.y=Math.max(ROBOT_FLOOR.y+m,Math.min(ROBOT_FLOOR.y+ROBOT_FLOOR.h-m,robotState.y)); renderRobot(); }
 function setObstacle(d){ const o=$('#obstacleWall'); if(!o) return; const x=ROBOT_FLOOR.x+60+(Math.min(120,Math.max(5,d||0))/120)*(ROBOT_FLOOR.w-80); o.setAttribute('x',x.toFixed(1)); }
 
+/* ── Password lock: 4x4 keypad + PIN state ── */
+const KP_KEYS=[['1','2','3','A'],['4','5','6','B'],['7','8','9','C'],['*','0','#','D']];
+let lock={entered:'',unlocked:false,wrong:0};
+function keypadReset(){ lock={entered:'',unlocked:false,wrong:0}; updateKpDisplay(); }
+function updateKpDisplay(){ const d=$('#kpDisplay'); if(!d) return;
+  d.textContent = lock.unlocked?'UNLOCKED ✓' : lock.wrong?'WRONG ✗' : (lock.entered?'•'.repeat(lock.entered.length):'enter PIN'); }
+function beep(freq,ms){ setTone(freq); setBuzzerActive(true); setTimeout(()=>{ setTone(0); setBuzzerActive(false); }, ms); }
+function submitPin(){ const secret=String((current.params&&current.params.pin&&params.pin)||'');
+  if(lock.entered===secret && secret){ lock.unlocked=true; lock.wrong=0; beep(1046,260); }
+  else { lock.wrong=1; lock.entered=''; beep(180,260); setTimeout(()=>{ lock.wrong=0; updateKpDisplay(); },700); }
+  updateKpDisplay(); }
+function keypadPress(k){
+  if(lock.unlocked){ if(k==='*') keypadReset(); return; }
+  if(k==='*'){ lock.entered=''; lock.wrong=0; }
+  else if(k==='#'){ submitPin(); return; }
+  else { lock.entered+=k; const n=String(params.pin||'').length; if(n && lock.entered.length>=n){ submitPin(); return; } }
+  updateKpDisplay();
+}
+function initKeypad(){ const g=$('#kpKeys'); if(!g||g._done) return; g._done=true;
+  const ns='http://www.w3.org/2000/svg', x0=60,y0=232,w=33,h=20,gx=2,gy=2;
+  KP_KEYS.forEach((row,r)=>row.forEach((k,c)=>{
+    const kx=x0+c*(w+gx), ky=y0+r*(h+gy);
+    const rect=document.createElementNS(ns,'rect');
+    rect.setAttribute('x',kx); rect.setAttribute('y',ky); rect.setAttribute('width',w); rect.setAttribute('height',h);
+    rect.setAttribute('rx',4); rect.setAttribute('fill','#2a2a2a'); rect.setAttribute('stroke','#555'); rect.style.cursor='pointer';
+    rect.addEventListener('pointerdown',e=>{ e.preventDefault(); rect.setAttribute('fill','#444'); setTimeout(()=>rect.setAttribute('fill','#2a2a2a'),120); keypadPress(k); });
+    const t=document.createElementNS(ns,'text');
+    t.setAttribute('x',kx+w/2); t.setAttribute('y',ky+h/2+4); t.setAttribute('text-anchor','middle');
+    t.setAttribute('fill','#eee'); t.setAttribute('font-size','11'); t.setAttribute('font-family','monospace'); t.setAttribute('pointer-events','none');
+    t.textContent=k;
+    g.appendChild(rect); g.appendChild(t);
+  }));
+}
+
+/* ── People counter state ── */
+let peopleState={inFront:false,count:0};
+
 /* Momentary push button (scene + panel share it) */
 let curBtnKey=null;
 function pressDown(key){ io[key]=1; const c=$('#pushCap'); if(c) c.setAttribute('transform','translate(0,3)'); if(current.press) current.press(key); }
@@ -974,6 +1022,7 @@ $('#exLink').onclick=()=>{ copyText(shareURL()); setExNote('✓ Link copied — 
 /* ── Go ── */
 initKnob();
 initPush();
+initKeypad();
 const _h=(location.hash||'').replace('#','');
 selectLesson(LESSONS.some(l=>l.id===_h) ? _h : 'blink');
 $('#backendHint').innerHTML = COMPILE_ENDPOINT ? '' : 'Press ▶ Compile &amp; Run to run this lesson\'s pre-compiled code in your browser. Edit it, then ⤴ Export to build it on a real Arduino.';

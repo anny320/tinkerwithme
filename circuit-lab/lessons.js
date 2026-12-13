@@ -9,6 +9,19 @@
    ─────────────────────────────────────────────────────────────── */
 const kw=t=>({t:'kw',v:t}), fn=t=>({t:'fn',v:t}), cm=t=>({t:'cm',v:t}), str=t=>({t:'str',v:t}), txt=t=>({t:'txt',v:t}), P=key=>({t:'param',key});
 
+/* Morse timeline helper (used by the Morse lesson's step()). */
+const MORSE={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..','0':'-----','1':'.----','2':'..---','3':'...--','4':'....-','5':'.....','6':'-....','7':'--...','8':'---..','9':'----.'};
+function morseSegments(msg){
+  const segs=[]; msg=String(msg||'').toUpperCase();
+  for(let i=0;i<msg.length;i++){ const ch=msg[i];
+    if(ch===' '){ segs.push({on:false,units:7}); continue; }
+    const m=MORSE[ch]; if(!m) continue;
+    for(let j=0;j<m.length;j++){ segs.push({on:true,units:m[j]==='.'?1:3}); segs.push({on:false,units:1}); }
+    segs.push({on:false,units:2});   // letter gap → 3 total after the trailing intra gap
+  }
+  return segs.length?segs:[{on:false,units:1}];
+}
+
 const LESSONS = [
   /* 1 ─ BLINK ─────────────────────────────── */
   { id:'blink', name:'Blink an LED', components:['ledBoard','ledRed','wireRed'],
@@ -328,6 +341,149 @@ void loop() {
     avr:{ supported:false },
     step(p,t,io){ const d=io.distance, close=d<p.stopAt;
       return {robot: close?{left:0.9,right:-0.9}:{left:1,right:1}, obstacle:d, serial: close?('wall '+d+'cm — turning!'):('clear ('+d+'cm) — forward')}; } },
+
+  /* ── SECURITY: PASSWORD LOCK (keypad) ──────── */
+  { id:'lock', name:'Password lock', components:['keypad','servo','buzzer'],
+    blurb:'<b>Security agent: a keypad lock.</b> Tap the PIN on the keypad. Right code → the servo deadbolt opens and it beeps; wrong code → it buzzes and clears. Change the secret PIN below. (<code>*</code> clears, <code>#</code> submits.)',
+    params:{ pin:{label:'Secret PIN', type:'text', value:'1234'} },
+    code:p=>[ txt(
+`#include <Keypad.h>
+#include <Servo.h>
+
+const byte ROWS = 4, COLS = 4;
+char keys[ROWS][COLS] = {
+  {'1','2','3','A'},
+  {'4','5','6','B'},
+  {'7','8','9','C'},
+  {'*','0','#','D'}
+};
+byte rowPins[ROWS] = {9, 8, 7, 6};
+byte colPins[COLS] = {5, 4, 3, 2};
+Keypad pad = Keypad(makeKeymap(keys), rowPins, colPins, ROWS, COLS);
+Servo lock;
+String entered = "";
+String secret = "`), P('pin'), txt(`";
+
+void setup() {
+  lock.attach(10);
+  lock.write(5);          // locked
+}
+
+void loop() {
+  char k = pad.getKey();
+  if (!k) return;
+  if (k == '#') {
+    if (entered == secret) lock.write(92);   // unlock!
+    entered = "";
+  } else if (k == '*') {
+    entered = "";
+  } else {
+    entered += k;
+  }
+}`) ],
+    avr:{ supported:false },
+    step(p,t,io){ return { servo: (typeof lock!=='undefined'&&lock.unlocked)?92:4,
+      serial: (typeof lock==='undefined')?'' : lock.unlocked?'UNLOCKED ✓ — door open'
+        : lock.wrong?'✗ wrong PIN — try again' : ('PIN: '+'•'.repeat(lock.entered.length)+'  (press #)') }; } },
+
+  /* ── SECURITY: MORSE CODE ──────────────────── */
+  { id:'morse', name:'Morse code', components:['ledBoard','ledRed','buzzer'],
+    blurb:'<b>Security agent: secret signals.</b> Blinks and beeps your message in Morse code — dots and dashes. Type a short word (letters/numbers) and set the speed. The same code flashes on a real LED + buzzer.',
+    params:{ message:{label:'Message', type:'text', value:'SOS'}, unit:{label:'Dot length (ms)', min:120, max:500, step:20, value:250} },
+    code:p=>[ txt(
+`int LED = 13, BUZZER = 8;
+const char* MSG = "`), P('message'), txt(`";
+int UNIT = `), P('unit'), txt(`;   // dot length (ms)
+
+const char* morse(char c) {
+  switch (c) {
+    case 'A': return ".-";    case 'B': return "-...";  case 'C': return "-.-.";
+    case 'D': return "-..";   case 'E': return ".";     case 'F': return "..-.";
+    case 'G': return "--.";   case 'H': return "....";  case 'I': return "..";
+    case 'J': return ".---";  case 'K': return "-.-";   case 'L': return ".-..";
+    case 'M': return "--";    case 'N': return "-.";    case 'O': return "---";
+    case 'P': return ".--.";  case 'Q': return "--.-";  case 'R': return ".-.";
+    case 'S': return "...";   case 'T': return "-";     case 'U': return "..-";
+    case 'V': return "...-";  case 'W': return ".--";   case 'X': return "-..-";
+    case 'Y': return "-.--";  case 'Z': return "--..";
+    case '0': return "-----"; case '1': return ".----"; case '2': return "..---";
+    case '3': return "...--"; case '4': return "....-"; case '5': return ".....";
+    case '6': return "-...."; case '7': return "--..."; case '8': return "---..";
+    case '9': return "----.";
+  }
+  return "";
+}
+
+void mark(int units) {
+  digitalWrite(LED, HIGH); tone(BUZZER, 600);
+  delay(UNIT * units);
+  digitalWrite(LED, LOW); noTone(BUZZER);
+}
+
+void setup() { pinMode(LED, OUTPUT); pinMode(BUZZER, OUTPUT); }
+
+void loop() {
+  for (int i = 0; MSG[i]; i++) {
+    char c = toupper(MSG[i]);
+    if (c == ' ') { delay(UNIT * 7); continue; }
+    const char* m = morse(c);
+    for (int j = 0; m[j]; j++) { mark(m[j] == '.' ? 1 : 3); delay(UNIT); }
+    delay(UNIT * 2);
+  }
+  delay(UNIT * 7);
+}`) ],
+    avr:{ leds:[{pin:13,targets:['ledBoard','ledRed']}], tone:{pin:8,target:'buzzer'} },
+    step(p,t,io){ const segs=morseSegments(p.message); let total=0; for(const s of segs) total+=s.units; total=total||1;
+      let u=(t/p.unit)%total, acc=0, on=false;
+      for(const s of segs){ if(u<acc+s.units){ on=s.on; break; } acc+=s.units; }
+      return {leds:{ledBoard:on?1:0,ledRed:on?1:0}, tone:on?600:0, serial:'Morse: '+String(p.message||'').toUpperCase()}; } },
+
+  /* ── SECURITY: PEOPLE COUNTER (ultrasonic) ── */
+  { id:'counter', name:'People counter', components:['ultrasonic','oledWrap'],
+    blurb:'<b>Security agent: count who passes.</b> Each time someone crosses the ultrasonic beam, the count goes up and shows on the OLED. Drag the object past the sensor to count it.',
+    inputs:{ distance:{type:'slider', label:'Object distance (cm)', min:5, max:200, step:1, value:150} },
+    params:{ threshold:{label:'Trip distance (cm)', min:10, max:120, step:5, value:40} },
+    code:p=>[ txt(
+`#include <Wire.h>
+#include <Adafruit_SSD1306.h>
+Adafruit_SSD1306 display(128, 64, &Wire);
+
+int trigPin = 9, echoPin = 10;
+int count = 0;
+bool inFront = false;
+
+int readDistance() {
+  digitalWrite(trigPin, LOW);  delayMicroseconds(2);
+  digitalWrite(trigPin, HIGH); delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+  return pulseIn(echoPin, HIGH) / 58;
+}
+
+void setup() {
+  pinMode(trigPin, OUTPUT); pinMode(echoPin, INPUT);
+  display.begin(SSD1306_SWITCHCAPVCC, 0x3C);
+  display.setTextColor(SSD1306_WHITE);
+}
+
+void loop() {
+  int cm = readDistance();
+  if (cm < `), P('threshold'), txt(` && !inFront) { inFront = true; count++; }
+  if (cm >= `), P('threshold'), txt(`) inFront = false;
+  display.clearDisplay();
+  display.setCursor(0, 0);
+  display.setTextSize(1); display.println("People:");
+  display.setTextSize(3); display.println(count);
+  display.display();
+  delay(80);
+}`) ],
+    avr:{ supported:false },
+    step(p,t,io){ const d=io.distance||999;
+      if(typeof peopleState!=='undefined'){
+        if(d<p.threshold && !peopleState.inFront){ peopleState.inFront=true; peopleState.count++; }
+        if(d>=p.threshold) peopleState.inFront=false;
+      }
+      const c=(typeof peopleState!=='undefined')?peopleState.count:0;
+      return {oled:{lines:['People:','  '+c]}, serial:d+' cm · counted '+c}; } },
 
   { id:'oled', name:'OLED screen', components:['oledWrap'],
     blurb:'<b>On-screen graphics.</b> Draws text + a counting number on a tiny OLED. The same Adafruit_GFX code runs on a real SSD1306 wired to your Uno R3.',

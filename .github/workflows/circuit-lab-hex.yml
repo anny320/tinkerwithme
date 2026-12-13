@@ -37,7 +37,7 @@ jobs:
       - run: |
           arduino-cli core update-index
           arduino-cli core install arduino:avr
-          arduino-cli lib install Servo "Adafruit GFX Library" "Adafruit SSD1306" "Adafruit BusIO" "DHT sensor library" "Adafruit Unified Sensor"
+          arduino-cli lib install Servo Keypad "Adafruit GFX Library" "Adafruit SSD1306" "Adafruit BusIO" "DHT sensor library" "Adafruit Unified Sensor"
 
       - name: Compile-check every lesson sketch; keep hex for avr8js lessons
         run: |
