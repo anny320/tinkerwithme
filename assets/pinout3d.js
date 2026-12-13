@@ -485,6 +485,48 @@ window.Pinout3D = (function () {
         'Close the Arduino Serial Monitor before connecting Chrome — only one program can hold the USB port.',
         'The robot is just the L298N, two motors and a battery; the AI lives on the laptop.'] },
 
+    /* ar17 — Mini smart city: 6 LEDs + LDR + HC-SR04 + parallel LCD + contrast knob */
+    ar17: { name:'Mini smart city', idea:'6 LEDs + sensors + LCD · Systems',
+      view:{ x:0.2, z:-5.7, zoom:1.75 },
+      parts:['6 LEDs + 220Ω each','Light sensor (LDR) + 10kΩ','HC-SR04 ultrasonic','16×2 LCD','Contrast knob'],
+      comps:[
+        {id:'tR',type:'led',x:-3.0,color:'#ff2a2a',label:'Traffic red'},
+        {id:'tY',type:'led',x:-2.3,color:'#ffd21e',label:'Traffic yellow'},
+        {id:'tG',type:'led',x:-1.6,color:'#49d04a',label:'Traffic green'},
+        {id:'st',type:'led',x:-0.6,color:'#fff6cc',label:'Street light'},
+        {id:'pF',type:'led',x:0.4,color:'#49d04a',label:'Parking free'},
+        {id:'pU',type:'led',x:1.1,color:'#ff2a2a',label:'Parking full'},
+        {id:'ldr',type:'ldr',x:2.2,label:'Light sensor'},
+        {id:'us',type:'hcsr04',x:-1.8,z:-7.3,table:1,label:'Ultrasonic sensor'},
+        {id:'lcd',type:'lcd',mode:'parallel',line1:'SMART CITY',line2:'Parking: FREE',x:2.2,z:-7.4,table:1,label:'LCD screen'},
+        {id:'pot',type:'pot',x:4.4,z:-6.5,table:1,label:'Contrast knob'} ],
+      wires:[
+        ['t:tR.+','p:D13','red',1],['t:tR.-','r:gnd','black'],
+        ['t:tY.+','p:D12','yellow',1],['t:tY.-','r:gnd','black'],
+        ['t:tG.+','p:D11','green',1],['t:tG.-','r:gnd','black'],
+        ['t:st.+','p:D10','orange',1],['t:st.-','r:gnd','black'],
+        ['t:pF.+','p:D7','teal',1],['t:pF.-','r:gnd','black'],
+        ['t:pU.+','p:D6','pink',1],['t:pU.-','r:gnd','black'],
+        ['t:ldr.a','r:5v','red'],['t:ldr.b','p:A0','purple'],['t:ldr.b','r:gnd','black','10kΩ'],
+        ['t:us.VCC','r:5v','red'],['t:us.TRIG','p:D9','yellow'],['t:us.ECHO','p:D8','green'],['t:us.GND','r:gnd','black'],
+        ['t:lcd.V','r:5v','red'],['t:lcd.G','r:gnd','black'],
+        ['t:lcd.RS','p:D2','blue'],['t:lcd.EN','p:D3','cyan'],
+        ['t:lcd.D4','p:D4','teal'],['t:lcd.D5','p:D5','green'],['t:lcd.D6','p:A1','orange'],['t:lcd.D7','p:A2','purple'],
+        ['t:pot.L','r:5v','red'],['t:pot.R','r:gnd','black'],['t:pot.W','t:lcd.VO','brown'] ],
+      rows:[
+        ['Traffic red / yellow / green','D13 / D12 / D11','red','Each LED via a 220Ω to GND'],
+        ['Street light LED','D10','orange','Comes on when the LDR reads dark'],
+        ['Parking LEDs free / full','D7 / D6','teal','Show if a space is open'],
+        ['LDR divider','A0','purple','With a 10kΩ to GND — reads brightness'],
+        ['HC-SR04 Trig / Echo','D9 / D8','yellow','Senses a car at the barrier'],
+        ['LCD RS / EN','D2 / D3','blue','Control lines'],
+        ['LCD D4 / D5 / D6 / D7','D4 / D5 / A1 / A2','teal','The 4 data lines'],
+        ['LCD VCC / GND','5V / GND','red','Screen power'],
+        ['Contrast knob wiper','LCD VO','brown','Turn it until the text appears'] ],
+      tips:['A model city runs many things at once: traffic lights cycling, a street light that reacts to the LDR, and parking LEDs.',
+        'This LCD is wired the parallel way — RS and EN are control, D4–D7 carry the characters; the knob sets contrast.',
+        'So many wires share the GND rail — add them one at a time and tick each off the table below.'] },
+
     /* ---- PREMIUM: Robot Arm & Claw, session 1 (assets/wiring/robot-arm-claw-1.svg) ---- */
     'robot-arm-claw-1': { name:'Robot Arm & Claw — build & wire', idea:'3 servos + joystick · external power',
       view:{ x:2.4, z:-5.9, zoom:1.55 },
@@ -756,17 +798,24 @@ window.Pinout3D = (function () {
     for (var i = 0; i < xs.length; i++) { var l = box(0.05, 0.14, 0.05, lm); l.position.set(xs[i], 0.07, 0.52); g.add(l); }
     return { g: g, t: { S: V(-0.3, 0, 0.52), V: V(0, 0, 0.52), G: V(0.3, 0, 0.52), COM: V(-0.75, 0.42, -0.3), NO: V(-0.15, 0.42, -0.5) } };
   }
-  function cLCD() { // 16x2 LCD on an I2C backpack
+  function cLCD(c) { // 16x2 character LCD — default I2C backpack, or a parallel header when c.mode==='parallel'
+    c = c || {};
     var g = new THREE.Group();
     var board = box(2.8, 0.12, 1.15, M('#163e8c')); board.position.y = 0.5; g.add(board);
-    var c = document.createElement('canvas'); c.width = 512; c.height = 200; var x = c.getContext('2d');
+    var cv = document.createElement('canvas'); cv.width = 512; cv.height = 200; var x = cv.getContext('2d');
     x.fillStyle = '#1b8f6a'; x.fillRect(0, 0, 512, 200); x.fillStyle = '#eafff6'; x.font = '700 48px monospace';
-    x.fillText('Temp 24.0 C', 24, 80); x.fillText('Humidity 55%', 24, 150);
-    var screenM = new THREE.MeshStandardMaterial({ map: ctex(c), emissive: '#1b8f6a', emissiveMap: ctex(c), emissiveIntensity: .5 });
+    x.fillText(c.line1 || 'Temp 24.0 C', 24, 80); x.fillText(c.line2 || 'Humidity 55%', 24, 150);
+    var screenM = new THREE.MeshStandardMaterial({ map: ctex(cv), emissive: '#1b8f6a', emissiveMap: ctex(cv), emissiveIntensity: .5 });
     var bez = M('#0c2d5c');
     var screen = mesh(new THREE.BoxGeometry(2.4, 0.14, 0.82), [bez, bez, screenM, bez, bez, bez]); screen.position.set(0, 0.58, 0.02); g.add(screen);
-    var lm = legM(), xs = [-0.33, -0.11, 0.11, 0.33];
-    for (var i = 0; i < xs.length; i++) { var l = box(0.05, 0.16, 0.05, lm); l.position.set(xs[i], 0.1, -0.5); g.add(l); }
+    var lm = legM();
+    if (c.mode === 'parallel') { // 16-pin header: VSS VDD VO RS RW EN D0..D3 D4..D7 A K
+      var names = ['G', 'V', 'VO', 'RS', 'RW', 'EN', 'd0', 'd1', 'd2', 'd3', 'D4', 'D5', 'D6', 'D7', 'A', 'K'], t = {};
+      for (var i = 0; i < 16; i++) { var px = -1.3 + i * 0.1733; var l = box(0.045, 0.16, 0.045, lm); l.position.set(px, 0.1, -0.5); g.add(l); t[names[i]] = V(px, 0, -0.5); }
+      return { g: g, t: t };
+    }
+    var xs = [-0.33, -0.11, 0.11, 0.33];
+    for (var j = 0; j < xs.length; j++) { var l2 = box(0.05, 0.16, 0.05, lm); l2.position.set(xs[j], 0.1, -0.5); g.add(l2); }
     return { g: g, t: { G: V(-0.33, 0, -0.5), V: V(-0.11, 0, -0.5), SDA: V(0.11, 0, -0.5), SCL: V(0.33, 0, -0.5) } };
   }
   function cLaptop() {
