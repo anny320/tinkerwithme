@@ -9,3 +9,4 @@ button
 nightlight
 motion
 motor
+morse
