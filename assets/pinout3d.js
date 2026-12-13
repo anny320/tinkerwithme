@@ -242,7 +242,119 @@ window.Pinout3D = (function () {
         ['Battery −','Arduino GND (blue rail)','black','Common ground — this link is essential'] ],
       tips:['Servos pull too much current for the Arduino’s 5V. Power them from 4×AA (5–6V), never the USB 5V.',
         'Join the battery − to the Arduino GND so they share a ground, or the servos jitter.',
-        'A 1000µF capacitor across the battery rails smooths the current spikes when the servos move.'] }
+        'A 1000µF capacitor across the battery rails smooths the current spikes when the servos move.'] },
+
+    ar16: { name:'Line-following robot', idea:'2 IR sensors + L298N + 2 motors',
+      view:{ x:2.6, z:-8.4, zoom:1.75 },
+      parts:['2 × IR line sensor','L298N motor driver','2 × DC gear motor + wheel','4×AA battery pack'],
+      comps:[
+        {id:'l',type:'l298n',x:3.0,z:-7.6,table:1,label:'L298N driver'},
+        {id:'ml',type:'motor',x:0.9,z:-9.3,table:1,color:'#f2c200',label:'Left motor'},
+        {id:'mr',type:'motor',x:5.2,z:-9.3,table:1,rot:Math.PI,color:'#f2c200',label:'Right motor'},
+        {id:'bat',type:'battery',x:6.6,z:-6.6,table:1,rot:-0.5,label:'4×AA battery'},
+        {id:'irL',type:'ir',x:1.4,z:-10.9,table:1,label:'Left IR sensor'},
+        {id:'irR',type:'ir',x:4.6,z:-10.9,table:1,label:'Right IR sensor'} ],
+      wires:[
+        ['t:l.ENA','p:D5','orange'],['t:l.IN1','p:D8','yellow'],['t:l.IN2','p:D9','green'],
+        ['t:l.IN3','p:D10','blue'],['t:l.IN4','p:D11','purple'],['t:l.ENB','p:D6','pink'],
+        ['t:l.GND','r:gnd','black'],
+        ['t:bat.+','t:l.V12','red'],['t:bat.-','t:l.GND','black'],
+        ['t:l.OUT1','t:ml.+','red'],['t:l.OUT2','t:ml.-','black'],
+        ['t:l.OUT3','t:mr.+','red'],['t:l.OUT4','t:mr.-','black'],
+        ['t:irL.OUT','p:D2','teal'],['t:irL.VCC','r:5v','red'],['t:irL.GND','r:gnd','black'],
+        ['t:irR.OUT','p:D3','cyan'],['t:irR.VCC','r:5v','red'],['t:irR.GND','r:gnd','black'] ],
+      rows:[
+        ['Left IR sensor OUT','D2','teal','LOW when it sees the black line'],
+        ['Right IR sensor OUT','D3','cyan','LOW when it sees the black line'],
+        ['Both IR VCC','5V (red rail)','red','Sensor power'],
+        ['Both IR GND','GND (blue rail)','black',''],
+        ['L298N ENA','D5','orange','Left motor speed (PWM)'],
+        ['L298N IN1','D8','yellow','Left motor direction'],
+        ['L298N IN2','D9','green','Left motor direction'],
+        ['L298N IN3','D10','blue','Right motor direction'],
+        ['L298N IN4','D11','purple','Right motor direction'],
+        ['L298N ENB','D6','pink','Right motor speed (PWM)'],
+        ['L298N GND','GND (blue rail)','black','Shared ground with the Arduino — essential'],
+        ['L298N +12V','Battery +','red','Motor power from the battery, not the Arduino'],
+        ['L298N GND','Battery −','black',''],
+        ['Left motor','L298N OUT1 / OUT2','red','Drives the left wheel'],
+        ['Right motor','L298N OUT3 / OUT4','red','Drives the right wheel'] ],
+      tips:['Most IR modules read LOW on black. Run the Serial test step first and set LINE_DETECTED to match yours.',
+        'Motors get their own battery (4×AA or more) into the L298N — never run them from the Arduino 5V.',
+        'Join the L298N GND to the Arduino GND so they share a ground, or the motors and sensors misbehave.'] },
+
+    ar18: { name:'Obstacle-avoiding robot', idea:'Ultrasonic on a servo + L298N + 2 motors',
+      view:{ x:2.6, z:-9.0, zoom:1.85 },
+      parts:['HC-SR04 ultrasonic sensor','SG90 servo (scanning head)','L298N motor driver','2 × DC gear motor + wheel','4×AA battery pack'],
+      comps:[
+        {id:'l',type:'l298n',x:3.0,z:-7.6,table:1,label:'L298N driver'},
+        {id:'ml',type:'motor',x:0.9,z:-9.3,table:1,color:'#f2c200',label:'Left motor'},
+        {id:'mr',type:'motor',x:5.2,z:-9.3,table:1,rot:Math.PI,color:'#f2c200',label:'Right motor'},
+        {id:'bat',type:'battery',x:6.6,z:-6.6,table:1,rot:-0.5,label:'4×AA battery'},
+        {id:'srv',type:'servo',x:1.8,z:-10.6,table:1,label:'Scan servo'},
+        {id:'us',type:'hcsr04',x:3.4,z:-11.0,table:1,label:'Ultrasonic (on the servo)'} ],
+      wires:[
+        ['t:l.ENA','p:D5','orange'],['t:l.IN1','p:D8','yellow'],['t:l.IN2','p:D9','green'],
+        ['t:l.IN3','p:D10','blue'],['t:l.IN4','p:D11','purple'],['t:l.ENB','p:D6','pink'],
+        ['t:l.GND','r:gnd','black'],
+        ['t:bat.+','t:l.V12','red'],['t:bat.-','t:l.GND','black'],
+        ['t:l.OUT1','t:ml.+','red'],['t:l.OUT2','t:ml.-','black'],
+        ['t:l.OUT3','t:mr.+','red'],['t:l.OUT4','t:mr.-','black'],
+        ['t:srv.SIG','p:D3','cyan'],['t:srv.V','r:5v','red'],['t:srv.G','r:gnd','black'],
+        ['t:us.VCC','r:5v','red'],['t:us.TRIG','p:D12','teal'],['t:us.ECHO','p:D13','brown'],['t:us.GND','r:gnd','black'] ],
+      rows:[
+        ['HC-SR04 VCC','5V (red rail)','red','Sensor power'],
+        ['HC-SR04 TRIG','D12','teal','Sends the ultrasonic ping'],
+        ['HC-SR04 ECHO','D13','brown','Hears the echo back'],
+        ['HC-SR04 GND','GND (blue rail)','black',''],
+        ['Servo signal','D3','cyan','Sweeps the sensor head left/right'],
+        ['Servo +','5V (red rail)','red','One small servo can run from the Arduino 5V'],
+        ['Servo −','GND (blue rail)','black',''],
+        ['L298N ENA','D5','orange','Left motor speed (PWM)'],
+        ['L298N IN1','D8','yellow','Left motor direction'],
+        ['L298N IN2','D9','green','Left motor direction'],
+        ['L298N IN3','D10','blue','Right motor direction'],
+        ['L298N IN4','D11','purple','Right motor direction'],
+        ['L298N ENB','D6','pink','Right motor speed (PWM)'],
+        ['L298N GND','GND (blue rail)','black','Shared ground — essential'],
+        ['L298N +12V','Battery +','red','Motor power from the battery'],
+        ['Left motor','L298N OUT1 / OUT2','red','Drives the left wheel'],
+        ['Right motor','L298N OUT3 / OUT4','red','Drives the right wheel'] ],
+      tips:['The servo sweeps the ultrasonic sensor left and right so the robot can pick the clearest way.',
+        'Motors get their own battery into the L298N; the small scan servo can share the Arduino 5V.',
+        'Join the L298N GND to the Arduino GND so everything shares one ground.'] },
+
+    ar20: { name:'Voice- / gesture-controlled robot', idea:'Laptop over USB + L298N + 2 motors',
+      view:{ x:2.4, z:-8.0, zoom:1.7 },
+      parts:['L298N motor driver','2 × DC gear motor + wheel','4×AA battery pack','Laptop running Teachable Machine'],
+      comps:[
+        {id:'l',type:'l298n',x:3.0,z:-7.6,table:1,label:'L298N driver'},
+        {id:'ml',type:'motor',x:0.9,z:-9.3,table:1,color:'#f2c200',label:'Left motor'},
+        {id:'mr',type:'motor',x:5.2,z:-9.3,table:1,rot:Math.PI,color:'#f2c200',label:'Right motor'},
+        {id:'bat',type:'battery',x:6.6,z:-6.6,table:1,rot:-0.5,label:'4×AA battery'} ],
+      wires:[
+        ['t:l.ENA','p:D5','orange'],['t:l.IN1','p:D8','yellow'],['t:l.IN2','p:D9','green'],
+        ['t:l.IN3','p:D10','blue'],['t:l.IN4','p:D11','purple'],['t:l.ENB','p:D6','pink'],
+        ['t:l.GND','r:gnd','black'],
+        ['t:bat.+','t:l.V12','red'],['t:bat.-','t:l.GND','black'],
+        ['t:l.OUT1','t:ml.+','red'],['t:l.OUT2','t:ml.-','black'],
+        ['t:l.OUT3','t:mr.+','red'],['t:l.OUT4','t:mr.-','black'] ],
+      rows:[
+        ['Arduino USB','Laptop','gray','Teachable Machine sends F / B / L / R / S over Serial'],
+        ['L298N ENA','D5','orange','Left motor speed (PWM)'],
+        ['L298N IN1','D8','yellow','Left motor direction'],
+        ['L298N IN2','D9','green','Left motor direction'],
+        ['L298N IN3','D10','blue','Right motor direction'],
+        ['L298N IN4','D11','purple','Right motor direction'],
+        ['L298N ENB','D6','pink','Right motor speed (PWM)'],
+        ['L298N GND','GND (blue rail)','black','Shared ground with the Arduino — essential'],
+        ['L298N +12V','Battery +','red','Motor power from the battery, not the Arduino'],
+        ['L298N GND','Battery −','black',''],
+        ['Left motor','L298N OUT1 / OUT2','red','Drives the left wheel'],
+        ['Right motor','L298N OUT3 / OUT4','red','Drives the right wheel'] ],
+      tips:['The laptop runs a Teachable Machine model and sends a single letter (F/B/L/R/S) to the Arduino over USB.',
+        'Motors get their own battery into the L298N — never run them from the Arduino 5V.',
+        'If no command arrives for a moment the sketch stops the motors, so a lost signal can’t make it run away.'] }
   };
 
   /* ================= rendering helpers (Three.js) ================= */
@@ -441,7 +553,49 @@ window.Pinout3D = (function () {
     for (var i = 0; i < xs.length; i++) { var l = cyl(0.02, 0.02, 0.42, lm, 8); l.position.set(xs[i], 0.2, 0); g.add(l); }
     return { g: g, t: { R: V(-0.15, 0, 0), C: V(-0.05, 0, 0), G: V(0.05, 0, 0), B: V(0.15, 0, 0) } };
   }
-  var BUILD = { led: cLED, button: cButton, buzzer: cBuzzer, hcsr04: cHC, servo: cServo, pot: cPot, joystick: cJoystick, battery: cBattery, pir: cPIR, ldr: cLDR, rgb: cRGB };
+  function cMotor(c) {
+    // Yellow TT gear motor + wheel (the usual kit motor). Two solder tabs on the back.
+    var g = new THREE.Group();
+    var body = cyl(0.5, 0.5, 1.1, M(c.color || '#f2c200', { roughness: .5 })); body.rotation.z = Math.PI / 2; body.position.set(-0.1, 0.5, 0); g.add(body);
+    var gearbox = box(0.7, 0.95, 0.75, M('#2b6cb0', { roughness: .5 })); gearbox.position.set(0.7, 0.5, 0); g.add(gearbox);
+    var shaft = cyl(0.05, 0.05, 0.6, M('#c7ccd1', { metalness: .6 }), 10); shaft.rotation.z = Math.PI / 2; shaft.position.set(1.25, 0.5, 0); g.add(shaft);
+    var wheel = cyl(0.78, 0.78, 0.3, M('#222', { roughness: .8 })); wheel.rotation.z = Math.PI / 2; wheel.position.set(1.5, 0.78, 0); g.add(wheel);
+    var hub = cyl(0.28, 0.28, 0.34, M('#b22', { roughness: .5 })); hub.rotation.z = Math.PI / 2; hub.position.set(1.5, 0.78, 0); g.add(hub);
+    var t1 = box(0.09, 0.09, 0.12, M('#e53935')); t1.position.set(-0.62, 0.66, 0.14); g.add(t1);
+    var t2 = box(0.09, 0.09, 0.12, M('#2b2b2b')); t2.position.set(-0.62, 0.66, -0.14); g.add(t2);
+    return { g: g, t: { '+': V(-0.62, 0.66, 0.14), '-': V(-0.62, 0.66, -0.14) } };
+  }
+  function cL298N(c) {
+    // Red L298N motor-driver board: heatsink on top, screw terminals around the edge,
+    // control header along the front. Terminals are what the wiring attaches to.
+    var g = new THREE.Group();
+    var pcb = box(2.1, 0.14, 1.7, M('#b11a1a', { roughness: .5 })); pcb.position.y = 0.5; g.add(pcb);
+    var heat = box(0.55, 0.75, 1.5, M('#15181c', { metalness: .3, roughness: .6 })); heat.position.set(0.1, 0.95, 0); g.add(heat);
+    var green = M('#1f8a3b', { roughness: .5 }), lm = legM();
+    var T = {
+      OUT1: V(-1.0, 0.62, -0.78), OUT2: V(-0.62, 0.62, -0.78),
+      V12:  V(-0.2, 0.62, -0.82), GND:  V(0.05, 0.62, -0.82), V5: V(0.3, 0.62, -0.82),
+      OUT3: V(0.62, 0.62, -0.78), OUT4: V(1.0, 0.62, -0.78),
+      ENA: V(-0.78, 0.62, 0.8), IN1: V(-0.47, 0.62, 0.8), IN2: V(-0.16, 0.62, 0.8),
+      IN3: V(0.16, 0.62, 0.8),  IN4: V(0.47, 0.62, 0.8), ENB: V(0.78, 0.62, 0.8)
+    };
+    // green screw blocks for the power/output terminals, a pin header for the controls
+    var blocks = [[-0.8, -0.78], [0.8, -0.78], [0.05, -0.82]];
+    for (var bi = 0; bi < blocks.length; bi++) { var blk = box(0.78, 0.3, 0.3, green); blk.position.set(blocks[bi][0], 0.68, blocks[bi][1]); g.add(blk); }
+    for (var k in T) { if (!T.hasOwnProperty(k)) continue; var pin = box(0.07, 0.16, 0.07, lm); pin.position.copy(T[k]); pin.position.y = 0.6; g.add(pin); }
+    return { g: g, t: T };
+  }
+  function cIR(c) {
+    // IR line sensor module: a small board with an emitter + detector pair and a 3-pin header.
+    var g = new THREE.Group();
+    var pcb = box(0.75, 0.09, 1.05, M('#0b6b3a', { roughness: .5 })); pcb.position.y = 0.46; g.add(pcb);
+    var emit = cyl(0.07, 0.07, 0.14, M('#20232a')); emit.rotation.x = Math.PI / 2; emit.position.set(-0.14, 0.46, 0.52); g.add(emit);
+    var det = cyl(0.07, 0.07, 0.14, M('#3a3aa0', { roughness: .3 })); det.rotation.x = Math.PI / 2; det.position.set(0.14, 0.46, 0.52); g.add(det);
+    var lm = legM(), xs = [-0.2, 0, 0.2];
+    for (var i = 0; i < xs.length; i++) { var l = box(0.05, 0.3, 0.05, lm); l.position.set(xs[i], 0.24, -0.48); g.add(l); }
+    return { g: g, t: { OUT: V(-0.2, 0.08, -0.48), GND: V(0, 0.08, -0.48), VCC: V(0.2, 0.08, -0.48) } };
+  }
+  var BUILD = { led: cLED, button: cButton, buzzer: cBuzzer, hcsr04: cHC, servo: cServo, pot: cPot, joystick: cJoystick, battery: cBattery, pir: cPIR, ldr: cLDR, rgb: cRGB, motor: cMotor, l298n: cL298N, ir: cIR };
 
   function pinPos(n) { return DIG.hasOwnProperty(n) ? V(DIG[n], 0.53, -2.45) : V(PWR[n], 0.53, 2.45); }
 
