@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://tinkerwith.me/search.html">
+<title>Search — TinkerWith_</title>
+<meta name="description" content="Search Tinkerwith for courses, lessons and pages.">
+<meta name="theme-color" content="#FF7F32">
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="brand.css">
+<style>
+.search-head{padding:2.2rem 0 0}
+.search-box{display:flex;gap:10px;flex-wrap:wrap;margin-top:1rem}
+.search-box input{flex:1;min-width:0;font:inherit;font-size:17px;color:var(--ink);background:#fff;
+  border:2.5px solid var(--ink);border-radius:999px;padding:12px 20px}
+.search-box input:focus{outline:3px solid var(--orange);outline-offset:1px}
+.search-box button{font:inherit;font-weight:600;cursor:pointer;background:var(--orange);color:#fff;
+  border:2.5px solid var(--ink);border-radius:999px;padding:12px 24px;box-shadow:3px 3px 0 var(--ink)}
+.search-meta{margin-top:.9rem;color:var(--text-2);font-size:15px}
+.res-group{margin-top:2rem}
+.res-group h2{font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:var(--text-2);
+  font-weight:600;margin-bottom:.8rem;font-family:'Space Mono',monospace}
+.res{display:block;background:#fff;border:2px solid var(--ink);border-radius:18px;
+  padding:14px 18px;margin-bottom:12px;text-decoration:none;color:var(--ink);
+  box-shadow:3px 3px 0 var(--ink);transition:transform .08s ease}
+.res:hover{transform:translate(-1px,-1px)}
+.res .k{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;
+  color:#fff;background:var(--ink);border-radius:999px;padding:2px 9px;margin-bottom:6px}
+.res .k.course{background:var(--orange)}
+.res .k.lesson{background:#004C97}
+.res .k.page{background:#5E8700}
+.res h3{font-size:18px;font-weight:600;margin:0 0 3px}
+.res p{margin:0;color:var(--text-2);font-size:14px;line-height:1.5}
+.res .in{font-size:13px;color:var(--text-2);margin-top:4px}
+.empty{margin-top:2rem;color:var(--text-2);font-size:16px}
+.empty a{color:var(--orange);font-weight:600}
+</style>
+<script src="analytics.js"></script>
+</head>
+<body>
+
+<nav class="tw-nav" id="nav">
+  <div class="tw-nav-inner">
+    <a class="tw-brand" href="index.html">
+      <img src="assets/mark.png" alt="">
+      <span>Tinkerwith_</span>
+    </a>
+    <input class="tw-nav-toggle" type="checkbox" id="nav-toggle" aria-hidden="true" tabindex="-1">
+    <label class="tw-nav-burger" for="nav-toggle" role="button" tabindex="0" aria-label="Toggle navigation">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </label>
+    <div class="tw-nav-links">
+      <div class="tw-nav-group">
+        <button class="tw-nav-link tw-nav-trigger" type="button" aria-haspopup="true" aria-expanded="false">Learn <svg class="tw-nav-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="tw-nav-menu" role="menu">
+          <a class="tw-nav-sublink" role="menuitem" href="courses.html">Book a live class or camp</a>
+          <a class="tw-nav-sublink" role="menuitem" href="learn.html">Learn online, anytime</a>
+          <a class="tw-nav-sublink" role="menuitem" href="group-quote.html">Group session &amp; quote</a>
+        </div>
+      </div>
+      <a class="tw-nav-link" href="membership.html">Membership</a>
+      <a class="tw-nav-link" href="picker.html">Plan a session</a>
+      <div class="tw-nav-group">
+        <button class="tw-nav-link tw-nav-trigger" type="button" aria-haspopup="true" aria-expanded="false">Free <svg class="tw-nav-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="tw-nav-menu" role="menu">
+          <a class="tw-nav-sublink" role="menuitem" href="free-for-kids.html">Free for kids</a>
+          <a class="tw-nav-sublink" role="menuitem" href="resources.html">Build with recycled parts</a>
+          <a class="tw-nav-sublink" role="menuitem" href="for-adults.html">Free for adults</a>
+          <a class="tw-nav-sublink" role="menuitem" href="circuit-lab/">Circuit Lab (Arduino simulator)</a>
+        </div>
+      </div>
+      <a class="tw-nav-link" href="schools.html">For schools</a>
+      <div class="tw-nav-group">
+        <button class="tw-nav-link tw-nav-trigger" type="button" aria-haspopup="true" aria-expanded="false">For teachers <svg class="tw-nav-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="tw-nav-menu" role="menu">
+          <a class="tw-nav-sublink" role="menuitem" href="teachers.html">For teachers</a>
+          <a class="tw-nav-sublink" role="menuitem" href="teachers.html#workbench">The Workbench</a>
+          <a class="tw-nav-sublink" role="menuitem" href="resources.html">Build with recycled parts</a>
+        </div>
+      </div>
+      <a class="tw-nav-link" href="about.html">About</a>
+    </div>
+    <div class="tw-nav-tail">
+      <a class="tw-nav-meta" href="https://wa.me/254117784724" target="_blank" rel="noopener">WhatsApp</a>
+      <div class="acct" id="acct"></div>
+    </div>
+  </div>
+</nav>
+
+<header class="page-head search-head">
+  <div class="tw-container">
+    <span class="tw-eyebrow-pill">Search</span>
+    <h1 class="tw-h1" style="font-size:clamp(28px,5vw,44px)">Find it fast</h1>
+    <form class="search-box" role="search" action="search.html" method="get">
+      <input type="search" name="q" id="q" placeholder="Search courses, lessons and pages…" aria-label="Search" autocomplete="off" maxlength="80" autofocus>
+      <button type="submit">Search</button>
+    </form>
+    <p class="search-meta" id="meta"></p>
+  </div>
+</header>
+
+<section class="tw-section tw-section-tight">
+  <div class="tw-container" id="results"></div>
+</section>
+
+<script>
+(function () {
+  var SB_URL = 'https://xithafmrpqzwhkqzwfmk.supabase.co';
+  var SB_KEY = 'sb_publishable__mlDCy3NdYIp9iRhDRfcpw_OhhsyHOT';
+
+  // Key site pages searched alongside courses and lessons.
+  var PAGES = [
+    { t:'Learn online, anytime', u:'learn.html', d:'Self-paced AI and robotics courses with quizzes and certificates.', k:'courses online self paced learn ai robotics' },
+    { t:'Book a live class or camp', u:'courses.html', d:'Live online classes and holiday camps.', k:'live class camp booking lessons teacher' },
+    { t:'Free for kids', u:'free-for-kids.html', d:'Free AI and robotics courses for kids.', k:'free kids courses ai robotics arduino' },
+    { t:'Free for adults', u:'for-adults.html', d:'Free resources for grown-ups.', k:'free adults parents' },
+    { t:'Membership', u:'membership.html', d:'Join for unlimited access to courses and the community.', k:'membership subscribe club premium join plan price' },
+    { t:'Plan a session', u:'picker.html', d:'Find the right class or course for your child.', k:'plan session picker choose recommend age' },
+    { t:'For schools', u:'schools.html', d:'Robotics and AI programmes for schools.', k:'schools licence seats classroom teachers programme' },
+    { t:'For teachers', u:'teachers.html', d:'Tools, curriculums and the Workbench for teachers.', k:'teachers workbench curriculum lesson plans resources' },
+    { t:'Circuit Lab (Arduino simulator)', u:'circuit-lab/', d:'Build and test Arduino circuits in your browser.', k:'circuit lab arduino simulator electronics wiring breadboard' },
+    { t:'Build with recycled parts', u:'resources.html', d:'Make projects from everyday and recycled materials.', k:'recycled resources parts materials build diy' },
+    { t:'Camp planner', u:'camp-planner.html', d:'Plan a robotics or AI holiday camp.', k:'camp planner holiday schedule timetable' },
+    { t:'Blog', u:'blog.html', d:'Stories, guides and project ideas.', k:'blog articles stories guides news' },
+    { t:'Builds Wall', u:'builds-wall.html', d:'See what other makers have built.', k:'builds wall gallery projects showcase makers' },
+    { t:'Career quiz', u:'career-quiz.html', d:'Discover tech careers that fit you.', k:'career quiz jobs future tech' },
+    { t:'About Tinkerwith', u:'about.html', d:'Who we are and what we do.', k:'about story mission team contact' }
+  ];
+
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]; }); };
+  var params = new URLSearchParams(location.search);
+  var q = (params.get('q') || '').trim();
+  var box = document.getElementById('q');
+  var meta = document.getElementById('meta');
+  var out = document.getElementById('results');
+  if (box) box.value = q;
+  document.title = q ? ('“' + q + '” — Search — TinkerWith_') : 'Search — TinkerWith_';
+
+  if (!q) { meta.textContent = 'Type something above to search courses, lessons and pages.'; return; }
+  if (q.length < 2) { meta.textContent = 'Please type at least 2 letters.'; return; }
+
+  var ql = q.toLowerCase();
+  var pageHits = PAGES.filter(function (p) {
+    return (p.t + ' ' + p.d + ' ' + p.k).toLowerCase().indexOf(ql) !== -1;
+  });
+
+  function card(kind, href, title, snippet, inCourse) {
+    return '<a class="res" href="' + esc(href) + '" data-ga="search-result-' + kind + '">' +
+      '<span class="k ' + kind + '">' + kind + '</span>' +
+      '<h3>' + esc(title) + '</h3>' +
+      (snippet ? '<p>' + esc(snippet) + '</p>' : '') +
+      (inCourse ? '<div class="in">' + esc(inCourse) + '</div>' : '') +
+      '</a>';
+  }
+
+  function render(courseRows, lessonRows) {
+    var html = '';
+    var total = pageHits.length + courseRows.length + lessonRows.length;
+    meta.textContent = total + (total === 1 ? ' result' : ' results') + ' for “' + q + '”';
+
+    if (courseRows.length) {
+      html += '<div class="res-group"><h2>Courses</h2>' +
+        courseRows.map(function (r) { return card('course', 'course.html?c=' + encodeURIComponent(r.slug), r.title, r.snippet); }).join('') + '</div>';
+    }
+    if (lessonRows.length) {
+      html += '<div class="res-group"><h2>Lessons</h2>' +
+        lessonRows.map(function (r) {
+          var href = 'course.html?c=' + encodeURIComponent(r.slug) + (r.lesson_id ? '#l=' + r.lesson_id : '');
+          return card('lesson', href, r.title, r.snippet, null);
+        }).join('') + '</div>';
+    }
+    if (pageHits.length) {
+      html += '<div class="res-group"><h2>Pages</h2>' +
+        pageHits.map(function (p) { return card('page', p.u, p.t, p.d); }).join('') + '</div>';
+    }
+    if (!total) {
+      html = '<p class="empty">No matches for “' + esc(q) + '”. Try another word, or browse <a href="learn.html">all courses</a>.</p>';
+    }
+    out.innerHTML = html;
+  }
+
+  out.innerHTML = '<p class="search-meta">Searching…</p>';
+  fetch(SB_URL + '/rest/v1/rpc/lms_search', {
+    method: 'POST',
+    headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_q: q })
+  }).then(function (r) { return r.ok ? r.json() : []; })
+    .then(function (rows) {
+      rows = Array.isArray(rows) ? rows : [];
+      var courses = rows.filter(function (r) { return r.kind === 'course'; });
+      var lessons = rows.filter(function (r) { return r.kind === 'lesson'; });
+      render(courses, lessons);
+    })
+    .catch(function () { render([], []); });
+})();
+</script>
+
+</body>
+</html>

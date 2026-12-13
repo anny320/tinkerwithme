@@ -26,6 +26,11 @@
   border-radius:var(--radius-lg);padding:1.5rem 1.8rem;margin-bottom:2.5rem}
 .signin-box h2{font-size:21px;font-weight:600;margin-bottom:4px}
 .signin-box p{color:var(--on-ink);font-size:15px;max-width:52ch}
+.track-filters{display:flex;gap:8px;flex-wrap:wrap}
+.tchip{font:inherit;font-size:14px;font-weight:600;cursor:pointer;background:#fff;color:var(--ink);
+  border:2px solid var(--ink);border-radius:999px;padding:6px 16px;min-height:38px}
+.tchip.on{background:var(--ink);color:#fff}
+.tchip:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 </style>
 <script src="analytics.js"></script>
 <script src="lms.js"></script>
@@ -123,7 +128,10 @@
       <div class="ccards" id="mine"></div>
     </div>
 
-    <div class="sec-h"><h2>All courses</h2></div>
+    <div class="sec-h" style="align-items:center;gap:1rem;flex-wrap:wrap">
+      <h2>All courses</h2>
+      <div class="track-filters" id="track-filters" role="tablist" aria-label="Filter courses by track"></div>
+    </div>
     <div class="ccards" id="all"><p class="loading">Loading courses&hellip;</p></div>
   </div>
 </section>
@@ -275,15 +283,54 @@ LMS.ready.then(async r => {
     .select('slug,title,summary,age_range,cover_url,price_kes,price_usd,offer_price_kes,offer_price_usd,offer_ends_at').eq('is_published', true)
     .order('position').order('title');
   if (error) { $('all').innerHTML = `<div class="notice err">The courses couldn’t load. Please refresh the page.</div>`; return; }
-  $('all').innerHTML = data.length ? data.map(c => `
+
+  // Tag each course AI vs Robotics so people can filter. Known slugs win;
+  // otherwise classify by keywords, defaulting to robotics (the brand's core).
+  const TRACKS = {
+    'ai-skills-for-kids':'ai','what-is-ai':'ai','how-ai-really-works':'ai','ai-and-your-future':'ai',
+    'ai-creator-studio':'ai','ai-comic-studio':'ai','robotics-101':'arduino','robot-security-agents':'arduino',
+    'first-circuits-lights':'arduino','sound-sensors-signals':'arduino','machines-movement':'arduino','robots-smart-builds':'arduino'
+  };
+  const trackOf = c => TRACKS[c.slug] ||
+    (/\bai\b|a\.i|artificial|chatbot|machine[- ]?learning|deepfake|vision|prompt|comic|music|movie|game|entrepreneur|social[- ]?good|creator|animation|\bart\b|\bdata\b/i
+      .test(c.slug + ' ' + (c.title || '')) ? 'ai' : 'arduino');
+  const all = data.map(c => ({ ...c, track: trackOf(c) }));
+
+  const cardHTML = c => `
     <a class="ccard" href="course.html?c=${encodeURIComponent(c.slug)}" data-ga="learn-course-${esc(c.slug)}">
       ${coverHTML(c)}
       <div class="cbody">
         <div class="tags">${price(c)}${c.age_range ? `<span class="tag">Ages ${esc(c.age_range)}</span>` : ''}</div>
         <h3>${esc(c.title)}</h3><p>${esc(c.summary)}</p>
         <span class="foot">See the course &rarr;</span>
-      </div></a>`).join('')
-    : '<p class="muted">New courses are on the way. Check back soon!</p>';
+      </div></a>`;
+
+  let active = 'all';
+  const draw = () => {
+    const list = active === 'all' ? all : all.filter(c => c.track === active);
+    $('all').innerHTML = list.length ? list.map(cardHTML).join('')
+      : `<p class="muted">No ${active === 'ai' ? 'AI' : 'robotics'} courses yet — try another filter.</p>`;
+    document.querySelectorAll('#track-filters [data-f]').forEach(b => {
+      const on = b.dataset.f === active;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on);
+    });
+  };
+
+  const FILTERS = [['all','All'],['ai','AI'],['arduino','Robotics']];
+  const fbar = $('track-filters');
+  if (fbar) {
+    fbar.innerHTML = FILTERS.map(([f,l]) =>
+      `<button class="tchip" type="button" role="tab" data-f="${f}" data-ga="learn-filter-${f}">${l}</button>`).join('');
+    fbar.querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
+      active = b.dataset.f;
+      if ((location.hash || '').replace('#','') !== active) history.replaceState(null, '', active === 'all' ? location.pathname + location.search : '#' + active);
+      draw();
+    });
+  }
+  const h = (location.hash || '').replace('#','').toLowerCase();
+  if (h === 'ai') active = 'ai'; else if (h === 'robotics' || h === 'arduino') active = 'arduino';
+  draw();
 });
 </script>
 <script>
