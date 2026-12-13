@@ -110,6 +110,8 @@
 .p3d .p3d-spin[aria-pressed="true"]{background:var(--orange,#FF7F32)}
 .p3d .p3d-btns button:focus-visible{outline:3px solid var(--orange,#FF7F32);outline-offset:2px}
 .p3d .p3d-table{padding:12px 14px 14px}
+/* Kid mode: keep the fun 3D build but hide the grown-up pin table + tips, so little ones get a simple picture (same as before the 3D viewer). */
+#main.kidmode .p3d-table{display:none}
 .p3d-pins{width:100%;border-collapse:collapse;font-size:14px}
 .p3d-pins th{text-align:left;font-weight:600;font-size:12px;opacity:.65;padding:6px 8px;border-bottom:2px solid var(--ink)}
 .p3d-pins td{padding:7px 8px;border-bottom:1px solid var(--border-strong,#e0d9cf);vertical-align:top}
@@ -674,20 +676,43 @@ async function enrol() {
    Kid content is a static file (kids_content.json) keyed by lesson title,
    so it ships with the site on GitHub — no Supabase change needed. The
    Read-to-me button uses the browser's own speech, so it costs nothing. */
-const normTitle = s => (s || '').toLowerCase().replace(/\s+/g, ' ').trim();
-let KID_DATA = null, kidWanted = false;
+// Match a lesson to its kid content by title, forgivingly: ignore case, emoji,
+// punctuation, hyphens, &/and, and a leading "Lesson 2:" / "Part 3 -" style prefix.
+// Both the lesson title and the kids_content keys are run through this, so small
+// wording/formatting differences (common once courses are split or renamed) don't
+// silently drop Kid mode and the wiring diagram.
+const normTitle = s => (s || '')
+  .toLowerCase()
+  .replace(/[‘’]/g, "'")
+  .replace(/&/g, ' and ')
+  .replace(/^\s*(lesson|part|step|session|module|unit)\s*\d+\s*[:.)-]*\s*/i, '')
+  .replace(/[^a-z0-9]+/g, ' ')
+  .replace(/\s+/g, ' ')
+  .trim();
+let KID_DATA = null, KID_INDEX = null, kidWanted = false;
 try { kidWanted = localStorage.getItem('tw_kidmode') === '1'; } catch (_) {}
 
 async function loadKidData() {
   if (KID_DATA) return KID_DATA;
   try { const r = await fetch('kids_content.json', { cache: 'no-cache' }); KID_DATA = r.ok ? await r.json() : { lessons: {} }; }
   catch (_) { KID_DATA = { lessons: {} }; }
+  // Re-key every entry through normTitle so lookups survive hyphens, emoji and
+  // wording tweaks. Optional `aliases` ({ "other title": "canonical key" }) and a
+  // per-entry `titles` array let one build answer to several lesson titles.
+  KID_INDEX = {};
+  const L = (KID_DATA && KID_DATA.lessons) || {};
+  for (const k in L) {
+    KID_INDEX[normTitle(k)] = L[k];
+    (L[k].titles || []).forEach(t => { KID_INDEX[normTitle(t)] = L[k]; });
+  }
+  const A = (KID_DATA && KID_DATA.aliases) || {};
+  for (const a in A) { const tgt = L[A[a]]; if (tgt) KID_INDEX[normTitle(a)] = tgt; }
   return KID_DATA;
 }
 // Free courses ship structured kid content in kids_content.json (keyed by title);
 // premium courses store a simplified markdown version in the lesson's kid_body column.
 const kidFor = L => {
-  const j = KID_DATA && KID_DATA.lessons && KID_DATA.lessons[normTitle(L.title)];
+  const j = KID_INDEX && KID_INDEX[normTitle(L && L.title)];
   if (j) return j;
   const kb = ((L && L.kid_body) || '').trim();
   return kb ? { md: kb } : null;
@@ -823,6 +848,7 @@ function wireLessonTools(L) {
     + (kid ? `<button type="button" class="tool-btn" id="t-kid" aria-pressed="${kidWanted}">${kidWanted ? '📖 Grown-up version' : '👶 Kid mode'}</button>` : '');
 
   const renderBody = () => {
+    const main = $('main'); if (main) main.classList.toggle('kidmode', !!(kid && kidWanted));  // simplifies the 3D diagram for little ones
     if (kid && kidWanted) {
       if (kid.md) {   // premium: simplified markdown from kid_body
         body.innerHTML = `<div class="prose kid-prose">${md(kid.md)}</div>
