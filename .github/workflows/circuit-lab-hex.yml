@@ -11,6 +11,8 @@ on:
       - 'circuit-lab/lessons.js'
       - 'rsa-sketches.js'
       - 'circuit-lab/build/gen-rsa-sketches.cjs'
+      - 'project_content/**'
+      - 'circuit-lab/build/gen-content-sketches.cjs'
       - '.github/workflows/circuit-lab-hex.yml'
   workflow_dispatch: {}
 
@@ -37,12 +39,15 @@ jobs:
       - name: Generate Robot Security Agents .ino sketches (compile-check only)
         run: node circuit-lab/build/gen-rsa-sketches.cjs /tmp/rsa-sketches
 
+      - name: Generate course project .ino sketches from project_content (audit)
+        run: node circuit-lab/build/gen-content-sketches.cjs /tmp/content-sketches
+
       - name: Install arduino-cli + AVR core + libraries
         uses: arduino/setup-arduino-cli@v2
       - run: |
           arduino-cli core update-index
           arduino-cli core install arduino:avr
-          arduino-cli lib install Servo Keypad "Adafruit GFX Library" "Adafruit SSD1306" "Adafruit BusIO" "DHT sensor library" "Adafruit Unified Sensor"
+          arduino-cli lib install Servo Keypad "Adafruit GFX Library" "Adafruit SSD1306" "Adafruit BusIO" "DHT sensor library" "Adafruit Unified Sensor" "LiquidCrystal I2C"
 
       - name: Compile-check every lesson sketch; keep hex for avr8js lessons
         run: |
@@ -72,6 +77,34 @@ jobs:
               --output-dir "/tmp/rsa-build/$id" "$dir"
             echo "::endgroup::"
           done
+
+      - name: Audit — compile course project sketches (report-only, never blocks)
+        continue-on-error: true
+        run: |
+          echo "## Course project sketch audit" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "Each sketch shown on the site (project_content) compiled for Arduino Uno:" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          fail=0
+          for dir in /tmp/content-sketches/*/; do
+            id="$(basename "$dir")"
+            echo "::group::Compiling $id"
+            if arduino-cli compile --fqbn arduino:avr:uno --warnings none \
+                 --output-dir "/tmp/content-build/$id" "$dir" 2> "/tmp/content-build-$id.log"; then
+              echo "- ✅ \`$id\`" >> "$GITHUB_STEP_SUMMARY"
+            else
+              fail=$((fail+1))
+              echo "- ❌ \`$id\` — see log below" >> "$GITHUB_STEP_SUMMARY"
+              echo "<details><summary>$id error</summary>" >> "$GITHUB_STEP_SUMMARY"
+              echo '```' >> "$GITHUB_STEP_SUMMARY"
+              tail -n 25 "/tmp/content-build-$id.log" >> "$GITHUB_STEP_SUMMARY"
+              echo '```' >> "$GITHUB_STEP_SUMMARY"
+              echo "</details>" >> "$GITHUB_STEP_SUMMARY"
+            fi
+            echo "::endgroup::"
+          done
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "**$fail sketch(es) failed to compile.**" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Commit hex (and regenerated sketches) if changed
         run: |
