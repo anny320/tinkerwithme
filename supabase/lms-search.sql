@@ -32,8 +32,8 @@ returns json language sql stable security definer set search_path = public as $$
            case
              when (l.is_preview or c.price_kes = 0) then
                left(regexp_replace(
-                      regexp_replace(l.body, '```[a-z]*', ' ', 'g'),  -- drop code fences
-                      '[#*`>|_\-]+', ' ', 'g'),                        -- drop markdown marks
+                      regexp_replace(l.body, chr(96)||chr(96)||chr(96)||'[a-z]*', ' ', 'g'),  -- drop code fences
+                      '[#*`>|_\-]+', ' ', 'g'),                                                -- drop markdown marks
                     180)
              else 'In course: ' || c.title
            end as snippet,
