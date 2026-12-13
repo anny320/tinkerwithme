@@ -213,6 +213,132 @@ window.Pinout3D = (function () {
       tips:['After power-up the PIR needs 30–60 seconds to settle before it stops false alarms.',
         'The two orange knobs on the PIR set how sensitive it is and how long it stays triggered.'] },
 
+    /* ar5 — Capacitive touch: TTP223 SIG on D2, LED on D13 */
+    ar5: { name:'Capacitive touch sensor', idea:'TTP223 touch · Inputs',
+      parts:['Touch sensor (TTP223)','LED','220Ω resistor'],
+      comps:[
+        {id:'touch',type:'module',x:-1.7,label:'Touch sensor (TTP223)'},
+        {id:'led',type:'led',x:0.9,color:'#ff2a2a',label:'LED'} ],
+      wires:[
+        ['t:touch.V','r:5v','red'],['t:touch.G','r:gnd','black'],['t:touch.S','p:D2','yellow'],
+        ['t:led.+','p:D13','cyan',1],['t:led.-','r:gnd','black'] ],
+      rows:[
+        ['Touch VCC','5V (red rail)','red','Power'],
+        ['Touch GND','GND (blue rail)','black',''],
+        ['Touch SIG','D2','yellow','Goes HIGH when you touch the pad'],
+        ['LED + (long leg)','D13 through 220Ω','cyan','Turns on at a touch'],
+        ['LED − (short leg)','GND (blue rail)','black',''] ],
+      tips:['The TTP223 pad still works through paper or thin plastic.',
+        'It behaves like a button with no moving parts — touch = HIGH.'] },
+
+    /* ar8 — Temperature logger: DHT11 DATA on D2 */
+    ar8: { name:'Temperature logger', idea:'DHT11 · Sensing',
+      parts:['DHT11 sensor'],
+      comps:[ {id:'dht',type:'dht',x:0,label:'DHT11 sensor'} ],
+      wires:[ ['t:dht.V','r:5v','red'],['t:dht.DATA','p:D2','yellow'],['t:dht.G','r:gnd','black'] ],
+      rows:[
+        ['DHT11 + (VCC)','5V (red rail)','red','Power'],
+        ['DHT11 OUT (DATA)','D2','yellow','Temperature + humidity data'],
+        ['DHT11 − (GND)','GND (blue rail)','black',''] ],
+      tips:['The 3-pin DHT11 module needs no extra resistor.',
+        'Open the Serial Monitor to watch the temperature log.'] },
+
+    /* ar12 — Digital dice: 7 pip LEDs on D3..D9, button on D2 */
+    ar12: { name:'Digital dice', idea:'7 LEDs + button · Random',
+      view:{ x:0, z:-5.4, zoom:1.3 },
+      parts:['7 LEDs','7 × 220Ω resistor','Push button'],
+      comps:[
+        {id:'btn',type:'button',x:-3.4,cap:'#f2c200',label:'Roll button'},
+        {id:'l0',type:'led',x:-2.4,color:'#ff2a2a',label:'Pip 1'},
+        {id:'l1',type:'led',x:-1.6,color:'#ff2a2a',label:'Pip 2'},
+        {id:'l2',type:'led',x:-0.8,color:'#ff2a2a',label:'Pip 3'},
+        {id:'l3',type:'led',x:0,color:'#ff2a2a',label:'Pip 4'},
+        {id:'l4',type:'led',x:0.8,color:'#ff2a2a',label:'Pip 5'},
+        {id:'l5',type:'led',x:1.6,color:'#ff2a2a',label:'Pip 6'},
+        {id:'l6',type:'led',x:2.4,color:'#ff2a2a',label:'Pip 7'} ],
+      wires:[
+        ['t:btn.a','p:D2','yellow'],['t:btn.b','r:gnd','black'],
+        ['t:l0.+','p:D3','cyan',1],['t:l0.-','r:gnd','black'],
+        ['t:l1.+','p:D4','blue',1],['t:l1.-','r:gnd','black'],
+        ['t:l2.+','p:D5','green',1],['t:l2.-','r:gnd','black'],
+        ['t:l3.+','p:D6','orange',1],['t:l3.-','r:gnd','black'],
+        ['t:l4.+','p:D7','purple',1],['t:l4.-','r:gnd','black'],
+        ['t:l5.+','p:D8','pink',1],['t:l5.-','r:gnd','black'],
+        ['t:l6.+','p:D9','teal',1],['t:l6.-','r:gnd','black'] ],
+      rows:[
+        ['Roll button (one leg)','D2','yellow','Press to roll'],
+        ['Button (opposite corner)','GND (blue rail)','black','INPUT_PULLUP, no resistor'],
+        ['7 pip LEDs + (long legs)','D3, D4, D5, D6, D7, D8, D9','cyan','Each through its own 220Ω'],
+        ['All LEDs − (short legs)','GND (blue rail)','black','Shared ground'] ],
+      tips:['The 7 pips make the dice faces 1–6. The code lights the right pips for the rolled number.',
+        'randomSeed(analogRead(A0)) keeps the rolls from repeating.'] },
+
+    /* ar15 — Simon Says: 4 LEDs D2..D5, 4 buttons D8..D11, buzzer D6 */
+    ar15: { name:'Simon Says game', idea:'4 LEDs + 4 buttons · Memory',
+      view:{ x:0.4, z:-5.4, zoom:1.3 },
+      parts:['4 LEDs (R/G/Y/B)','4 push buttons','Buzzer','4 × 220Ω resistor'],
+      comps:[
+        {id:'lr',type:'led',x:-3.0,color:'#ff2a2a',label:'Red LED'},
+        {id:'lg',type:'led',x:-2.2,color:'#22e05a',label:'Green LED'},
+        {id:'ly',type:'led',x:-1.4,color:'#ffd600',label:'Yellow LED'},
+        {id:'lb',type:'led',x:-0.6,color:'#2e7dff',label:'Blue LED'},
+        {id:'br',type:'button',x:0.4,cap:'#e53935',label:'Red button'},
+        {id:'bg',type:'button',x:1.2,cap:'#43a047',label:'Green button'},
+        {id:'by',type:'button',x:2.0,cap:'#f2c200',label:'Yellow button'},
+        {id:'bb',type:'button',x:2.8,cap:'#1e88e5',label:'Blue button'},
+        {id:'buz',type:'buzzer',x:3.8,label:'Buzzer'} ],
+      wires:[
+        ['t:lr.+','p:D2','cyan',1],['t:lr.-','r:gnd','black'],
+        ['t:lg.+','p:D3','green',1],['t:lg.-','r:gnd','black'],
+        ['t:ly.+','p:D4','orange',1],['t:ly.-','r:gnd','black'],
+        ['t:lb.+','p:D5','blue',1],['t:lb.-','r:gnd','black'],
+        ['t:br.a','p:D8','pink'],['t:br.b','r:gnd','black'],
+        ['t:bg.a','p:D9','teal'],['t:bg.b','r:gnd','black'],
+        ['t:by.a','p:D10','purple'],['t:by.b','r:gnd','black'],
+        ['t:bb.a','p:D11','orange'],['t:bb.b','r:gnd','black'],
+        ['t:buz.+','p:D6','pink'],['t:buz.-','r:gnd','black'] ],
+      rows:[
+        ['4 LEDs + (long legs)','D2, D3, D4, D5','cyan','Red/Green/Yellow/Blue, each via 220Ω'],
+        ['4 buttons (one leg each)','D8, D9, D10, D11','pink','INPUT_PULLUP, one per colour'],
+        ['Every button + LED −','GND (blue rail)','black','Shared ground'],
+        ['Buzzer +','D6','pink','Plays each colour’s note'],
+        ['Buzzer −','GND (blue rail)','black',''] ],
+      tips:['Pair each button under its LED so players press the matching colour.',
+        'Each colour gets its own note, so the pattern is a little tune.'] },
+
+    /* ar21 — Robot arm basics: 4 servos (D9/D10/D11/D6) + 4 knobs (A0..A3) + battery */
+    ar21: { name:'Robot arm basics', idea:'4 servos + 4 knobs · Motors',
+      view:{ x:2.4, z:-5.9, zoom:1.6 },
+      parts:['4 servo motors','4 knobs (potentiometers)','Battery for servos'],
+      comps:[
+        {id:'p1',type:'pot',x:-3.2,label:'Base knob'},
+        {id:'p2',type:'pot',x:-2.0,label:'Shoulder knob'},
+        {id:'p3',type:'pot',x:-0.8,label:'Elbow knob'},
+        {id:'p4',type:'pot',x:0.4,label:'Claw knob'},
+        {id:'s1',type:'servo',x:1.9,z:-8.1,table:1,label:'Base servo'},
+        {id:'s2',type:'servo',x:3.9,z:-8.1,table:1,label:'Shoulder servo'},
+        {id:'s3',type:'servo',x:5.9,z:-8.1,table:1,label:'Elbow servo'},
+        {id:'s4',type:'servo',x:7.9,z:-8.1,table:1,label:'Claw servo'},
+        {id:'bat',type:'battery',x:9.9,z:-6.6,table:1,rot:-0.5,label:'Battery (5–6V)'} ],
+      wires:[
+        ['t:p1.L','r:5v','red'],['t:p1.W','p:A0','orange'],['t:p1.R','r:gnd','black'],
+        ['t:p2.L','r:5v','red'],['t:p2.W','p:A1','teal'],['t:p2.R','r:gnd','black'],
+        ['t:p3.L','r:5v','red'],['t:p3.W','p:A2','purple'],['t:p3.R','r:gnd','black'],
+        ['t:p4.L','r:5v','red'],['t:p4.W','p:A3','pink'],['t:p4.R','r:gnd','black'],
+        ['t:s1.SIG','p:D9','orange'],['t:s2.SIG','p:D10','teal'],['t:s3.SIG','p:D11','purple'],['t:s4.SIG','p:D6','pink'],
+        ['t:s1.V','t:bat.+','red'],['t:s2.V','t:bat.+','red'],['t:s3.V','t:bat.+','red'],['t:s4.V','t:bat.+','red'],
+        ['t:s1.G','t:bat.-','brown'],['t:s2.G','t:bat.-','brown'],['t:s3.G','t:bat.-','brown'],['t:s4.G','t:bat.-','brown'],
+        ['t:bat.-','r:gnd','black'] ],
+      rows:[
+        ['4 knob middle legs','A0, A1, A2, A3','orange','One knob per joint'],
+        ['Knob outer legs','5V and GND','red','One side 5V, the other GND'],
+        ['Servo signals','D9, D10, D11, D6','purple','Base / shoulder / elbow / claw'],
+        ['Every servo +V','Battery + (5–6V)','red','Servos run on their own supply'],
+        ['Every servo GND','Battery −','brown','Servo ground'],
+        ['Battery −','Arduino GND (blue rail)','black','Common ground — essential'] ],
+      tips:['Four joints = four knobs and four servos. Power the servos from a battery, not USB.',
+        'Join the battery − to the Arduino GND so they share a ground.'] },
+
     /* ---- PREMIUM: Robot Arm & Claw, session 1 (assets/wiring/robot-arm-claw-1.svg) ---- */
     'robot-arm-claw-1': { name:'Robot Arm & Claw — build & wire', idea:'3 servos + joystick · external power',
       view:{ x:2.4, z:-5.9, zoom:1.55 },
@@ -441,7 +567,24 @@ window.Pinout3D = (function () {
     for (var i = 0; i < xs.length; i++) { var l = cyl(0.02, 0.02, 0.42, lm, 8); l.position.set(xs[i], 0.2, 0); g.add(l); }
     return { g: g, t: { R: V(-0.15, 0, 0), C: V(-0.05, 0, 0), G: V(0.05, 0, 0), B: V(0.15, 0, 0) } };
   }
-  var BUILD = { led: cLED, button: cButton, buzzer: cBuzzer, hcsr04: cHC, servo: cServo, pot: cPot, joystick: cJoystick, battery: cBattery, pir: cPIR, ldr: cLDR, rgb: cRGB };
+  function cModule() { // small 3-pin sensor board (e.g. TTP223 touch)
+    var g = new THREE.Group();
+    var pcb = box(0.82, 0.08, 1.0, M('#1548a0')); pcb.position.y = 0.42; g.add(pcb);
+    var pad = cyl(0.22, 0.22, 0.04, M('#c9a227', { metalness: .55, roughness: .4 })); pad.position.set(0, 0.47, -0.12); g.add(pad);
+    var lm = legM(), xs = [-0.26, 0, 0.26];
+    for (var i = 0; i < xs.length; i++) { var l = box(0.05, 0.14, 0.05, lm); l.position.set(xs[i], 0.07, 0.52); g.add(l); }
+    return { g: g, t: { V: V(-0.26, 0, 0.52), S: V(0, 0, 0.52), G: V(0.26, 0, 0.52) } };
+  }
+  function cDHT() { // DHT11 blue temperature/humidity module
+    var g = new THREE.Group();
+    var body = box(0.95, 0.62, 0.32, M('#2b6fd6', { roughness: .5 })); body.position.y = 0.56; g.add(body);
+    var holeM = M('#0c2d5c');
+    for (var r = 0; r < 3; r++) for (var cc = 0; cc < 4; cc++) { var h = cyl(0.045, 0.045, 0.02, holeM, 8); h.rotation.x = Math.PI / 2; h.position.set(-0.3 + cc * 0.2, 0.7 - r * 0.18, 0.17); g.add(h); }
+    var lm = legM(), xs = [-0.26, 0, 0.26];
+    for (var i = 0; i < xs.length; i++) { var l = box(0.05, 0.16, 0.05, lm); l.position.set(xs[i], 0.1, 0.1); g.add(l); }
+    return { g: g, t: { V: V(-0.26, 0, 0.1), DATA: V(0, 0, 0.1), G: V(0.26, 0, 0.1) } };
+  }
+  var BUILD = { led: cLED, button: cButton, buzzer: cBuzzer, hcsr04: cHC, servo: cServo, pot: cPot, joystick: cJoystick, battery: cBattery, pir: cPIR, ldr: cLDR, rgb: cRGB, module: cModule, dht: cDHT };
 
   function pinPos(n) { return DIG.hasOwnProperty(n) ? V(DIG[n], 0.53, -2.45) : V(PWR[n], 0.53, 2.45); }
 
