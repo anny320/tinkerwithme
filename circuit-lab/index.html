@@ -65,6 +65,11 @@
   .panel-body{padding:16px}
 
   #scene{width:100%;height:auto;display:block;background:radial-gradient(120% 120% at 50% 0%,#fbf8f5,#efe9e4);border-radius:var(--radius-sm);touch-action:none}
+  .steps{margin-top:12px;background:var(--green-soft);border-radius:var(--radius-sm);padding:12px 15px}
+  .steps h4{font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--green-deep);margin:0 0 8px}
+  .steps ol{margin:0;padding-left:20px}
+  .steps li{margin:4px 0;font-size:13.5px;line-height:1.5;color:var(--text)}
+  .steps b{color:var(--ink)}
   .lesson-blurb{margin-top:14px;font-size:14px;color:var(--text-2);background:var(--blue-soft);border-radius:var(--radius-sm);padding:12px 14px;border-left:3px solid var(--blue)}
   .lesson-blurb b{color:var(--blue)}
 
@@ -369,6 +374,7 @@
 
       <div class="inputs-wrap" id="inputsWrap" style="display:none"></div>
       <div class="serial" id="serial"><span class="muted">Serial Monitor</span></div>
+      <div class="steps" id="steps" style="display:none"></div>
       <div class="lesson-blurb" id="blurb"></div>
     </div>
   </section>
@@ -440,7 +446,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
 <!-- Bump ?v= whenever lessons.js changes so browsers fetch the new lessons (avoids stale cache). -->
-<script src="lessons.js?v=2026-12-13"></script>
+<script src="lessons.js?v=2026-12-13b"></script>
 
 <script>
 "use strict";
@@ -494,7 +500,7 @@ function selectLesson(id){
   if(current.components.includes('buzzer')) audioCtx();   // create/resume audio within this click gesture
   if('pot' in io) setKnob(io.pot);
   renderCode(); renderParams(); renderInputs(); loadEditor();
-  blurbEl.innerHTML=current.blurb; setStatus('idle','Ready. Edit the sketch, then Compile & Run.');
+  blurbEl.innerHTML=current.blurb; renderSteps(); setStatus('idle','Ready. Edit the sketch, then Compile & Run.');
   try{ history.replaceState(null,'',location.pathname+location.search+'#'+id); }catch(e){}
 }
 
@@ -539,6 +545,13 @@ function setParam(key,raw,fromSlider){
 }
 
 /* ── Live inputs (e.g. the potentiometer) ── */
+function renderSteps(){
+  const el=$('#steps'); if(!el) return;
+  const s=current.steps;
+  if(!s||!s.length){ el.style.display='none'; el.innerHTML=''; return; }
+  el.style.display='';
+  el.innerHTML='<h4>👉 Try it</h4><ol>'+s.map(x=>'<li>'+x+'</li>').join('')+'</ol>';
+}
 function renderInputs(){
   inputsWrap.innerHTML='';
   const keys=Object.keys(current.inputs||{});

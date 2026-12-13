@@ -345,6 +345,13 @@ void loop() {
   /* ── SECURITY: PASSWORD LOCK (keypad) ──────── */
   { id:'lock', name:'Password lock', components:['keypad','servo','buzzer'],
     blurb:'<b>Security agent: a keypad lock.</b> Tap the PIN on the keypad. Right code → the servo deadbolt opens and it beeps; wrong code → it buzzes and clears. Change the secret PIN below. (<code>*</code> clears, <code>#</code> submits.)',
+    steps:[
+      'The lock starts <b>closed</b> — the yellow servo bolt is shut.',
+      'Tap the secret PIN on the keypad. The starting code is <b>1&nbsp;2&nbsp;3&nbsp;4</b>.',
+      'After 4 digits it checks by itself: right code → the bolt swings open with a happy beep ✓.',
+      'Wrong code buzzes and clears. Tap <b>*</b> to clear, or <b>#</b> to submit early.',
+      'Change the <b>Secret PIN</b> box below to set your own code, then try it!'
+    ],
     params:{ pin:{label:'Secret PIN', type:'text', value:'1234'} },
     code:p=>[ txt(
 `#include <Keypad.h>
@@ -441,6 +448,13 @@ void loop() {
   /* ── SECURITY: PEOPLE COUNTER (ultrasonic) ── */
   { id:'counter', name:'People counter', components:['ultrasonic','oledWrap'],
     blurb:'<b>Security agent: count who passes.</b> Each time someone crosses the ultrasonic beam, the count goes up and shows on the OLED. Drag the object past the sensor to count it.',
+    steps:[
+      'The OLED screen shows the <b>count</b> — it starts at 0.',
+      'Drag the <b>Object distance</b> slider <b>down</b> (the object moves toward the sensor), past the trip distance — that\'s one person walking in. Count goes up by 1.',
+      'Drag it back <b>up</b> (the person walks away) to get ready for the next one.',
+      'Do it again — each in-and-out adds <b>+1</b>. Holding it close does <b>not</b> keep counting.',
+      'Change <b>Trip distance</b> to set how close someone must be to count.'
+    ],
     inputs:{ distance:{type:'slider', label:'Object distance (cm)', min:5, max:200, step:1, value:150} },
     params:{ threshold:{label:'Trip distance (cm)', min:10, max:120, step:5, value:40} },
     code:p=>[ txt(
