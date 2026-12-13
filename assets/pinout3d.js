@@ -339,6 +339,52 @@ window.Pinout3D = (function () {
       tips:['Four joints = four knobs and four servos. Power the servos from a battery, not USB.',
         'Join the battery − to the Arduino GND so they share a ground.'] },
 
+    /* ar19 — Weather station: DHT11 on D2, I2C LCD on A4(SDA)/A5(SCL) */
+    ar19: { name:'Weather station', idea:'DHT11 + I2C LCD · Display',
+      view:{ x:1.2, z:-5.6, zoom:1.35 },
+      parts:['DHT11 sensor','I2C LCD screen'],
+      comps:[
+        {id:'dht',type:'dht',x:-1.8,label:'DHT11 sensor'},
+        {id:'lcd',type:'lcd',x:4.0,z:-6.6,table:1,label:'LCD screen (I2C)'} ],
+      wires:[
+        ['t:dht.V','r:5v','red'],['t:dht.DATA','p:D2','yellow'],['t:dht.G','r:gnd','black'],
+        ['t:lcd.V','r:5v','red'],['t:lcd.G','r:gnd','black'],['t:lcd.SDA','p:A4','blue'],['t:lcd.SCL','p:A5','green'] ],
+      rows:[
+        ['DHT11 OUT (DATA)','D2','yellow','Temperature + humidity'],
+        ['DHT11 + / −','5V / GND','red','Sensor power'],
+        ['LCD SDA','A4','blue','I2C data'],
+        ['LCD SCL','A5','green','I2C clock'],
+        ['LCD VCC / GND','5V / GND','red','Screen power'] ],
+      tips:['An I2C LCD needs only 4 wires — SDA and SCL are the two data lines on A4/A5.',
+        'Read the DHT11, then print the numbers to the LCD each few seconds.'] },
+
+    /* ar14 — Fan control: TMP36 on A0, relay IN on D7 switches a 12V fan, LED on D13 */
+    ar14: { name:'Fan control', idea:'Temp sensor + relay · Automation',
+      view:{ x:2.6, z:-5.9, zoom:1.5 },
+      parts:['TMP36 temperature sensor','Relay module','12V fan','12V power','LED','220Ω resistor'],
+      comps:[
+        {id:'tmp',type:'tmp36',x:-1.9,label:'TMP36 temp sensor'},
+        {id:'led',type:'led',x:-0.3,color:'#ff2a2a',label:'Status LED'},
+        {id:'relay',type:'relay',x:3.2,z:-6.6,table:1,label:'Relay module'},
+        {id:'fan',type:'dcmotor',x:6.0,z:-7.2,table:1,rot:0.3,label:'12V fan'},
+        {id:'psu',type:'battery',x:8.4,z:-6.4,table:1,rot:-0.5,label:'12V power'} ],
+      wires:[
+        ['t:tmp.+','r:5v','red'],['t:tmp.OUT','p:A0','purple'],['t:tmp.-','r:gnd','black'],
+        ['t:relay.S','p:D7','orange'],['t:relay.V','r:5v','red'],['t:relay.G','r:gnd','black'],
+        ['t:psu.+','t:relay.COM','red'],['t:relay.NO','t:fan.1','red'],['t:fan.2','t:psu.-','black'],
+        ['t:led.+','p:D13','cyan',1],['t:led.-','r:gnd','black'] ],
+      rows:[
+        ['TMP36 middle pin (OUT)','A0','purple','Reads the temperature'],
+        ['TMP36 + / −','5V / GND','red','Sensor power'],
+        ['Relay IN','D7','orange','Arduino turns the fan on/off'],
+        ['Relay VCC / GND','5V / GND','red','Relay coil power'],
+        ['Relay COM ← 12V +','12V power +','red','Switched side — NOT the Arduino'],
+        ['Relay NO → fan +','12V fan','red','Fan gets 12V only when the relay clicks'],
+        ['Fan −','12V power −','black',''],
+        ['Status LED +','D13 through 220Ω','cyan','Shows when the fan is on'] ],
+      tips:['The relay keeps the 12V fan circuit separate from the 5V Arduino — that is why a fan needs one.',
+        'Read TMP36 on A0; above a set temperature, switch D7 HIGH to click the relay.'] },
+
     /* ---- PREMIUM: Robot Arm & Claw, session 1 (assets/wiring/robot-arm-claw-1.svg) ---- */
     'robot-arm-claw-1': { name:'Robot Arm & Claw — build & wire', idea:'3 servos + joystick · external power',
       view:{ x:2.4, z:-5.9, zoom:1.55 },
@@ -584,7 +630,74 @@ window.Pinout3D = (function () {
     for (var i = 0; i < xs.length; i++) { var l = box(0.05, 0.16, 0.05, lm); l.position.set(xs[i], 0.1, 0.1); g.add(l); }
     return { g: g, t: { V: V(-0.26, 0, 0.1), DATA: V(0, 0, 0.1), G: V(0.26, 0, 0.1) } };
   }
-  var BUILD = { led: cLED, button: cButton, buzzer: cBuzzer, hcsr04: cHC, servo: cServo, pot: cPot, joystick: cJoystick, battery: cBattery, pir: cPIR, ldr: cLDR, rgb: cRGB, module: cModule, dht: cDHT };
+  function cTMP36() { // TO-92 analog temperature sensor
+    var g = new THREE.Group();
+    var body = cyl(0.2, 0.2, 0.3, M('#1a1a1a', { roughness: .5 }), 16); body.position.y = 0.52; g.add(body);
+    var flat = box(0.03, 0.3, 0.38, M('#111')); flat.position.set(0.18, 0.52, 0); g.add(flat);
+    var lm = legM(), xs = [-0.12, 0, 0.12];
+    for (var i = 0; i < xs.length; i++) { var l = cyl(0.02, 0.02, 0.44, lm, 8); l.position.set(xs[i], 0.22, 0.05); g.add(l); }
+    return { g: g, t: { '+': V(-0.12, 0, 0.05), OUT: V(0, 0, 0.05), '-': V(0.12, 0, 0.05) } };
+  }
+  function cDCMotor() { // small DC gear motor with wheel (also used as a fan)
+    var g = new THREE.Group();
+    var body = cyl(0.33, 0.33, 0.95, M('#d0d5da', { metalness: .7, roughness: .3 })); body.rotation.z = Math.PI / 2; body.position.y = 0.5; g.add(body);
+    var shaft = cyl(0.05, 0.05, 0.5, M('#888')); shaft.rotation.z = Math.PI / 2; shaft.position.set(0.7, 0.5, 0); g.add(shaft);
+    var wheel = cyl(0.55, 0.55, 0.14, M('#222', { roughness: .6 })); wheel.rotation.z = Math.PI / 2; wheel.position.set(0.98, 0.5, 0); g.add(wheel);
+    var t1 = box(0.08, 0.1, 0.1, M('#c9a227')); t1.position.set(-0.55, 0.68, 0.1); g.add(t1);
+    var t2 = box(0.08, 0.1, 0.1, M('#c9a227')); t2.position.set(-0.55, 0.68, -0.1); g.add(t2);
+    return { g: g, t: { '1': V(-0.55, 0.55, 0.1), '2': V(-0.55, 0.55, -0.1) } };
+  }
+  function cRelay() { // single-channel relay module
+    var g = new THREE.Group();
+    var pcb = box(1.7, 0.1, 1.2, M('#1548a0')); pcb.position.y = 0.42; g.add(pcb);
+    var relay = box(0.7, 0.7, 0.95, M('#2a56c6', { roughness: .5 })); relay.position.set(0.35, 0.82, 0); g.add(relay);
+    var term = box(0.95, 0.42, 0.42, M('#1a7a2e', { roughness: .6 })); term.position.set(-0.45, 0.63, -0.3); g.add(term);
+    var lm = legM(), xs = [-0.3, 0, 0.3];
+    for (var i = 0; i < xs.length; i++) { var l = box(0.05, 0.14, 0.05, lm); l.position.set(xs[i], 0.07, 0.52); g.add(l); }
+    return { g: g, t: { S: V(-0.3, 0, 0.52), V: V(0, 0, 0.52), G: V(0.3, 0, 0.52), COM: V(-0.75, 0.42, -0.3), NO: V(-0.15, 0.42, -0.5) } };
+  }
+  function cLCD() { // 16x2 LCD on an I2C backpack
+    var g = new THREE.Group();
+    var board = box(2.8, 0.12, 1.15, M('#163e8c')); board.position.y = 0.5; g.add(board);
+    var c = document.createElement('canvas'); c.width = 512; c.height = 200; var x = c.getContext('2d');
+    x.fillStyle = '#1b8f6a'; x.fillRect(0, 0, 512, 200); x.fillStyle = '#eafff6'; x.font = '700 48px monospace';
+    x.fillText('Temp 24.0 C', 24, 80); x.fillText('Humidity 55%', 24, 150);
+    var screenM = new THREE.MeshStandardMaterial({ map: ctex(c), emissive: '#1b8f6a', emissiveMap: ctex(c), emissiveIntensity: .5 });
+    var bez = M('#0c2d5c');
+    var screen = mesh(new THREE.BoxGeometry(2.4, 0.14, 0.82), [bez, bez, screenM, bez, bez, bez]); screen.position.set(0, 0.58, 0.02); g.add(screen);
+    var lm = legM(), xs = [-0.33, -0.11, 0.11, 0.33];
+    for (var i = 0; i < xs.length; i++) { var l = box(0.05, 0.16, 0.05, lm); l.position.set(xs[i], 0.1, -0.5); g.add(l); }
+    return { g: g, t: { G: V(-0.33, 0, -0.5), V: V(-0.11, 0, -0.5), SDA: V(0.11, 0, -0.5), SCL: V(0.33, 0, -0.5) } };
+  }
+  function cLaptop() {
+    var g = new THREE.Group(), al = M('#a7b0b8', { metalness: .5, roughness: .35 });
+    var base = box(2.4, 0.08, 1.6, al); base.position.y = 0.04; g.add(base);
+    var kb = box(2.0, 0.02, 0.75, M('#2a2f33')); kb.position.set(0, 0.09, 0.15); g.add(kb);
+    var c = document.createElement('canvas'); c.width = 384; c.height = 240; var x = c.getContext('2d');
+    x.fillStyle = '#0f1f24'; x.fillRect(0, 0, 384, 240); x.fillStyle = '#5fd3d6'; x.font = '600 26px system-ui'; x.fillText('Gesture → move', 24, 50);
+    x.strokeStyle = '#26a69a'; x.lineWidth = 4; x.strokeRect(150, 90, 90, 90); x.fillStyle = '#fff'; x.font = '700 30px system-ui'; x.fillText('→', 300, 150);
+    var scr = M('#1b1f22'), face = new THREE.MeshStandardMaterial({ map: ctex(c), emissive: '#ffffff', emissiveMap: ctex(c), emissiveIntensity: .5 });
+    var pivot = new THREE.Group(); pivot.position.set(0, 0.08, -0.8); pivot.rotation.x = -0.28;
+    var s = mesh(new THREE.BoxGeometry(2.4, 1.5, 0.06), [scr, scr, scr, scr, face, scr]); s.position.y = 0.74; pivot.add(s); g.add(pivot);
+    return { g: g, t: { usb: V(1.2, 0.1, 0.2) } };
+  }
+  function cL298N() { // dual H-bridge motor driver
+    var g = new THREE.Group();
+    var pcb = box(2.4, 0.12, 2.0, M('#163e8c')); pcb.position.y = 0.5; g.add(pcb);
+    var heat = box(1.0, 0.55, 1.5, M('#9aa3ab', { metalness: .7, roughness: .3 })); heat.position.set(0.25, 0.8, 0); g.add(heat);
+    var chip = box(0.7, 0.26, 1.1, M('#111')); chip.position.set(0.25, 0.63, 0); g.add(chip);
+    var grn = M('#1a7a2e', { roughness: .6 });
+    var tl = box(0.4, 0.4, 1.0, grn); tl.position.set(-1.1, 0.62, 0); g.add(tl);
+    var tr = box(0.4, 0.4, 1.0, grn); tr.position.set(1.4, 0.62, 0); g.add(tr);
+    var tb = box(1.1, 0.4, 0.4, grn); tb.position.set(-0.3, 0.62, -1.0); g.add(tb);
+    var lm = legM(), inx = [-0.9, -0.6, -0.3, 0.0, 0.3, 0.6];
+    for (var i = 0; i < inx.length; i++) { var l = box(0.05, 0.14, 0.05, lm); l.position.set(inx[i], 0.1, 1.05); g.add(l); }
+    return { g: g, t: {
+      ENA: V(-0.9, 0, 1.05), IN1: V(-0.6, 0, 1.05), IN2: V(-0.3, 0, 1.05), IN3: V(0.0, 0, 1.05), IN4: V(0.3, 0, 1.05), ENB: V(0.6, 0, 1.05),
+      OUT1: V(-1.25, 0.42, -0.35), OUT2: V(-1.25, 0.42, 0.35), OUT3: V(1.55, 0.42, -0.35), OUT4: V(1.55, 0.42, 0.35),
+      V12: V(-0.65, 0.42, -1.15), GND: V(-0.3, 0.42, -1.15), V5: V(0.05, 0.42, -1.15) } };
+  }
+  var BUILD = { led: cLED, button: cButton, buzzer: cBuzzer, hcsr04: cHC, servo: cServo, pot: cPot, joystick: cJoystick, battery: cBattery, pir: cPIR, ldr: cLDR, rgb: cRGB, module: cModule, dht: cDHT, tmp36: cTMP36, dcmotor: cDCMotor, relay: cRelay, lcd: cLCD, laptop: cLaptop, l298n: cL298N };
 
   function pinPos(n) { return DIG.hasOwnProperty(n) ? V(DIG[n], 0.53, -2.45) : V(PWR[n], 0.53, 2.45); }
 
