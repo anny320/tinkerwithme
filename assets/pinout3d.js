@@ -276,7 +276,7 @@ window.Pinout3D = (function () {
     /* ar15 — Simon Says: 4 LEDs D2..D5, 4 buttons D8..D11, buzzer D6 */
     ar15: { name:'Simon Says game', idea:'4 LEDs + 4 buttons · Memory',
       view:{ x:0.4, z:-5.4, zoom:1.3 },
-      parts:['4 LEDs (R/G/Y/B)','4 push buttons','Buzzer','4 × 220Ω resistor'],
+      parts:['4 LEDs (R/G/Y/B)','4 push buttons','Buzzer','4 × 220Ω resistor','4 × 10kΩ resistor (button pull-downs)'],
       comps:[
         {id:'lr',type:'led',x:-3.0,color:'#ff2a2a',label:'Red LED'},
         {id:'lg',type:'led',x:-2.2,color:'#22e05a',label:'Green LED'},
@@ -292,18 +292,21 @@ window.Pinout3D = (function () {
         ['t:lg.+','p:D3','green',1],['t:lg.-','r:gnd','black'],
         ['t:ly.+','p:D4','orange',1],['t:ly.-','r:gnd','black'],
         ['t:lb.+','p:D5','blue',1],['t:lb.-','r:gnd','black'],
-        ['t:br.a','p:D8','pink'],['t:br.b','r:gnd','black'],
-        ['t:bg.a','p:D9','teal'],['t:bg.b','r:gnd','black'],
-        ['t:by.a','p:D10','purple'],['t:by.b','r:gnd','black'],
-        ['t:bb.a','p:D11','orange'],['t:bb.b','r:gnd','black'],
+        ['t:br.a','p:D8','pink'],['t:br.a','r:gnd','black','10kΩ'],['t:br.b','r:5v','red'],
+        ['t:bg.a','p:D9','teal'],['t:bg.a','r:gnd','black','10kΩ'],['t:bg.b','r:5v','red'],
+        ['t:by.a','p:D10','purple'],['t:by.a','r:gnd','black','10kΩ'],['t:by.b','r:5v','red'],
+        ['t:bb.a','p:D11','orange'],['t:bb.a','r:gnd','black','10kΩ'],['t:bb.b','r:5v','red'],
         ['t:buz.+','p:D6','pink'],['t:buz.-','r:gnd','black'] ],
       rows:[
         ['4 LEDs + (long legs)','D2, D3, D4, D5','cyan','Red/Green/Yellow/Blue, each via 220Ω'],
-        ['4 buttons (one leg each)','D8, D9, D10, D11','pink','INPUT_PULLUP, one per colour'],
-        ['Every button + LED −','GND (blue rail)','black','Shared ground'],
+        ['4 buttons — signal leg','D8, D9, D10, D11','pink','One per colour; a press sends HIGH'],
+        ['Same signal leg','GND through 10kΩ','black','Pull-down holds the pin LOW until pressed'],
+        ['4 buttons — other leg','5V (red rail)','red','A press connects the pin to 5V'],
+        ['LED − (short legs)','GND (blue rail)','black','Shared ground'],
         ['Buzzer +','D6','pink','Plays each colour’s note'],
         ['Buzzer −','GND (blue rail)','black',''] ],
       tips:['Pair each button under its LED so players press the matching colour.',
+        'Each button needs a 10kΩ pull-down to GND so its pin reads LOW until pressed — the code reads a press as HIGH.',
         'Each colour gets its own note, so the pattern is a little tune.'] },
 
     /* ar21 — Robot arm basics: 4 servos (D9/D10/D11/D6) + 4 knobs (A0..A3) + battery */
