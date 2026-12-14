@@ -112,6 +112,15 @@
 .p3d .p3d-table{padding:12px 14px 14px}
 /* Kid mode: keep the fun 3D build but hide the grown-up pin table + tips, so little ones get a simple picture (same as before the 3D viewer). */
 #main.kidmode .p3d-table{display:none}
+/* Simplified, friendly pinout for Kid mode — shown instead of the engineering table. */
+.p3d-kidtable{padding:12px 14px 16px}
+.p3d-kidtable h3{font-size:18px;margin:0 0 10px;color:var(--ink)}
+.p3d-kidtable ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.p3d-kidtable li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:clamp(16px,2.6vw,19px);line-height:1.3;background:var(--orange-soft);border:2px solid var(--ink);border-radius:12px;padding:10px 14px}
+.p3d-kidtable .dot{width:18px;height:18px;border-radius:50%;flex:none;box-shadow:0 0 0 2px rgba(0,0,0,.18)}
+.p3d-kidtable .pp{font-weight:500;flex:1 1 auto}
+.p3d-kidtable .hint{margin-left:auto;font-size:13px;font-weight:400;opacity:.7}
+#main:not(.kidmode) .p3d-kidtable{display:none}
 .p3d-pins{width:100%;border-collapse:collapse;font-size:14px}
 .p3d-pins th{text-align:left;font-weight:600;font-size:12px;opacity:.65;padding:6px 8px;border-bottom:2px solid var(--ink)}
 .p3d-pins td{padding:7px 8px;border-bottom:1px solid var(--border-strong,#e0d9cf);vertical-align:top}
@@ -808,6 +817,24 @@ const twSay = {
 };
 if (twSay.supported()) { twSay.pickVoice(); speechSynthesis.onvoiceschanged = () => twSay.pickVoice(); }
 
+// A friendly, big-text pinout for Kid mode, built from the 3D build's own rows.
+// Same wiring as the grown-up table, shown with a colour dot and "pin 13" wording.
+function kidPinHTML(diagramId) {
+  const b = window.Pinout3D && Pinout3D.BUILDS && Pinout3D.BUILDS[diagramId];
+  if (!b || !b.rows || !b.rows.length) return '';
+  const WIRE = { red:'#e53935', black:'#2b2b2b', yellow:'#f2c200', blue:'#1e88e5', purple:'#8e24aa', pink:'#ec407a', orange:'#fb8c00', teal:'#26a69a', green:'#43a047', cyan:'#00acc1', brown:'#6d4c41', gray:'#8a949b' };
+  const nicePin = p => String(p)
+    .replace(/\bD(\d+)\b/g, 'pin $1')
+    .replace(/\bA(\d)\b/g, 'pin A$1')
+    .replace(/\s*\(red rail\)/i, '').replace(/\s*\(blue rail\)/i, '');
+  const items = b.rows.map(r => {
+    const dot = WIRE[r[2]] || '#8a949b';
+    const hint = r[3] ? `<span class="hint">${esc(r[3])}</span>` : '';
+    return `<li><span class="dot" style="background:${dot}"></span><span class="pp"><b>${esc(r[0])}</b> → <b>${esc(nicePin(r[1]))}</b></span>${hint}</li>`;
+  }).join('');
+  return `<h3>🔌 Where each wire goes</h3><ul>${items}</ul>`;
+}
+
 function wireLessonTools(L) {
   const tools = $('lesson-tools'), body = $('lesson-body');
   if (!tools || !body) return;
@@ -834,8 +861,10 @@ function wireLessonTools(L) {
               <div class="p3d-load">Loading the 3D workbench…</div>
             </div>
             <div class="p3d-table"></div>
+            <div class="p3d-kidtable"></div>
           </figure>`;
         Pinout3D.mount(dg.querySelector('.p3d'));
+        const kt = dg.querySelector('.p3d-kidtable'); if (kt) kt.innerHTML = kidPinHTML(diagramId);
       } else {
         const cap = isAI ? '🧠 How it works' : '🔌 Wiring diagram — how to connect it';
         dg.innerHTML = `<figure class="wire-diagram"><figcaption>${cap}</figcaption><img src="assets/wiring/${esc(diagramId)}.svg" alt="${esc(alt)}" loading="lazy"></figure>`;
