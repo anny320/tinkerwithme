@@ -213,6 +213,37 @@ window.Pinout3D = (function () {
       tips:['After power-up the PIR needs 30–60 seconds to settle before it stops false alarms.',
         'The two orange knobs on the PIR set how sensitive it is and how long it stays triggered.'] },
 
+    /* ar14 — Fan control: TMP36 Vout A0, relay IN D7, status LED D6; fan switched via relay off its own battery (content-ar14) */
+    ar14: { name:'Fan control', idea:'TMP36 + relay + fan · Automation',
+      view:{ x:1.4, z:-6.0, zoom:1.7 },
+      parts:['TMP36 temperature sensor','Relay module','DC fan','4×AA battery pack','Status LED','220Ω resistor'],
+      comps:[
+        {id:'tmp',type:'tmp36',x:-2.6,label:'TMP36 temp sensor'},
+        {id:'led',type:'led',x:-1.1,color:'#ff8a1e',label:'Status LED'},
+        {id:'rel',type:'relay',x:2.6,z:-7.2,table:1,label:'Relay module'},
+        {id:'fan',type:'fan',x:5.2,z:-7.4,table:1,label:'DC fan'},
+        {id:'bat',type:'battery',x:7.6,z:-6.6,table:1,rot:-0.5,label:'4×AA battery'} ],
+      wires:[
+        ['t:tmp.V','r:5v','red'], ['t:tmp.OUT','p:A0','purple'], ['t:tmp.G','r:gnd','black'],
+        ['t:led.+','p:D6','orange',1], ['t:led.-','r:gnd','black'],
+        ['t:rel.IN','p:D7','yellow'], ['t:rel.VCC','r:5v','red'], ['t:rel.GND','r:gnd','black'],
+        ['t:bat.+','t:rel.COM','red'], ['t:rel.NO','t:fan.+','orange'], ['t:fan.-','t:bat.-','black'] ],
+      rows:[
+        ['TMP36 +V (left leg, flat face toward you)','5V (red rail)','red','Sensor power'],
+        ['TMP36 Vout (middle leg)','A0','purple','Voltage rises ~10 mV per °C'],
+        ['TMP36 GND (right leg)','GND (blue rail)','black',''],
+        ['Status LED + (long leg)','D6 through 220Ω','orange','Lights up while the fan is on'],
+        ['Status LED − (short leg)','GND (blue rail)','black',''],
+        ['Relay IN','D7','yellow','HIGH turns the fan on'],
+        ['Relay VCC','5V (red rail)','red','Powers the relay coil'],
+        ['Relay GND','GND (blue rail)','black',''],
+        ['Battery +','Relay COM','red','The fan runs on the battery, never the Arduino'],
+        ['Relay NO','Fan +','orange','The relay closes this contact to run the fan'],
+        ['Fan −','Battery −','black','The fan circuit stays separate from the Arduino'] ],
+      tips:['The TMP36’s flat face has three legs: +V, Vout, GND (left → right). Vout climbs ~10 mV for every °C.',
+        'A relay lets a tiny Arduino pin switch a motor that needs its own battery — the two circuits never touch.',
+        'Hysteresis (on at 28°C, off at 26°C) stops the fan flickering on and off around one temperature.'] },
+
     /* ---- PREMIUM: Robot Arm & Claw, session 1 (assets/wiring/robot-arm-claw-1.svg) ---- */
     'robot-arm-claw-1': { name:'Robot Arm & Claw — build & wire', idea:'3 servos + joystick · external power',
       view:{ x:2.4, z:-5.9, zoom:1.55 },
@@ -441,7 +472,44 @@ window.Pinout3D = (function () {
     for (var i = 0; i < xs.length; i++) { var l = cyl(0.02, 0.02, 0.42, lm, 8); l.position.set(xs[i], 0.2, 0); g.add(l); }
     return { g: g, t: { R: V(-0.15, 0, 0), C: V(-0.05, 0, 0), G: V(0.05, 0, 0), B: V(0.15, 0, 0) } };
   }
-  var BUILD = { led: cLED, button: cButton, buzzer: cBuzzer, hcsr04: cHC, servo: cServo, pot: cPot, joystick: cJoystick, battery: cBattery, pir: cPIR, ldr: cLDR, rgb: cRGB };
+  function cTMP36() {
+    var g = new THREE.Group(), blk = M('#1b1b1b', { roughness: .5 });
+    var body = cyl(0.2, 0.2, 0.46, blk, 20); body.position.y = 0.55; g.add(body);
+    var flat = box(0.42, 0.46, 0.05, blk); flat.position.set(0, 0.55, 0.18); g.add(flat);
+    var lm = legM(), xs = [-0.14, 0, 0.14];
+    for (var i = 0; i < xs.length; i++) { var l = cyl(0.022, 0.022, 0.5, lm, 8); l.position.set(xs[i], 0.25, 0.14); g.add(l); }
+    var s = label('+  out  −', '#ffffff', 0.17); s.position.set(0, 0.2, 0.34); g.add(s);
+    return { g: g, t: { V: V(-0.14, 0, 0.14), OUT: V(0, 0, 0.14), G: V(0.14, 0, 0.14) } };
+  }
+  function cRelay() {
+    var g = new THREE.Group();
+    var pcb = box(1.8, 0.09, 1.2, M('#1565c0')); pcb.position.y = 0.5; g.add(pcb);
+    var blk = box(0.8, 0.62, 1.0, M('#2457c5', { roughness: .4 })); blk.position.set(0.25, 0.86, 0); g.add(blk);
+    var relLbl = label('RELAY', '#2457c5', 0.2); relLbl.position.set(0.25, 1.32, 0); g.add(relLbl);
+    var tm = M('#1b63c8'), scr = M('#c7ccd1', { metalness: .75, roughness: .3 }), tz = [-0.34, 0, 0.34];
+    for (var i = 0; i < 3; i++) { var t = box(0.32, 0.34, 0.28, tm); t.position.set(0.74, 0.71, tz[i]); g.add(t); var sc = cyl(0.07, 0.07, 0.05, scr, 10); sc.position.set(0.74, 0.9, tz[i]); g.add(sc); }
+    var lm = legM(), hz = [-0.26, 0, 0.26];
+    var hdr = box(0.42, 0.16, 0.95, M('#111')); hdr.position.set(-0.74, 0.6, 0); g.add(hdr);
+    for (var j = 0; j < 3; j++) { var p = box(0.05, 0.22, 0.05, lm); p.position.set(-0.74, 0.42, hz[j]); g.add(p); }
+    var ll = label('IN · VCC · GND', '#ffffff', 0.16); ll.position.set(-0.74, 0.95, 0); g.add(ll);
+    var lr = label('NC · COM · NO', '#ffffff', 0.16); lr.position.set(0.74, 1.08, 0); g.add(lr);
+    return { g: g, t: {
+      IN: V(-0.74, 0.32, 0.26), VCC: V(-0.74, 0.32, 0), GND: V(-0.74, 0.32, -0.26),
+      NC: V(0.74, 0.55, -0.34), COM: V(0.74, 0.55, 0), NO: V(0.74, 0.55, 0.34) } };
+  }
+  function cFan() {
+    var g = new THREE.Group(), frameM = M('#20242a', { roughness: .6 });
+    var fr = box(1.4, 0.5, 1.4, frameM); fr.position.y = 0.45; g.add(fr);
+    var recess = cyl(0.56, 0.56, 0.54, M('#15181c'), 28); recess.position.y = 0.46; g.add(recess);
+    var hub = cyl(0.2, 0.2, 0.34, M('#0e1013')); hub.position.y = 0.62; g.add(hub);
+    var bladeM = M('#333a44', { roughness: .5 });
+    for (var i = 0; i < 5; i++) { var a = i * (Math.PI * 2 / 5); var bl = box(0.52, 0.04, 0.17, bladeM); bl.position.set(Math.cos(a) * 0.28, 0.6, Math.sin(a) * 0.28); bl.rotation.y = a; bl.rotation.z = 0.32; g.add(bl); }
+    var cv1 = new THREE.CatmullRomCurve3([V(0.35, 0.3, 0.6), V(0.6, 0.25, 0.82), V(0.72, 0.2, 0.92)]); g.add(mesh(new THREE.TubeGeometry(cv1, 8, 0.035, 6, false), M('#e53935')));
+    var cv2 = new THREE.CatmullRomCurve3([V(0.12, 0.3, 0.62), V(0.28, 0.25, 0.88), V(0.36, 0.2, 0.98)]); g.add(mesh(new THREE.TubeGeometry(cv2, 8, 0.035, 6, false), M('#2b2b2b')));
+    var sp = label('+', '#e53935', 0.2); sp.position.set(0.72, 0.42, 0.92); g.add(sp);
+    return { g: g, t: { '+': V(0.72, 0.2, 0.92), '-': V(0.36, 0.2, 0.98) } };
+  }
+  var BUILD = { led: cLED, button: cButton, buzzer: cBuzzer, hcsr04: cHC, servo: cServo, pot: cPot, joystick: cJoystick, battery: cBattery, pir: cPIR, ldr: cLDR, rgb: cRGB, tmp36: cTMP36, relay: cRelay, fan: cFan };
 
   function pinPos(n) { return DIG.hasOwnProperty(n) ? V(DIG[n], 0.53, -2.45) : V(PWR[n], 0.53, 2.45); }
 
