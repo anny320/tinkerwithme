@@ -221,12 +221,12 @@ window.Pinout3D = (function () {
         {id:'led',type:'led',x:0.9,color:'#ff2a2a',label:'LED'} ],
       wires:[
         ['t:touch.V','r:5v','red'],['t:touch.G','r:gnd','black'],['t:touch.S','p:D2','yellow'],
-        ['t:led.+','p:D13','cyan',1],['t:led.-','r:gnd','black'] ],
+        ['t:led.+','p:D8','cyan',1],['t:led.-','r:gnd','black'] ],
       rows:[
         ['Touch VCC','5V (red rail)','red','Power'],
         ['Touch GND','GND (blue rail)','black',''],
         ['Touch SIG','D2','yellow','Goes HIGH when you touch the pad'],
-        ['LED + (long leg)','D13 through 220Ω','cyan','Turns on at a touch'],
+        ['LED + (long leg)','D8 through 220Ω','cyan','Turns on at a touch'],
         ['LED − (short leg)','GND (blue rail)','black',''] ],
       tips:['The TTP223 pad still works through paper or thin plastic.',
         'It behaves like a button with no moving parts — touch = HIGH.'] },
@@ -325,14 +325,14 @@ window.Pinout3D = (function () {
         ['t:p2.L','r:5v','red'],['t:p2.W','p:A1','teal'],['t:p2.R','r:gnd','black'],
         ['t:p3.L','r:5v','red'],['t:p3.W','p:A2','purple'],['t:p3.R','r:gnd','black'],
         ['t:p4.L','r:5v','red'],['t:p4.W','p:A3','pink'],['t:p4.R','r:gnd','black'],
-        ['t:s1.SIG','p:D9','orange'],['t:s2.SIG','p:D10','teal'],['t:s3.SIG','p:D11','purple'],['t:s4.SIG','p:D6','pink'],
+        ['t:s1.SIG','p:D3','orange'],['t:s2.SIG','p:D5','teal'],['t:s3.SIG','p:D6','purple'],['t:s4.SIG','p:D9','pink'],
         ['t:s1.V','t:bat.+','red'],['t:s2.V','t:bat.+','red'],['t:s3.V','t:bat.+','red'],['t:s4.V','t:bat.+','red'],
         ['t:s1.G','t:bat.-','brown'],['t:s2.G','t:bat.-','brown'],['t:s3.G','t:bat.-','brown'],['t:s4.G','t:bat.-','brown'],
         ['t:bat.-','r:gnd','black'] ],
       rows:[
         ['4 knob middle legs','A0, A1, A2, A3','orange','One knob per joint'],
         ['Knob outer legs','5V and GND','red','One side 5V, the other GND'],
-        ['Servo signals','D9, D10, D11, D6','purple','Base / shoulder / elbow / claw'],
+        ['Servo signals','D3, D5, D6, D9','purple','Base / shoulder / elbow / claw'],
         ['Every servo +V','Battery + (5–6V)','red','Servos run on their own supply'],
         ['Every servo GND','Battery −','brown','Servo ground'],
         ['Battery −','Arduino GND (blue rail)','black','Common ground — essential'] ],
@@ -358,7 +358,7 @@ window.Pinout3D = (function () {
       tips:['An I2C LCD needs only 4 wires — SDA and SCL are the two data lines on A4/A5.',
         'Read the DHT11, then print the numbers to the LCD each few seconds.'] },
 
-    /* ar14 — Fan control: TMP36 on A0, relay IN on D7 switches a 12V fan, LED on D13 */
+    /* ar14 — Fan control: TMP36 on A0, relay IN on D7 switches a 12V fan, LED on D6 */
     ar14: { name:'Fan control', idea:'Temp sensor + relay · Automation',
       view:{ x:2.6, z:-5.9, zoom:1.5 },
       parts:['TMP36 temperature sensor','Relay module','12V fan','12V power','LED','220Ω resistor'],
@@ -372,7 +372,7 @@ window.Pinout3D = (function () {
         ['t:tmp.+','r:5v','red'],['t:tmp.OUT','p:A0','purple'],['t:tmp.-','r:gnd','black'],
         ['t:relay.S','p:D7','orange'],['t:relay.V','r:5v','red'],['t:relay.G','r:gnd','black'],
         ['t:psu.+','t:relay.COM','red'],['t:relay.NO','t:fan.1','red'],['t:fan.2','t:psu.-','black'],
-        ['t:led.+','p:D13','cyan',1],['t:led.-','r:gnd','black'] ],
+        ['t:led.+','p:D6','cyan',1],['t:led.-','r:gnd','black'] ],
       rows:[
         ['TMP36 middle pin (OUT)','A0','purple','Reads the temperature'],
         ['TMP36 + / −','5V / GND','red','Sensor power'],
@@ -381,7 +381,7 @@ window.Pinout3D = (function () {
         ['Relay COM ← 12V +','12V power +','red','Switched side — NOT the Arduino'],
         ['Relay NO → fan +','12V fan','red','Fan gets 12V only when the relay clicks'],
         ['Fan −','12V power −','black',''],
-        ['Status LED +','D13 through 220Ω','cyan','Shows when the fan is on'] ],
+        ['Status LED +','D6 through 220Ω','cyan','Shows when the fan is on'] ],
       tips:['The relay keeps the 12V fan circuit separate from the 5V Arduino — that is why a fan needs one.',
         'Read TMP36 on A0; above a set temperature, switch D7 HIGH to click the relay.'] },
 
