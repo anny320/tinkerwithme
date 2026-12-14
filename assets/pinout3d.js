@@ -559,7 +559,93 @@ window.Pinout3D = (function () {
         ['Battery −','Arduino GND (blue rail)','black','Common ground — this link is essential'] ],
       tips:['Servos pull too much current for the Arduino’s 5V. Power them from 4×AA (5–6V), never the USB 5V.',
         'Join the battery − to the Arduino GND so they share a ground, or the servos jitter.',
-        'A 1000µF capacitor across the battery rails smooths the current spikes when the servos move.'] }
+        'A 1000µF capacitor across the battery rails smooths the current spikes when the servos move.'] },
+
+    /* ---- PREMIUM: Smart Home Builder, session 1 — Smart lighting (assets/wiring/smart-home-builder-1.svg) ---- */
+    'smart-home-builder-1': { name:'Smart Home — Smart lighting', idea:'LDR + relay + PIR · Automation',
+      view:{ x:1.4, z:-5.9, zoom:1.6 },
+      parts:['Light sensor (LDR)','10kΩ resistor','Relay module','Room light LED','PIR motion sensor','Hallway LED','220Ω resistor'],
+      comps:[
+        {id:'ldr',type:'ldr',x:-3.0,label:'Light sensor (LDR)'},
+        {id:'pir',type:'pir',x:-1.5,label:'PIR motion sensor'},
+        {id:'hled',type:'led',x:0.4,color:'#ffd600',label:'Hallway LED'},
+        {id:'rled',type:'led',x:1.4,color:'#fff3b0',label:'Room light'},
+        {id:'rel',type:'relay',x:3.6,z:-7.0,table:1,label:'Relay (room light)'} ],
+      wires:[
+        ['t:ldr.a','r:5v','red'],['t:ldr.b','p:A0','purple'],['t:ldr.b','r:gnd','black','10kΩ'],
+        ['t:pir.VCC','r:5v','red'],['t:pir.OUT','p:D2','yellow'],['t:pir.GND','r:gnd','black'],
+        ['t:hled.+','p:D8','orange',1],['t:hled.-','r:gnd','black'],
+        ['t:rel.S','p:D7','teal'],['t:rel.V','r:5v','red'],['t:rel.G','r:gnd','black'],
+        ['t:rel.COM','r:5v','red'],['t:rel.NO','t:rled.+','red'],['t:rled.-','r:gnd','black'] ],
+      rows:[
+        ['LDR one leg','5V (red rail)','red','Daylight sensor'],
+        ['LDR other leg','A0','purple','With a 10kΩ to GND it makes a voltage divider'],
+        ['10kΩ resistor','A0 → GND','black','Pull-down for the LDR'],
+        ['PIR VCC','5V (red rail)','red','Motion sensor power'],
+        ['PIR OUT','D2','yellow','Goes HIGH when it sees movement'],
+        ['PIR GND','GND (blue rail)','black',''],
+        ['Hallway LED + (long leg)','D8 through 220Ω','orange','PIR turns this on'],
+        ['Hallway LED − (short leg)','GND (blue rail)','black',''],
+        ['Relay IN','D7','teal','Switches the room light (this module is ON when IN is LOW)'],
+        ['Relay VCC / GND','5V / GND','red','Relay coil power'],
+        ['Relay COM ← 5V','5V (red rail)','red','Power for the room light'],
+        ['Relay NO → room light +','Room LED','red','The relay switches the room light on/off'],
+        ['Room light −','GND (blue rail)','black',''] ],
+      tips:['When the LDR reads dark, the code closes the relay and the room light comes on.',
+        'This relay module is active-LOW: digitalWrite(D7, LOW) turns it ON.',
+        'The PIR lights the hallway LED on its own, so movement is lit even in daytime.'] },
+
+    /* ---- PREMIUM: Smart Home Builder, session 2 — Climate control (assets/wiring/smart-home-builder-2.svg) ---- */
+    'smart-home-builder-2': { name:'Smart Home — Climate control', idea:'TMP36 + relay + fan · Automation',
+      view:{ x:1.6, z:-5.9, zoom:1.6 },
+      parts:['TMP36 temperature sensor','Relay module','DC fan','4×AA battery pack'],
+      comps:[
+        {id:'tmp',type:'tmp36',x:-1.6,label:'TMP36 temp sensor'},
+        {id:'rel',type:'relay',x:2.2,z:-7.0,table:1,label:'Relay (fan)'},
+        {id:'fan',type:'dcmotor',x:4.8,z:-7.2,table:1,rot:0.3,label:'Fan (+6V)'},
+        {id:'bat',type:'battery',x:7.0,z:-6.5,table:1,rot:-0.5,label:'4×AA fan power'} ],
+      wires:[
+        ['t:tmp.+','r:5v','red'],['t:tmp.OUT','p:A1','purple'],['t:tmp.-','r:gnd','black'],
+        ['t:rel.S','p:D4','teal'],['t:rel.V','r:5v','red'],['t:rel.G','r:gnd','black'],
+        ['t:bat.+','t:rel.COM','red'],['t:rel.NO','t:fan.1','red'],['t:fan.2','t:bat.-','black'] ],
+      rows:[
+        ['TMP36 +V (left leg)','5V (red rail)','red','Sensor power'],
+        ['TMP36 Vout (middle leg)','A1','purple','Voltage rises ~10 mV per °C'],
+        ['TMP36 GND (right leg)','GND (blue rail)','black',''],
+        ['Relay IN','D4','teal','Above 28°C the code turns the fan on'],
+        ['Relay VCC / GND','5V / GND','red','Relay coil power'],
+        ['Battery +','Relay COM','red','The fan runs on its own battery'],
+        ['Relay NO → fan +','Fan','red','The relay closes this to run the fan'],
+        ['Fan −','Battery −','black','Fan circuit stays separate from the Arduino'] ],
+      tips:['Read the TMP36 on A1; above about 28°C, switch the relay to run the fan.',
+        'The fan has its own 4×AA supply — a motor should never draw from the Arduino’s 5V pin.',
+        'Use hysteresis (on at 28°C, off at 26°C) so the fan doesn’t flicker around one temperature.'] },
+
+    /* ---- PREMIUM: Smart Home Builder, session 3 — Security (assets/wiring/smart-home-builder-3.svg) ---- */
+    'smart-home-builder-3': { name:'Smart Home — Security', idea:'HC-SR04 + buzzer + servo lock · Security',
+      view:{ x:1.6, z:-5.9, zoom:1.6 },
+      parts:['HC-SR04 sensor','Piezo buzzer','SG90 servo (door bolt)'],
+      comps:[
+        {id:'hc',type:'hcsr04',x:-1.8,label:'HC-SR04 (door)'},
+        {id:'buz',type:'buzzer',x:0.7,label:'Buzzer (alarm)'},
+        {id:'srv',type:'servo',x:3.6,z:-6.6,table:1,label:'Servo (door bolt)'} ],
+      wires:[
+        ['t:hc.VCC','r:5v','red'],['t:hc.TRIG','p:D11','orange'],['t:hc.ECHO','p:D12','teal'],['t:hc.GND','r:gnd','black'],
+        ['t:buz.+','p:D3','pink'],['t:buz.-','r:gnd','black'],
+        ['t:srv.SIG','p:D9','cyan'],['t:srv.V','r:5v','red'],['t:srv.G','r:gnd','brown'] ],
+      rows:[
+        ['HC-SR04 VCC','5V (red rail)','red','Door sensor power'],
+        ['HC-SR04 TRIG','D11','orange','Sends the ultrasonic ping'],
+        ['HC-SR04 ECHO','D12','teal','Hears the echo come back'],
+        ['HC-SR04 GND','GND (blue rail)','black',''],
+        ['Buzzer +','D3','pink','tone() sounds the alarm when someone is near'],
+        ['Buzzer −','GND (blue rail)','black',''],
+        ['Servo signal (orange)','D9','cyan','Drives the bolt lock open/closed'],
+        ['Servo +5V (red)','5V (red rail)','red','One SG90 can run from the Arduino 5V'],
+        ['Servo GND (brown)','GND (blue rail)','brown',''] ],
+      tips:['The HC-SR04 watches the doorway; when something is closer than your set distance, sound the buzzer.',
+        'The servo is the bolt: write one angle to lock, another to unlock.',
+        'A single SG90 is fine on the Arduino’s 5V; add a battery only if you drive several servos.'] }
   };
 
   /* ================= rendering helpers (Three.js) ================= */
