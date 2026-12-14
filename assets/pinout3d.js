@@ -213,6 +213,68 @@ window.Pinout3D = (function () {
       tips:['After power-up the PIR needs 30–60 seconds to settle before it stops false alarms.',
         'The two orange knobs on the PIR set how sensitive it is and how long it stays triggered.'] },
 
+    /* ar17 — Mini smart city: traffic R13/Y12/G11, street D10, HC-SR04 TRIG D9/ECHO D8, parking D7/D6,
+       LDR A0, parallel 16×2 LCD rs D2/en D3/d4 D4/d5 D5/d6 A1/d7 A2 + contrast pot (content-ar17) */
+    ar17: { name:'Mini smart city', idea:'LEDs + LCD + sensors · Systems',
+      view:{ x:0.2, z:-5.8, zoom:2.0 },
+      parts:['6 LEDs (traffic, street, 2 parking)','HC-SR04 sensor','Light sensor (LDR)','16×2 LCD','Contrast knob','6 × 220Ω + 10kΩ resistor'],
+      comps:[
+        {id:'rled',type:'led',x:-3.3,color:'#ff2a2a',label:'Traffic red'},
+        {id:'yled',type:'led',x:-2.6,color:'#ffd600',label:'Traffic yellow'},
+        {id:'gled',type:'led',x:-1.9,color:'#22e05a',label:'Traffic green'},
+        {id:'st',type:'led',x:-1.0,color:'#fff3b0',label:'Street light'},
+        {id:'pf',type:'led',x:-0.1,color:'#22e05a',label:'Parking free'},
+        {id:'po',type:'led',x:0.6,color:'#ff2a2a',label:'Parking full'},
+        {id:'ldr',type:'ldr',x:1.6,label:'Light sensor (LDR)'},
+        {id:'pot',type:'pot',x:2.8,label:'Contrast knob'},
+        {id:'hc',type:'hcsr04',x:-2.1,z:-7.9,table:1,label:'Parking sensor'},
+        {id:'lcd',type:'lcd16',x:2.7,z:-7.9,table:1,label:'16×2 LCD'} ],
+      wires:[
+        ['t:rled.+','p:D13','cyan',1], ['t:rled.-','r:gnd','black'],
+        ['t:yled.+','p:D12','blue',1], ['t:yled.-','r:gnd','black'],
+        ['t:gled.+','p:D11','green',1], ['t:gled.-','r:gnd','black'],
+        ['t:st.+','p:D10','orange',1], ['t:st.-','r:gnd','black'],
+        ['t:pf.+','p:D7','teal',1], ['t:pf.-','r:gnd','black'],
+        ['t:po.+','p:D6','pink',1], ['t:po.-','r:gnd','black'],
+        ['t:hc.VCC','r:5v','red'], ['t:hc.TRIG','p:D9','orange'], ['t:hc.ECHO','p:D8','teal'], ['t:hc.GND','r:gnd','black'],
+        ['t:ldr.a','r:5v','red'], ['t:ldr.b','p:A0','purple'], ['t:ldr.b','r:gnd','black','10kΩ'],
+        ['t:pot.L','r:5v','red'], ['t:pot.W','t:lcd.V0','yellow'], ['t:pot.R','r:gnd','black'],
+        ['t:lcd.VSS','r:gnd','black'], ['t:lcd.VDD','r:5v','red'], ['t:lcd.RW','r:gnd','black'],
+        ['t:lcd.RS','p:D2','green'], ['t:lcd.EN','p:D3','blue'],
+        ['t:lcd.D4','p:D4','purple'], ['t:lcd.D5','p:D5','pink'], ['t:lcd.D6','p:A1','teal'], ['t:lcd.D7','p:A2','cyan'],
+        ['t:lcd.A','r:5v','red',1], ['t:lcd.K','r:gnd','black'] ],
+      rows:[
+        ['Traffic red LED +','D13 through 220Ω','cyan','Stop'],
+        ['Traffic yellow LED +','D12 through 220Ω','blue','Get ready'],
+        ['Traffic green LED +','D11 through 220Ω','green','Go'],
+        ['Street light LED +','D10 through 220Ω','orange','Comes on automatically at night'],
+        ['Parking-free LED +','D7 through 220Ω','teal','Green = bay empty'],
+        ['Parking-full LED +','D6 through 220Ω','pink','Red = bay taken'],
+        ['All LED − (short legs)','GND (blue rail)','black','Share the blue rail'],
+        ['HC-SR04 VCC','5V (red rail)','red','Parking sensor power'],
+        ['HC-SR04 TRIG','D9','orange','Pings the parking bay'],
+        ['HC-SR04 ECHO','D8','teal','Hears the echo back'],
+        ['HC-SR04 GND','GND (blue rail)','black',''],
+        ['LDR one leg','5V (red rail)','red','Daylight sensor'],
+        ['LDR other leg','A0','purple','With a 10kΩ to GND it makes a voltage divider'],
+        ['10kΩ resistor','A0 → GND','black','Pull-down for the LDR'],
+        ['Contrast knob middle leg','LCD V0 (pin 3)','yellow','Turn it to make the text readable'],
+        ['Contrast knob outer legs','5V and GND','red','One side 5V, the other GND'],
+        ['LCD VSS (pin 1) / RW (pin 5)','GND (blue rail)','black','Ground and read/write both to GND'],
+        ['LCD VDD (pin 2)','5V (red rail)','red','LCD power'],
+        ['LCD RS (pin 4)','D2','green','Command vs character'],
+        ['LCD EN (pin 6)','D3','blue','Enable / latch'],
+        ['LCD D4 (pin 11)','D4','purple','4-bit data'],
+        ['LCD D5 (pin 12)','D5','pink','4-bit data'],
+        ['LCD D6 (pin 13)','A1','teal','A1 used as a digital pin'],
+        ['LCD D7 (pin 14)','A2','cyan','A2 used as a digital pin'],
+        ['LCD A (pin 15)','5V through 220Ω','red','Backlight +'],
+        ['LCD K (pin 16)','GND (blue rail)','black','Backlight −'] ],
+      tips:['This project uses nearly every pin — the LCD alone needs six logic wires plus power, contrast and backlight.',
+        'A 16×2 LCD in 4-bit mode only needs D4–D7 (pins 11–14); pins 7–10 (D0–D3) stay empty.',
+        'Analog pins A1 and A2 double as ordinary digital pins here — that is how the LCD gets its last two data lines.',
+        'If the screen is blank or shows only boxes, turn the contrast knob (V0) — that is almost always the fix.'] },
+
     /* ---- PREMIUM: Robot Arm & Claw, session 1 (assets/wiring/robot-arm-claw-1.svg) ---- */
     'robot-arm-claw-1': { name:'Robot Arm & Claw — build & wire', idea:'3 servos + joystick · external power',
       view:{ x:2.4, z:-5.9, zoom:1.55 },
@@ -441,7 +503,26 @@ window.Pinout3D = (function () {
     for (var i = 0; i < xs.length; i++) { var l = cyl(0.02, 0.02, 0.42, lm, 8); l.position.set(xs[i], 0.2, 0); g.add(l); }
     return { g: g, t: { R: V(-0.15, 0, 0), C: V(-0.05, 0, 0), G: V(0.05, 0, 0), B: V(0.15, 0, 0) } };
   }
-  var BUILD = { led: cLED, button: cButton, buzzer: cBuzzer, hcsr04: cHC, servo: cServo, pot: cPot, joystick: cJoystick, battery: cBattery, pir: cPIR, ldr: cLDR, rgb: cRGB };
+  function cLCD16() {
+    var g = new THREE.Group();
+    var pcb = box(3.4, 0.12, 1.5, M('#1f7a37', { roughness: .6 })); pcb.position.y = 0.5; g.add(pcb);
+    var bez = box(3.0, 0.16, 1.0, M('#0b0f14')); bez.position.set(0, 0.58, -0.15); g.add(bez);
+    var disp = box(2.7, 0.08, 0.72, M('#17409e', { roughness: .3 })); disp.position.set(0, 0.65, -0.15); g.add(disp);
+    var row = new THREE.MeshStandardMaterial({ color: '#cfe0ff', emissive: '#5f86df', emissiveIntensity: .35, roughness: .4 });
+    var t1 = box(2.2, 0.02, 0.1, row); t1.position.set(-0.1, 0.70, -0.32); g.add(t1);
+    var t2 = box(1.5, 0.02, 0.1, row); t2.position.set(-0.45, 0.70, 0.0); g.add(t2);
+    var lm = legM();
+    var hdr = box(3.25, 0.14, 0.12, M('#111')); hdr.position.set(0, 0.56, 0.68); g.add(hdr);
+    for (var i = 0; i < 16; i++) { var p = box(0.05, 0.2, 0.05, lm); p.position.set(-1.5 + i * 0.2, 0.44, 0.68); g.add(p); }
+    var lab = label('16×2 LCD', '#ffffff', 0.26); lab.position.set(0, 1.02, -0.15); g.add(lab);
+    var px = function (i) { return -1.5 + i * 0.2; }, y = 0.34, z = 0.68;
+    return { g: g, t: {
+      VSS: V(px(0), y, z), VDD: V(px(1), y, z), V0: V(px(2), y, z),
+      RS: V(px(3), y, z), RW: V(px(4), y, z), EN: V(px(5), y, z),
+      D4: V(px(10), y, z), D5: V(px(11), y, z), D6: V(px(12), y, z), D7: V(px(13), y, z),
+      A: V(px(14), y, z), K: V(px(15), y, z) } };
+  }
+  var BUILD = { led: cLED, button: cButton, buzzer: cBuzzer, hcsr04: cHC, servo: cServo, pot: cPot, joystick: cJoystick, battery: cBattery, pir: cPIR, ldr: cLDR, rgb: cRGB, lcd16: cLCD16 };
 
   function pinPos(n) { return DIG.hasOwnProperty(n) ? V(DIG[n], 0.53, -2.45) : V(PWR[n], 0.53, 2.45); }
 
