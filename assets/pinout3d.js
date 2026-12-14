@@ -242,7 +242,60 @@ window.Pinout3D = (function () {
         ['Battery −','Arduino GND (blue rail)','black','Common ground — this link is essential'] ],
       tips:['Servos pull too much current for the Arduino’s 5V. Power them from 4×AA (5–6V), never the USB 5V.',
         'Join the battery − to the Arduino GND so they share a ground, or the servos jitter.',
-        'A 1000µF capacitor across the battery rails smooths the current spikes when the servos move.'] }
+        'A 1000µF capacitor across the battery rails smooths the current spikes when the servos move.'] },
+
+    ar5: { name:'Capacitive touch sensor', idea:'Touch module toggles an LED',
+      parts:['TTP223 capacitive touch module','LED','220Ω resistor'],
+      comps:[
+        {id:'tp',type:'touch',x:-1.3,label:'Touch sensor'},
+        {id:'led',type:'led',x:1.2,color:'#ffd600',label:'LED'} ],
+      wires:[
+        ['t:tp.VCC','r:5v','red'],['t:tp.GND','r:gnd','black'],['t:tp.OUT','p:D2','yellow'],
+        ['t:led.+','p:D8','cyan',1],['t:led.-','r:gnd','black'] ],
+      rows:[
+        ['Touch sensor VCC','5V (red rail)','red','Sensor power'],
+        ['Touch sensor OUT','D2','yellow','Goes HIGH when you touch the pad'],
+        ['Touch sensor GND','GND (blue rail)','black',''],
+        ['LED + (long leg)','D8 through 220Ω','cyan','Flips on/off with each touch'],
+        ['LED − (short leg)','GND (blue rail)','black',''] ],
+      tips:['Each touch flips the LED — the code remembers the last state so it toggles instead of flickering.',
+        'The gold pad is the touch area; it even works through a thin sticker or sheet of paper.',
+        'The LED’s long leg is +. Put the 220Ω resistor between D8 and the long leg.'] },
+
+    ar8: { name:'Temperature logger', idea:'DHT11 reads temperature + humidity',
+      parts:['DHT11 temperature + humidity module','Jumper wires'],
+      comps:[ {id:'dht',type:'dht',x:0,label:'DHT11 sensor'} ],
+      wires:[
+        ['t:dht.VCC','r:5v','red'],['t:dht.DATA','p:D2','yellow'],['t:dht.GND','r:gnd','black'] ],
+      rows:[
+        ['DHT11 VCC (+)','5V (red rail)','red','Sensor power'],
+        ['DHT11 DATA','D2','yellow','Sends temperature + humidity'],
+        ['DHT11 GND (−)','GND (blue rail)','black',''] ],
+      tips:['Read the DHT11 only once every ~2 seconds — the sketch waits, so keep that delay.',
+        'On a 3-pin DHT11 module the middle pin is DATA. A bare 4-pin sensor needs a 10kΩ resistor from DATA to +.',
+        'Open Tools ▸ Serial Monitor at 9600 to watch the readings.'] },
+
+    ar19: { name:'Weather station', idea:'DHT11 + I2C LCD screen',
+      view:{ x:1.0, z:-6.9, zoom:1.35 },
+      parts:['DHT11 temperature + humidity module','16×2 I2C LCD screen','Jumper wires'],
+      comps:[
+        {id:'dht',type:'dht',x:-1.7,label:'DHT11 sensor'},
+        {id:'lcd',type:'lcd',x:2.2,z:-8.2,table:1,label:'I2C LCD (0x27)'} ],
+      wires:[
+        ['t:dht.VCC','r:5v','red'],['t:dht.DATA','p:D2','yellow'],['t:dht.GND','r:gnd','black'],
+        ['t:lcd.VCC','r:5v','red'],['t:lcd.GND','r:gnd','black'],
+        ['t:lcd.SDA','p:A4','blue'],['t:lcd.SCL','p:A5','green'] ],
+      rows:[
+        ['DHT11 VCC (+)','5V (red rail)','red','Sensor power'],
+        ['DHT11 DATA','D2','yellow','Temperature + humidity'],
+        ['DHT11 GND (−)','GND (blue rail)','black',''],
+        ['LCD VCC','5V (red rail)','red','Screen power'],
+        ['LCD GND','GND (blue rail)','black',''],
+        ['LCD SDA','A4','blue','I2C data line'],
+        ['LCD SCL','A5','green','I2C clock line'] ],
+      tips:['The I2C LCD uses just two signal wires: SDA → A4 and SCL → A5 on the Uno.',
+        'Blank screen? Tweak the little blue contrast pot on the back, or try address 0x3F instead of 0x27.',
+        'The DHT11 updates every ~2 seconds: top row shows temperature, bottom row humidity.'] }
   };
 
   /* ================= rendering helpers (Three.js) ================= */
@@ -441,7 +494,39 @@ window.Pinout3D = (function () {
     for (var i = 0; i < xs.length; i++) { var l = cyl(0.02, 0.02, 0.42, lm, 8); l.position.set(xs[i], 0.2, 0); g.add(l); }
     return { g: g, t: { R: V(-0.15, 0, 0), C: V(-0.05, 0, 0), G: V(0.05, 0, 0), B: V(0.15, 0, 0) } };
   }
-  var BUILD = { led: cLED, button: cButton, buzzer: cBuzzer, hcsr04: cHC, servo: cServo, pot: cPot, joystick: cJoystick, battery: cBattery, pir: cPIR, ldr: cLDR, rgb: cRGB };
+  function cTouch(c) {
+    // TTP223 capacitive touch module: small board with a gold touch pad and a 3-pin header.
+    var g = new THREE.Group();
+    var pcb = box(0.85, 0.08, 0.95, M('#4a0b6b', { roughness: .5 })); pcb.position.y = 0.45; g.add(pcb);
+    var pad = box(0.5, 0.05, 0.5, M('#c9a227', { metalness: .55, roughness: .4 })); pad.position.set(0, 0.5, 0.16); g.add(pad);
+    var lm = legM(), xs = [-0.2, 0, 0.2];
+    for (var i = 0; i < xs.length; i++) { var l = box(0.05, 0.3, 0.05, lm); l.position.set(xs[i], 0.22, -0.42); g.add(l); }
+    return { g: g, t: { VCC: V(-0.2, 0.06, -0.42), GND: V(0, 0.06, -0.42), OUT: V(0.2, 0.06, -0.42) } };
+  }
+  function cDHT(c) {
+    // DHT11 temperature + humidity module: blue perforated case on a small board, 3 pins.
+    var g = new THREE.Group();
+    var board = box(0.95, 0.08, 0.7, M('#1565c0', { roughness: .5 })); board.position.y = 0.44; g.add(board);
+    var body = box(0.62, 0.72, 0.36, M('#2f72d6', { roughness: .6 })); body.position.set(0, 0.84, 0.08); g.add(body);
+    for (var i = -1; i <= 1; i++) { var h = cyl(0.05, 0.05, 0.06, M('#0d3f80'), 8); h.rotation.x = Math.PI / 2; h.position.set(i * 0.16, 0.98, 0.27); g.add(h); }
+    var lm = legM(), xs = [-0.22, 0, 0.22];
+    for (var j = 0; j < xs.length; j++) { var l = box(0.05, 0.32, 0.05, lm); l.position.set(xs[j], 0.22, -0.3); g.add(l); }
+    return { g: g, t: { VCC: V(-0.22, 0.06, -0.3), DATA: V(0, 0.06, -0.3), GND: V(0.22, 0.06, -0.3) } };
+  }
+  function cLCD(c) {
+    // 16×2 I2C LCD: green board, blue backlit screen, 4-pin I2C header (GND/VCC/SDA/SCL) at one end.
+    var g = new THREE.Group();
+    var board = box(2.6, 0.1, 1.05, M('#0b6b3a', { roughness: .5 })); board.position.y = 0.5; g.add(board);
+    var bezel = box(2.3, 0.16, 0.8, M('#111', { roughness: .5 })); bezel.position.set(0, 0.6, 0.05); g.add(bezel);
+    var screen = box(2.0, 0.05, 0.62, M('#1b4db0', { roughness: .3, emissive: '#1746a6', emissiveIntensity: .35 })); screen.position.set(0, 0.69, 0.05); g.add(screen);
+    var rowM = M('#bfe3ff', { emissive: '#bfe3ff', emissiveIntensity: .45 });
+    var r1 = box(1.5, 0.02, 0.09, rowM); r1.position.set(-0.1, 0.72, -0.06); g.add(r1);
+    var r2 = box(1.3, 0.02, 0.09, rowM); r2.position.set(-0.2, 0.72, 0.17); g.add(r2);
+    var lm = legM(), xs = [-1.3, -1.1, -0.9, -0.7];
+    for (var i = 0; i < xs.length; i++) { var l = box(0.05, 0.3, 0.05, lm); l.position.set(xs[i], 0.24, -0.47); g.add(l); }
+    return { g: g, t: { GND: V(-1.3, 0.08, -0.47), VCC: V(-1.1, 0.08, -0.47), SDA: V(-0.9, 0.08, -0.47), SCL: V(-0.7, 0.08, -0.47) } };
+  }
+  var BUILD = { led: cLED, button: cButton, buzzer: cBuzzer, hcsr04: cHC, servo: cServo, pot: cPot, joystick: cJoystick, battery: cBattery, pir: cPIR, ldr: cLDR, rgb: cRGB, touch: cTouch, dht: cDHT, lcd: cLCD };
 
   function pinPos(n) { return DIG.hasOwnProperty(n) ? V(DIG[n], 0.53, -2.45) : V(PWR[n], 0.53, 2.45); }
 
