@@ -90,6 +90,12 @@ td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 td.pin{font-weight:700;white-space:nowrap}
 tr.feed td{background:var(--soft)}
 .note{margin-top:14px;font-size:14px;opacity:.75}
+.code{margin-top:26px}
+.codebar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.codebar h3{font-size:18px;color:var(--deep)}
+.codebar button{min-height:40px;padding:8px 16px;border-radius:10px;border:0;background:var(--teal);color:#fff;font-weight:500}
+.code pre{margin:10px 0 0;padding:14px 16px;border-radius:12px;background:light-dark(#0e1517,#060b0c);color:#e8f0f1;overflow:auto;border:1px solid var(--line)}
+.code code{font:13px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre;tab-size:2}
 #all h2{font-size:24px;margin-top:34px}
 #all table{margin-top:10px}
 </style>
@@ -104,11 +110,17 @@ tr.feed td{background:var(--soft)}
       <div class="tips"><h3>Build tips</h3><ul id="tips"></ul></div>
     </div>
     <table class="stack"><thead><tr><th>Component pin</th><th>Arduino pin</th><th>Wire</th><th>What it does</th></tr></thead><tbody id="rows"></tbody></table>
-    <p class="note">Every build shares the same pin plan, so one labelled board works for all stations. Station B matches Crack_the_Code_lock.ino.</p>
+    <p class="note">Every build shares the same pin plan, so one labelled board works for all stations.</p>
+    <div class="code" id="codewrap" hidden>
+      <div class="codebar"><h3>Code to flash</h3><button id="copy" type="button">Copy</button></div>
+      <pre><code id="code"></code></pre>
+      <p class="note">Open the Arduino IDE, paste this in, choose <b>Tools &rsaquo; Board &rsaquo; Arduino Uno</b>, then click <b>Upload</b>. The pins match the wiring table above exactly, so no code changes are needed.</p>
+    </div>
   </section>
   <section id="all" hidden></section>
 </main>
 
+<script src="rsa-sketches.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
@@ -167,6 +179,10 @@ function showText(p){
   $('parts').innerHTML=p.parts.map(x=>`<li>${esc(x)}</li>`).join('');
   $('tips').innerHTML=p.tips.map(x=>`<li>${esc(x)}</li>`).join('');
   $('rows').innerHTML=tableRows(p);
+  const code=(typeof RSA_SKETCHES!=='undefined'&&RSA_SKETCHES[p.key])||'';
+  $('code').textContent=code;
+  $('codewrap').hidden=!code;
+  $('copy').textContent='Copy';
 }
 
 /* ---------- 3D ---------- */
@@ -424,6 +440,12 @@ function go(k){
   $('one').hidden=all;$('all').hidden=!all;stage.hidden=all;
   if(!all){showText(p);if(ok){buildProject(p);resize()}}
 }
+$('copy').addEventListener('click',async()=>{
+  const text=$('code').textContent;
+  try{await navigator.clipboard.writeText(text);}
+  catch(e){const r=document.createRange();r.selectNodeContents($('code'));const s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy')}catch(_){};s.removeAllRanges();}
+  $('copy').textContent='Copied!';setTimeout(()=>$('copy').textContent='Copy',1600);
+});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(location.hash!=='#'+k)location.hash=k;else go(k)});
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
 go(location.hash.slice(1)||'guard');
