@@ -23,7 +23,7 @@ window.Pinout3D = (function () {
   var COL = { red:'#e53935', black:'#2b2b2b', yellow:'#f2c200', blue:'#1e88e5', purple:'#8e24aa',
     pink:'#ec407a', orange:'#fb8c00', teal:'#26a69a', green:'#43a047', cyan:'#00acc1', brown:'#6d4c41', gray:'#8a949b' };
   var CNAME = { red:'Red', black:'Black', yellow:'Yellow', blue:'Blue', purple:'Purple', pink:'Pink',
-    orange:'Orange', teal:'Teal', green:'Green', cyan:'Cyan', brown:'Brown', gray:'USB cable' };
+    orange:'Orange', teal:'Teal', green:'Green', cyan:'Cyan', brown:'Brown', gray:'Gray' };
 
   /* Power the breadboard rails from the Arduino (drawn on every build) */
   var FEEDS = [ ['p:5V','r:5v@-3.2','red'], ['p:GNDT','r:gnd@-2.9','black'] ];
@@ -645,7 +645,341 @@ window.Pinout3D = (function () {
         ['Servo GND (brown)','GND (blue rail)','brown',''] ],
       tips:['The HC-SR04 watches the doorway; when something is closer than your set distance, sound the buzzer.',
         'The servo is the bolt: write one angle to lock, another to unlock.',
-        'A single SG90 is fine on the Arduino’s 5V; add a battery only if you drive several servos.'] }
+        'A single SG90 is fine on the Arduino’s 5V; add a battery only if you drive several servos.'] },
+
+    /* ---- PREMIUM: Self-Driving Car (assets/wiring/self-driving-car-*.svg) ---- */
+    'self-driving-car-1': { name:'Self-Driving Car — make it move', idea:'L298N + 2 motors · Robotics',
+      view:{ x:2.6, z:-6.2, zoom:1.8 },
+      parts:['Motor driver (L298N)','2 × DC motor','Battery pack (6–9V)'],
+      comps:[
+        {id:'drv',type:'l298n',x:1.4,z:-7.0,table:1,label:'L298N motor driver'},
+        {id:'ml',type:'dcmotor',x:4.8,z:-7.9,table:1,label:'Motor A (left)'},
+        {id:'mr',type:'dcmotor',x:4.8,z:-5.9,table:1,label:'Motor B (right)'},
+        {id:'bat',type:'battery',x:7.2,z:-6.9,table:1,rot:-0.5,label:'Battery 6–9V'} ],
+      wires:[
+        ['t:drv.ENA','p:D5','green'],['t:drv.IN1','p:D6','blue'],['t:drv.IN2','p:D7','teal'],
+        ['t:drv.IN3','p:D8','purple'],['t:drv.IN4','p:D9','pink'],['t:drv.ENB','p:D10','cyan'],
+        ['t:drv.GND','r:gnd','black'],
+        ['t:bat.+','t:drv.V12','red'],['t:bat.-','t:drv.GND','brown'],
+        ['t:drv.OUT1','t:ml.1','red'],['t:drv.OUT2','t:ml.2','black'],
+        ['t:drv.OUT3','t:mr.1','red'],['t:drv.OUT4','t:mr.2','black'] ],
+      rows:[
+        ['L298N ENA','D5','green','Left motor speed (PWM)'],
+        ['L298N IN1 / IN2','D6 / D7','blue','Left motor direction'],
+        ['L298N IN3 / IN4','D8 / D9','purple','Right motor direction'],
+        ['L298N ENB','D10','cyan','Right motor speed (PWM)'],
+        ['L298N +12V','Battery + (6–9V)','red','Motor power — not from the Arduino'],
+        ['L298N GND','Battery − and Arduino GND','brown','Shared ground — essential'],
+        ['OUT1 / OUT2','Left motor','red','Left wheel'],
+        ['OUT3 / OUT4','Right motor','red','Right wheel'] ],
+      tips:['The motors run on their own 6–9V battery through the L298N, never the Arduino’s 5V.',
+        'Tie the battery −, the L298N GND and the Arduino GND together so they share a ground.',
+        'ENA and ENB set speed with analogWrite; IN1–IN4 set each motor’s direction.'] },
+
+    'self-driving-car-2': { name:'Self-Driving Car — follow the line', idea:'2 IR line sensors · Robotics',
+      view:{ x:0.4, z:-5.4, zoom:1.4 },
+      parts:['2 × IR line sensor'],
+      comps:[
+        {id:'irL',type:'module',x:-1.6,label:'IR sensor (left)'},
+        {id:'irR',type:'module',x:0.8,label:'IR sensor (right)'} ],
+      wires:[
+        ['t:irL.V','r:5v','red'],['t:irL.G','r:gnd','black'],['t:irL.S','p:A0','purple'],
+        ['t:irR.V','r:5v','red'],['t:irR.G','r:gnd','black'],['t:irR.S','p:A1','blue'] ],
+      rows:[
+        ['Left IR VCC / GND','5V / GND','red','Sensor power'],
+        ['Left IR OUT','A0','purple','Low over white, high over black (or the reverse)'],
+        ['Right IR VCC / GND','5V / GND','red','Sensor power'],
+        ['Right IR OUT','A1','blue','Reads the other side of the line'] ],
+      tips:['Black absorbs the infrared and white reflects it — so each sensor “sees” the floor.',
+        'If one sensor slips off the line, steer back toward it. That keeps the car on track.',
+        'Use the little screw on each sensor to tune it for your floor and lighting.'] },
+
+    'self-driving-car-3': { name:'Self-Driving Car — dodge obstacles', idea:'HC-SR04 distance · Robotics',
+      view:{ x:0.2, z:-5.2, zoom:1.35 },
+      parts:['HC-SR04 sensor'],
+      comps:[ {id:'hc',type:'hcsr04',x:-0.4,label:'HC-SR04 (front)'} ],
+      wires:[ ['t:hc.VCC','r:5v','red'],['t:hc.TRIG','p:D11','orange'],['t:hc.ECHO','p:D12','teal'],['t:hc.GND','r:gnd','black'] ],
+      rows:[
+        ['HC-SR04 VCC','5V (red rail)','red','Sensor power'],
+        ['HC-SR04 TRIG','D11','orange','Sends the ultrasonic ping'],
+        ['HC-SR04 ECHO','D12','teal','Hears the echo come back'],
+        ['HC-SR04 GND','GND (blue rail)','black',''] ],
+      tips:['TRIG sends a pulse; time how long ECHO stays HIGH, then distance = time ÷ 58 (in cm).',
+        'When something is closer than your limit, stop and turn — then drive on.',
+        'Give pulseIn a timeout so the car never freezes when nothing is in range.'] },
+
+    /* ---- PREMIUM: Smart City (assets/wiring/smart-city-*.svg) ---- */
+    'smart-city-1': { name:'Smart City — traffic lights', idea:'3 LEDs + crossing buzzer · Systems',
+      view:{ x:0, z:-5.4, zoom:1.3 },
+      parts:['Red LED','Amber LED','Green LED','Crossing buzzer','3 × 220Ω resistor'],
+      comps:[
+        {id:'rled',type:'led',x:-2.4,color:'#ff2a2a',label:'Red'},
+        {id:'aled',type:'led',x:-1.2,color:'#ffb300',label:'Amber'},
+        {id:'gled',type:'led',x:0.0,color:'#22e05a',label:'Green'},
+        {id:'buz',type:'buzzer',x:1.6,label:'Walk buzzer'} ],
+      wires:[
+        ['t:rled.+','p:D2','cyan',1],['t:rled.-','r:gnd','black'],
+        ['t:aled.+','p:D3','orange',1],['t:aled.-','r:gnd','black'],
+        ['t:gled.+','p:D4','green',1],['t:gled.-','r:gnd','black'],
+        ['t:buz.+','p:D5','pink'],['t:buz.-','r:gnd','black'] ],
+      rows:[
+        ['Red LED + (long leg)','D2 through 220Ω','cyan','Stop'],
+        ['Amber LED +','D3 through 220Ω','orange','Get ready'],
+        ['Green LED +','D4 through 220Ω','green','Go'],
+        ['Walk buzzer +','D5','pink','Beeps for the crossing'],
+        ['All − legs','GND (blue rail)','black','Shared ground'] ],
+      tips:['Light the LEDs in a timed loop: green, amber, red, then back to green.',
+        'The buzzer beeps during the walk phase so people know it is safe to cross.'] },
+
+    'smart-city-2': { name:'Smart City — street lights', idea:'LDR + 4 lamps · Systems',
+      view:{ x:0, z:-5.4, zoom:1.35 },
+      parts:['Light sensor (LDR)','10kΩ resistor','4 lamp LEDs','4 × 220Ω resistor'],
+      comps:[
+        {id:'ldr',type:'ldr',x:-3.0,label:'Light sensor (LDR)'},
+        {id:'l1',type:'led',x:-1.4,color:'#fff3b0',label:'Lamp 1'},
+        {id:'l2',type:'led',x:-0.5,color:'#fff3b0',label:'Lamp 2'},
+        {id:'l3',type:'led',x:0.4,color:'#fff3b0',label:'Lamp 3'},
+        {id:'l4',type:'led',x:1.3,color:'#fff3b0',label:'Lamp 4'} ],
+      wires:[
+        ['t:ldr.a','r:5v','red'],['t:ldr.b','p:A0','purple'],['t:ldr.b','r:gnd','black','10kΩ'],
+        ['t:l1.+','p:D2','cyan',1],['t:l1.-','r:gnd','black'],
+        ['t:l2.+','p:D3','blue',1],['t:l2.-','r:gnd','black'],
+        ['t:l3.+','p:D4','teal',1],['t:l3.-','r:gnd','black'],
+        ['t:l4.+','p:D5','green',1],['t:l4.-','r:gnd','black'] ],
+      rows:[
+        ['LDR one leg','5V (red rail)','red','Daylight sensor'],
+        ['LDR other leg','A0','purple','With a 10kΩ to GND it makes a voltage divider'],
+        ['10kΩ resistor','A0 → GND','black','Pull-down for the LDR'],
+        ['4 lamp LEDs +','D2, D3, D4, D5','cyan','Each through its own 220Ω'],
+        ['All LED − legs','GND (blue rail)','black','Shared ground'] ],
+      tips:['Darker → a lower analogRead(A0). Below your threshold, switch all four lamps on.',
+        'Cover the LDR with your hand to test it — the street lamps should come on.'] },
+
+    'smart-city-3': { name:'Smart City — parking barrier', idea:'HC-SR04 + servo barrier · Systems',
+      view:{ x:1.4, z:-5.9, zoom:1.6 },
+      parts:['HC-SR04 sensor','SG90 servo (barrier arm)'],
+      comps:[
+        {id:'hc',type:'hcsr04',x:-1.6,label:'HC-SR04 (entry)'},
+        {id:'srv',type:'servo',x:3.4,z:-6.6,table:1,label:'Servo (barrier arm)'} ],
+      wires:[
+        ['t:hc.VCC','r:5v','red'],['t:hc.TRIG','p:D11','orange'],['t:hc.ECHO','p:D12','teal'],['t:hc.GND','r:gnd','black'],
+        ['t:srv.SIG','p:D9','cyan'],['t:srv.V','r:5v','red'],['t:srv.G','r:gnd','brown'] ],
+      rows:[
+        ['HC-SR04 VCC','5V (red rail)','red','Entry sensor power'],
+        ['HC-SR04 TRIG','D11','orange','Pings the entry'],
+        ['HC-SR04 ECHO','D12','teal','Hears the echo back'],
+        ['HC-SR04 GND','GND (blue rail)','black',''],
+        ['Servo signal','D9','cyan','Lifts and lowers the barrier arm'],
+        ['Servo +5V / GND','5V / GND','red','One SG90 runs from the Arduino 5V'] ],
+      tips:['When a car gets close, lift the barrier; after it passes, lower it again.',
+        'Act only on the far→near change, so each car is counted once.'] },
+
+    'smart-city-4': { name:'Smart City — weather station', idea:'TMP36 + heat-warning LED · Systems',
+      view:{ x:0, z:-5.4, zoom:1.35 },
+      parts:['TMP36 temperature sensor','Warning LED','220Ω resistor'],
+      comps:[
+        {id:'tmp',type:'tmp36',x:-1.3,label:'TMP36 temp sensor'},
+        {id:'led',type:'led',x:0.6,color:'#ff2a2a',label:'Heat-warning LED'} ],
+      wires:[
+        ['t:tmp.+','r:5v','red'],['t:tmp.OUT','p:A1','purple'],['t:tmp.-','r:gnd','black'],
+        ['t:led.+','p:D6','orange',1],['t:led.-','r:gnd','black'] ],
+      rows:[
+        ['TMP36 +V','5V (red rail)','red','Sensor power'],
+        ['TMP36 Vout (middle)','A1','purple','Voltage rises ~10 mV per °C'],
+        ['TMP36 GND','GND (blue rail)','black',''],
+        ['Warning LED +','D6 through 220Ω','orange','Lights when the city gets too hot'],
+        ['Warning LED −','GND (blue rail)','black',''] ],
+      tips:['Turn the reading into °C, then light the LED above about 30°C.',
+        'TMP36: 0°C ≈ 0.5V, then 10 mV per degree. Volts = analogRead × 5 ÷ 1023.'] },
+
+    /* ---- PREMIUM: IoT Garden Monitor (assets/wiring/iot-garden-monitor-*.svg) ---- */
+    'iot-garden-monitor-1': { name:'IoT Garden — auto-watering', idea:'Soil + relay + pump · IoT',
+      view:{ x:1.6, z:-5.9, zoom:1.7 },
+      parts:['Soil-moisture sensor','Relay module','Water pump','4×AA pump power','Buzzer'],
+      comps:[
+        {id:'soil',type:'module',x:-2.6,label:'Soil-moisture sensor'},
+        {id:'buz',type:'buzzer',x:-0.6,label:'Buzzer (too dry!)'},
+        {id:'rel',type:'relay',x:2.2,z:-7.0,table:1,label:'Relay (pump)'},
+        {id:'pump',type:'dcmotor',x:5.0,z:-7.2,table:1,rot:0.3,label:'Water pump'},
+        {id:'bat',type:'battery',x:7.2,z:-6.5,table:1,rot:-0.5,label:'4×AA pump power'} ],
+      wires:[
+        ['t:soil.V','r:5v','red'],['t:soil.G','r:gnd','black'],['t:soil.S','p:A0','purple'],
+        ['t:buz.+','p:D8','pink'],['t:buz.-','r:gnd','black'],
+        ['t:rel.S','p:D7','teal'],['t:rel.V','r:5v','red'],['t:rel.G','r:gnd','black'],
+        ['t:bat.+','t:rel.COM','red'],['t:rel.NO','t:pump.1','red'],['t:pump.2','t:bat.-','black'] ],
+      rows:[
+        ['Soil sensor AOUT','A0','purple','Dry soil reads low'],
+        ['Soil VCC / GND','5V / GND','red','Sensor power'],
+        ['Buzzer +','D8','pink','Warns when the soil is too dry'],
+        ['Relay IN','D7','teal','Switches the pump when the soil is dry'],
+        ['Relay VCC / GND','5V / GND','red','Relay coil power'],
+        ['Battery + → Relay COM','4×AA +','red','Pump power — its own battery'],
+        ['Relay NO → pump +','Water pump','red','The relay runs the pump'],
+        ['Pump −','Battery −','black','Pump circuit stays separate from the Arduino'] ],
+      tips:['Read the soil on A0; when it is drier than your threshold, switch the relay to run the pump.',
+        'The pump has its own 4×AA supply — never run a pump straight from the Arduino.',
+        'Water in short bursts and re-check the soil, so you don’t flood the plant.'] },
+
+    'iot-garden-monitor-2': { name:'IoT Garden — sense the plant', idea:'Soil + LDR + TMP36 · IoT',
+      view:{ x:0, z:-5.4, zoom:1.35 },
+      parts:['Soil-moisture sensor','Light sensor (LDR)','10kΩ resistor','TMP36 temperature sensor'],
+      comps:[
+        {id:'soil',type:'module',x:-2.6,label:'Soil moisture (A0)'},
+        {id:'ldr',type:'ldr',x:-0.4,label:'LDR light (A1)'},
+        {id:'tmp',type:'tmp36',x:1.3,label:'TMP36 temp (A2)'} ],
+      wires:[
+        ['t:soil.V','r:5v','red'],['t:soil.G','r:gnd','black'],['t:soil.S','p:A0','purple'],
+        ['t:ldr.a','r:5v','red'],['t:ldr.b','p:A1','blue'],['t:ldr.b','r:gnd','black','10kΩ'],
+        ['t:tmp.+','r:5v','red'],['t:tmp.OUT','p:A2','teal'],['t:tmp.-','r:gnd','black'] ],
+      rows:[
+        ['Soil sensor AOUT','A0','purple','Wet = high, dry = low'],
+        ['LDR + 10kΩ divider','A1','blue','How bright the room is'],
+        ['10kΩ resistor','A1 → GND','black','Pull-down for the LDR'],
+        ['TMP36 Vout','A2','teal','Air temperature in °C'],
+        ['All sensors VCC / GND','5V / GND','red','Shared power and ground'] ],
+      tips:['Three analog sensors on A0/A1/A2 — print all three to the Serial Monitor.',
+        'That is “the plant’s world in numbers”: moisture, light and temperature.'] },
+
+    /* ---- PREMIUM: Smart Plant Carer (assets/wiring/smart-plant-carer-*.svg) ---- */
+    'smart-plant-carer-1': { name:'Smart Plant Carer — self-watering', idea:'Soil + relay + pump · IoT',
+      view:{ x:1.6, z:-5.9, zoom:1.7 },
+      parts:['Soil sensor','Relay module','Water pump','4×AA pump power','Status LED','220Ω resistor'],
+      comps:[
+        {id:'soil',type:'module',x:-2.6,label:'Soil sensor'},
+        {id:'led',type:'led',x:-0.6,color:'#22e05a',label:'Status LED (watering)'},
+        {id:'rel',type:'relay',x:2.2,z:-7.0,table:1,label:'Relay (pump)'},
+        {id:'pump',type:'dcmotor',x:5.0,z:-7.2,table:1,rot:0.3,label:'Water pump'},
+        {id:'bat',type:'battery',x:7.2,z:-6.5,table:1,rot:-0.5,label:'4×AA pump power'} ],
+      wires:[
+        ['t:soil.V','r:5v','red'],['t:soil.G','r:gnd','black'],['t:soil.S','p:A0','purple'],
+        ['t:led.+','p:D8','green',1],['t:led.-','r:gnd','black'],
+        ['t:rel.S','p:D7','teal'],['t:rel.V','r:5v','red'],['t:rel.G','r:gnd','black'],
+        ['t:bat.+','t:rel.COM','red'],['t:rel.NO','t:pump.1','red'],['t:pump.2','t:bat.-','black'] ],
+      rows:[
+        ['Soil sensor AOUT','A0','purple','Dry soil reads low'],
+        ['Soil VCC / GND','5V / GND','red','Sensor power'],
+        ['Status LED +','D8 through 220Ω','green','Glows while the pump is watering'],
+        ['Relay IN','D7','teal','Switches the pump'],
+        ['Relay VCC / GND','5V / GND','red','Relay coil power'],
+        ['Battery + → Relay COM','4×AA +','red','Pump power — its own battery'],
+        ['Relay NO → pump +','Water pump','red','The relay runs the pump'],
+        ['Pump −','Battery −','black','Separate from the Arduino'] ],
+      tips:['When the soil is dry, light the status LED and switch the relay to water.',
+        'The pump runs on its own 4×AA pack; share its ground with the Arduino.'] },
+
+    'smart-plant-carer-2': { name:'Smart Plant Carer — sense & pump', idea:'Soil + relay + pump · IoT',
+      view:{ x:1.6, z:-5.9, zoom:1.7 },
+      parts:['Soil sensor','Relay module (active-LOW)','Water pump','4×AA pump power'],
+      comps:[
+        {id:'soil',type:'module',x:-2.0,label:'Soil sensor'},
+        {id:'rel',type:'relay',x:2.2,z:-7.0,table:1,label:'Relay (pump)'},
+        {id:'pump',type:'dcmotor',x:5.0,z:-7.2,table:1,rot:0.3,label:'Water pump'},
+        {id:'bat',type:'battery',x:7.2,z:-6.5,table:1,rot:-0.5,label:'4×AA pump power'} ],
+      wires:[
+        ['t:soil.V','r:5v','red'],['t:soil.G','r:gnd','black'],['t:soil.S','p:A0','purple'],
+        ['t:rel.S','p:D7','teal'],['t:rel.V','r:5v','red'],['t:rel.G','r:gnd','black'],
+        ['t:bat.+','t:rel.COM','red'],['t:rel.NO','t:pump.1','red'],['t:pump.2','t:bat.-','black'] ],
+      rows:[
+        ['Soil sensor AOUT','A0','purple','Read as a 0–100% wetness'],
+        ['Soil VCC / GND','5V / GND','red','Sensor power'],
+        ['Relay IN','D7','teal','Active-LOW: D7 LOW turns the pump ON'],
+        ['Relay VCC / GND','5V / GND','red','Relay coil power'],
+        ['Battery + → Relay COM','4×AA +','red','Pump power'],
+        ['Relay NO → pump +','Water pump','red','The relay runs the pump'],
+        ['Pump −','Battery −','black','Its own circuit'] ],
+      tips:['The two skills: read soil wetness on A0, and switch a pump with a relay on D7.',
+        'This relay is active-LOW — digitalWrite(D7, LOW) is what turns the pump on.'] },
+
+    /* ---- PREMIUM: Wearable Tech Lab (assets/wiring/wearable-tech-lab-1.svg) ---- */
+    'wearable-tech-lab-1': { name:'Wearable Tech — build & light up', idea:'NeoPixels + sound + button · Wearables',
+      view:{ x:0.4, z:-5.6, zoom:1.5 },
+      parts:['NeoPixel strip (8 WS2812B)','470Ω resistor','1000µF capacitor','Sound sensor','Mode button'],
+      comps:[
+        {id:'snd',type:'module',x:-2.6,label:'Sound sensor'},
+        {id:'btn',type:'button',x:-0.8,cap:'#1e88e5',label:'Mode button'},
+        {id:'strip',type:'strip',x:2.2,z:-7.0,table:1,label:'NeoPixel strip'} ],
+      wires:[
+        ['t:snd.V','r:5v','red'],['t:snd.G','r:gnd','black'],['t:snd.S','p:A0','purple'],
+        ['t:btn.a','p:D2','yellow'],['t:btn.b','r:gnd','black'],
+        ['t:strip.DIN','p:D6','green','470Ω'],['t:strip.V','r:5v','red'],['t:strip.G','r:gnd','black'] ],
+      rows:[
+        ['NeoPixel DIN','D6 through 470Ω','green','Data line to the first pixel'],
+        ['NeoPixel +5V / GND','5V / GND','red','Strip power (add a 1000µF cap across 5V/GND)'],
+        ['Sound sensor AO','A0','purple','Reads how loud it is'],
+        ['Sound VCC / GND','5V / GND','red','Sensor power'],
+        ['Mode button (one leg)','D2','yellow','Press to change the light pattern'],
+        ['Mode button (other leg)','GND (blue rail)','black','INPUT_PULLUP — no resistor needed'] ],
+      tips:['Put a 470Ω resistor on the data line and a 1000µF capacitor across 5V/GND — it protects the first pixel.',
+        'The sound sensor on A0 lets the lights react to music or clapping.',
+        'The mode button uses INPUT_PULLUP, so it only needs a wire to GND.'] },
+
+    /* ---- PREMIUM: Musical Instrument Builder (assets/wiring/musical-instrument-builder-1.svg) ---- */
+    'musical-instrument-builder-1': { name:'Musical Instrument — theremin + keys', idea:'HC-SR04 + buttons + buzzer · Music',
+      view:{ x:0.2, z:-5.6, zoom:1.5 },
+      parts:['HC-SR04 sensor','Piezo buzzer','4 piano-key buttons','Tempo knob (potentiometer)'],
+      comps:[
+        {id:'hc',type:'hcsr04',x:-2.8,label:'HC-SR04 (theremin)'},
+        {id:'pot',type:'pot',x:-1.2,label:'Tempo knob'},
+        {id:'buz',type:'buzzer',x:0.0,label:'Piezo buzzer'},
+        {id:'k1',type:'button',x:0.9,cap:'#ff2a2a',label:'Key 1'},
+        {id:'k2',type:'button',x:1.6,cap:'#ffb300',label:'Key 2'},
+        {id:'k3',type:'button',x:2.3,cap:'#22e05a',label:'Key 3'},
+        {id:'k4',type:'button',x:3.0,cap:'#1e88e5',label:'Key 4'} ],
+      wires:[
+        ['t:hc.VCC','r:5v','red'],['t:hc.TRIG','p:D11','orange'],['t:hc.ECHO','p:D12','teal'],['t:hc.GND','r:gnd','black'],
+        ['t:buz.+','p:D8','pink'],['t:buz.-','r:gnd','black'],
+        ['t:k1.a','p:D2','cyan'],['t:k1.b','r:gnd','black'],
+        ['t:k2.a','p:D3','blue'],['t:k2.b','r:gnd','black'],
+        ['t:k3.a','p:D4','green'],['t:k3.b','r:gnd','black'],
+        ['t:k4.a','p:D5','purple'],['t:k4.b','r:gnd','black'],
+        ['t:pot.L','r:5v','red'],['t:pot.W','p:A0','yellow'],['t:pot.R','r:gnd','black'] ],
+      rows:[
+        ['HC-SR04 VCC / GND','5V / GND','red','Theremin sensor power'],
+        ['HC-SR04 TRIG','D11','orange','Distance sets the pitch'],
+        ['HC-SR04 ECHO','D12','teal','Hears the echo back'],
+        ['Piezo buzzer +','D8','pink','Makes the sound with tone()'],
+        ['4 key buttons','D2, D3, D4, D5','cyan','Each plays a note; INPUT_PULLUP to GND'],
+        ['Tempo knob middle leg','A0','yellow','Sets the tempo'],
+        ['Knob outer legs','5V and GND','red','One side to 5V, the other to GND'] ],
+      tips:['Move your hand over the HC-SR04 to change the pitch — that is the theremin.',
+        'Each button plays a fixed note with tone(); the knob on A0 sets the tempo.',
+        'A passive piezo works with tone(); a buzzer with its own built-in tone will not.'] },
+
+    /* ---- PREMIUM: Bluetooth Control Lab (assets/wiring/bluetooth-control-lab-1.svg) ---- */
+    'bluetooth-control-lab-1': { name:'Bluetooth Control Lab — the gadget', idea:'HC-05 + LEDs + transistor motor · Comms',
+      view:{ x:1.4, z:-5.9, zoom:1.8 },
+      parts:['HC-05 Bluetooth module','1kΩ + 2kΩ (RX divider)','3 LEDs','3 × 220Ω resistor','2N2222 transistor','330Ω resistor','1N4007 diode','DC motor','4×AA motor power'],
+      comps:[
+        {id:'bt',type:'bluetooth',x:-2.8,z:-7.0,table:1,label:'HC-05 Bluetooth'},
+        {id:'l5',type:'led',x:-2.4,color:'#ff2a2a',label:'LED (D5)'},
+        {id:'l6',type:'led',x:-1.6,color:'#ffd600',label:'LED (D6)'},
+        {id:'l7',type:'led',x:-0.8,color:'#22e05a',label:'LED (D7)'},
+        {id:'q',type:'transistor',x:0.8,label:'2N2222'},
+        {id:'mot',type:'dcmotor',x:4.4,z:-7.2,table:1,rot:0.3,label:'DC motor'},
+        {id:'bat',type:'battery',x:6.8,z:-6.5,table:1,rot:-0.5,label:'4×AA motor power'} ],
+      wires:[
+        ['t:bt.VCC','r:5v','red'],['t:bt.GND','r:gnd','black'],
+        ['t:bt.TXD','p:D10','blue'],
+        ['p:D11','t:bt.RXD','orange','1kΩ'],['t:bt.RXD','r:gnd','black','2kΩ'],
+        ['t:l5.+','p:D5','cyan',1],['t:l5.-','r:gnd','black'],
+        ['t:l6.+','p:D6','orange',1],['t:l6.-','r:gnd','black'],
+        ['t:l7.+','p:D7','green',1],['t:l7.-','r:gnd','black'],
+        ['p:D9','t:q.B','pink','330Ω'],['t:q.E','r:gnd','black'],
+        ['t:bat.+','t:mot.1','red'],['t:mot.2','t:q.C','gray'],['t:mot.1','t:mot.2','gray','1N4007'],
+        ['t:bat.-','r:gnd','brown'] ],
+      rows:[
+        ['HC-05 VCC / GND','5V / GND','red','Module power'],
+        ['HC-05 TXD → Arduino RX','D10','blue','Phone → Arduino messages'],
+        ['Arduino TX → HC-05 RXD','D11 via 1kΩ / 2kΩ divider','orange','Drops 5V to ~3.3V to protect the HC-05'],
+        ['3 LEDs +','D5, D6, D7','cyan','Bluetooth commands switch them, each via 220Ω'],
+        ['Transistor base','D9 via 330Ω','pink','A HIGH turns the motor on'],
+        ['Transistor emitter','GND (blue rail)','black','2N2222 emitter to ground'],
+        ['Motor + / −','Battery + / transistor collector','red','Motor on its own 4×AA'],
+        ['Flyback diode','across the motor (1N4007)','gray','Soaks up the spike when the motor switches off'],
+        ['Battery −','Arduino GND','brown','Share the ground'] ],
+      tips:['Bluetooth is just a serial link over radio — the HC-05 TXD/RXD cross over to the Arduino RX/TX.',
+        'Always drop the Arduino’s 5V TX to ~3.3V with the 1kΩ/2kΩ divider before the HC-05 RXD.',
+        'A transistor lets a tiny pin switch a motor; the 1N4007 across the motor absorbs the spike when it turns off.'] }
   };
 
   /* ================= rendering helpers (Three.js) ================= */
@@ -935,7 +1269,37 @@ window.Pinout3D = (function () {
       OUT1: V(-1.25, 0.42, -0.35), OUT2: V(-1.25, 0.42, 0.35), OUT3: V(1.55, 0.42, -0.35), OUT4: V(1.55, 0.42, 0.35),
       V12: V(-0.65, 0.42, -1.15), GND: V(-0.3, 0.42, -1.15), V5: V(0.05, 0.42, -1.15) } };
   }
-  var BUILD = { led: cLED, button: cButton, buzzer: cBuzzer, hcsr04: cHC, servo: cServo, pot: cPot, joystick: cJoystick, battery: cBattery, pir: cPIR, ldr: cLDR, rgb: cRGB, module: cModule, dht: cDHT, tmp36: cTMP36, dcmotor: cDCMotor, relay: cRelay, lcd: cLCD, laptop: cLaptop, l298n: cL298N };
+  function cStrip() { // addressable LED strip (WS2812 / NeoPixel), 8 pixels
+    var g = new THREE.Group();
+    var strip = box(3.4, 0.12, 0.6, M('#15181c', { roughness: .6 })); strip.position.y = 0.46; g.add(strip);
+    var cols = ['#ff2a2a', '#ff8a1e', '#ffd600', '#22e05a', '#00bcd4', '#1e88e5', '#8e24aa', '#ec407a'];
+    for (var i = 0; i < 8; i++) { var m = new THREE.MeshStandardMaterial({ color: cols[i], emissive: cols[i], emissiveIntensity: .55, roughness: .3 }); pulse.push(m); var px = box(0.32, 0.1, 0.34, m); px.position.set(-1.4 + i * 0.4, 0.53, 0); g.add(px); }
+    var lm = legM(), tz = [0.2, 0, -0.2];
+    for (var j = 0; j < 3; j++) { var l = box(0.06, 0.16, 0.06, lm); l.position.set(-1.78, 0.42, tz[j]); g.add(l); }
+    var s = label('DIN · 5V · GND', '#ffffff', 0.2); s.position.set(-1.78, 0.95, 0); g.add(s);
+    return { g: g, t: { DIN: V(-1.78, 0.3, 0.2), V: V(-1.78, 0.3, 0), G: V(-1.78, 0.3, -0.2) } };
+  }
+  function cBluetooth() { // HC-05 Bluetooth serial module
+    var g = new THREE.Group();
+    var pcb = box(1.1, 0.1, 1.7, M('#1548a0')); pcb.position.y = 0.5; g.add(pcb);
+    var shield = box(0.85, 0.32, 1.0, M('#c7ccd1', { metalness: .8, roughness: .25 })); shield.position.set(0, 0.69, -0.25); g.add(shield);
+    var led = new THREE.MeshStandardMaterial({ color: '#2b74ff', emissive: '#2b74ff', emissiveIntensity: .6, roughness: .3 }); pulse.push(led);
+    var dot = cyl(0.05, 0.05, 0.03, led); dot.position.set(0.35, 0.56, 0.5); g.add(dot);
+    var lm = legM(), tz = [0.55, 0.33, 0.11, -0.11];
+    for (var i = 0; i < 4; i++) { var l = box(0.06, 0.16, 0.06, lm); l.position.set(0.1, 0.42, tz[i]); g.add(l); }
+    var s = label('HC-05  VCC·GND·TXD·RXD', '#1548a0', 0.2); s.position.set(0, 1.0, 0.3); g.add(s);
+    return { g: g, t: { VCC: V(0.1, 0.3, 0.55), GND: V(0.1, 0.3, 0.33), TXD: V(0.1, 0.3, 0.11), RXD: V(0.1, 0.3, -0.11) } };
+  }
+  function cTransistor() { // 2N2222 NPN transistor (TO-92)
+    var g = new THREE.Group(), blk = M('#1b1b1b', { roughness: .5 });
+    var body = cyl(0.2, 0.2, 0.44, blk, 20); body.position.y = 0.55; g.add(body);
+    var flat = box(0.42, 0.44, 0.04, blk); flat.position.set(0, 0.55, 0.18); g.add(flat);
+    var lm = legM(), xs = [-0.13, 0, 0.13];
+    for (var i = 0; i < xs.length; i++) { var l = cyl(0.022, 0.022, 0.5, lm, 8); l.position.set(xs[i], 0.25, 0.14); g.add(l); }
+    var s = label('E B C', '#ffffff', 0.16); s.position.set(0, 0.18, 0.32); g.add(s);
+    return { g: g, t: { E: V(-0.13, 0, 0.14), B: V(0, 0, 0.14), C: V(0.13, 0, 0.14) } };
+  }
+  var BUILD = { led: cLED, button: cButton, buzzer: cBuzzer, hcsr04: cHC, servo: cServo, pot: cPot, joystick: cJoystick, battery: cBattery, pir: cPIR, ldr: cLDR, rgb: cRGB, module: cModule, dht: cDHT, tmp36: cTMP36, dcmotor: cDCMotor, relay: cRelay, lcd: cLCD, laptop: cLaptop, l298n: cL298N, strip: cStrip, bluetooth: cBluetooth, transistor: cTransistor };
 
   function pinPos(n) { return DIG.hasOwnProperty(n) ? V(DIG[n], 0.53, -2.45) : V(PWR[n], 0.53, 2.45); }
 
