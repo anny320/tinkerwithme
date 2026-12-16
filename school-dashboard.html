@@ -132,7 +132,7 @@
   @media print{
     @page{margin:14mm}
     body{background:#fff}
-    .actions,details.share,.btn,.sample{display:none!important}
+    .actions,details.share,.btn,.sample,.act-col{display:none!important}
     .seats{background:#fff!important;color:#000;border:1.5px solid #000}
     .seats .lbl,.seats .free{color:#333}.seats .free b{color:#000}
     .kpi,.sec{box-shadow:none;border-color:#000;break-inside:avoid}
@@ -142,6 +142,11 @@
     a[href]:after{content:""}
   }
   .printonly{display:none}
+  .acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+  .btn.mini{padding:5px 11px;font-size:12.5px;min-height:0;line-height:1.3;border-radius:99px}
+  .btn.mini.danger{color:var(--warn);border-color:var(--warn)}
+  .btn.mini.danger:hover{background:var(--warn-soft)}
+  th.act-col,td.act-col{text-align:right}
 </style>
 </head>
 <body>
@@ -267,7 +272,7 @@ Brian Kamau,,11,Grade 6"></textarea>
     +   '<h2>Learners</h2><p class="cap">Who’s moving, and who needs a nudge. '
     +     '<span class="printonly">Generated '+fmt(new Date().toISOString())+'.</span></p>'
     +   '<div class="tw"><table><thead><tr>'
-    +     '<th>Learner</th><th>Status</th><th>Last active</th><th class="n">Lessons</th><th class="n">Courses</th><th class="n">Avg quiz</th>'
+    +     '<th>Learner</th><th>Status</th><th>Last active</th><th class="n">Lessons</th><th class="n">Courses</th><th class="n">Avg quiz</th>'+(data.sample?'':'<th class="act-col"></th>')
     +   '</tr></thead><tbody>'
     +   data.learners.map(function(l){ return '<tr>'
     +     '<td class="name">'+esc(l.name)+'</td>'
@@ -276,6 +281,10 @@ Brian Kamau,,11,Grade 6"></textarea>
     +     '<td class="n">'+l.lessons_done+'</td>'
     +     '<td class="n">'+l.courses_done+'</td>'
     +     '<td class="n">'+pct(l.avg_quiz_pct)+'</td>'
+    +     (data.sample ? '' : '<td class="act-col"><div class="acts">'
+    +       '<button class="btn mini" data-act="nudge" data-name="'+esc(l.name)+'">Nudge</button>'
+    +       '<button class="btn mini danger" data-act="remove" data-user="'+esc(l.user_id||'')+'" data-name="'+esc(l.name)+'">Remove</button>'
+    +     '</div></td>')
     +   '</tr>'; }).join('')
     +   '</tbody></table></div>'
     + '</div>'
@@ -319,6 +328,30 @@ Brian Kamau,,11,Grade 6"></textarea>
     [].forEach.call(document.querySelectorAll('.copy'), function(b){
       b.addEventListener('click', function(){ copyText($(b.getAttribute('data-copy')).textContent, b); });
     });
+    // Per-learner nudge / remove.
+    [].forEach.call(document.querySelectorAll('.acts [data-act]'), function(btn){
+      btn.addEventListener('click', function(){
+        var act=btn.getAttribute('data-act'), nm=btn.getAttribute('data-name'), uid=btn.getAttribute('data-user');
+        if(act==='nudge') nudgeLearner(nm, btn);
+        else removeLearner(uid, nm, o.name);
+      });
+    });
+  }
+
+  // Copy a ready-to-send reminder for a learner (paste into WhatsApp / SMS / email).
+  function nudgeLearner(name, btn){
+    var first=(name||'there').split(' ')[0];
+    var msg='Hi '+first+'! 👋 A friendly nudge from Tinkerwith_ — jump back into your robotics & AI courses here: https://tinkerwith.me/learn.html  You’ve got this! 🚀';
+    copyText(msg, btn);   // briefly shows "Copied ✓" on the button
+  }
+
+  // Remove a learner from this group (keeps their account + progress, frees a seat).
+  function removeLearner(uid, name, orgName){
+    if(!uid){ alert('This learner has no linked account yet, so there’s nothing to remove here. Unclaimed seat invites expire on their own.'); return; }
+    if(!confirm('Remove '+name+' from '+(orgName||'this group')+'?\n\nThey keep their Tinkerwith account and their progress — they just leave this group and free up a seat.')) return;
+    window.LMS.rpc('lms_org_remove_member', { p_org: ORG_ID, p_user: uid })
+      .then(function(){ return loadOrg(ORG_ID); })
+      .catch(function(e){ alert('Could not remove '+name+': '+((e&&e.message)||e)); });
   }
 
   function kpi(v,k,cls){ return '<div class="kpi '+(cls||'')+'"><div class="v num">'+v+'</div><div class="k">'+k+'</div></div>'; }
