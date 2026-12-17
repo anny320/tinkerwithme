@@ -68,40 +68,23 @@
   .scene{display:flex;align-items:flex-end;justify-content:center;gap:34px;position:relative;z-index:2;
     min-height:200px;padding-top:14px;flex-wrap:wrap}
 
-  /* Lumi the LED character */
-  .lumi{width:98px;height:124px;position:relative}
-  .lumi .nametag{position:absolute;top:-16px;left:50%;transform:translateX(-50%);background:#fff;border:2px solid var(--ink);
-    border-radius:999px;padding:1px 10px;font-weight:800;font-size:12px;white-space:nowrap}
-  .lumi .bulb{width:92px;height:92px;margin:0 auto;border-radius:50% 50% 48% 48%;
-    background:radial-gradient(circle at 36% 32%,#f3efe0,#d9d2bf 55%,#c7bfa8);
-    border:4px solid var(--ink);position:relative;
-    transition:background .12s ease, box-shadow .18s ease, filter .18s ease}
-  .lumi .bulb.on{
-    background:radial-gradient(circle at 36% 32%,#fff6c0,#ffd21e 55%,#ff9e12);
-    box-shadow:0 0 42px 14px rgba(255,183,40,.65);filter:brightness(1.1)}
-  .lumi .eye{position:absolute;top:34px;width:13px;height:16px;border-radius:50%;background:var(--ink)}
-  .lumi .eye.l{left:24px}.lumi .eye.r{right:24px}
-  .lumi .cheek{position:absolute;top:50px;width:12px;height:8px;border-radius:50%;background:#ff8a8a;opacity:.75}
-  .lumi .cheek.l{left:14px}.lumi .cheek.r{right:14px}
-  .lumi .smile{position:absolute;top:52px;left:50%;transform:translateX(-50%);width:26px;height:13px;
-    border:3px solid var(--ink);border-top:none;border-radius:0 0 26px 26px}
-  .lumi .legs{position:absolute;bottom:0;left:50%;transform:translateX(-50%);display:flex;gap:16px}
-  .lumi .legs span{width:5px;height:26px;background:#b8bec4;border:2px solid var(--ink);border-radius:3px}
-
-  /* wire from board to Lumi */
-  .wire{position:absolute;z-index:1;left:0;top:0;width:100%;height:100%;pointer-events:none}
-  .wire path{fill:none;stroke:#c9402a;stroke-width:5;stroke-linecap:round;opacity:.45;transition:stroke .15s,opacity .15s}
-  .wire.on path{stroke:#ffb400;opacity:1;filter:drop-shadow(0 0 6px rgba(255,183,40,.9))}
-
-  /* friendly Uno board */
-  .board{width:220px;height:146px;background:linear-gradient(#13b2b6,#0b9ca0);border:4px solid #0a7f82;
-    border-radius:16px;position:relative;box-shadow:var(--soft)}
-  .board .lbl{position:absolute;bottom:8px;left:0;right:0;text-align:center;color:#eafffb;font-weight:800;letter-spacing:.14em;font-size:13px;opacity:.85}
-  .board .chip{position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);width:70px;height:34px;background:#0a2d2e;border-radius:4px}
-  .board .pin{position:absolute;width:12px;height:12px;border-radius:50%;background:#f2c200;border:2px solid #0a7f82;top:12px}
-  .board .pin.p13{left:150px}
-  .board .pin.on{box-shadow:0 0 10px 3px rgba(255,210,30,.9)}
-  .board .pinlbl{position:absolute;top:26px;left:140px;font-size:10px;font-weight:800;color:#eafffb;opacity:.8}
+  /* Real-looking circuit built from Wokwi Elements (MIT). Fixed 520x300 scene, scaled to fit. */
+  .circuit-wrap{width:100%;display:flex;justify-content:center;overflow:hidden}
+  .circuit{position:relative;width:520px;height:300px;transform-origin:top center;flex:0 0 auto}
+  .circuit .uno-holder{position:absolute;left:0;top:46px;z-index:2}
+  .circuit .uno-holder wokwi-arduino-uno{display:block;width:274px}
+  .circuit .res-holder{position:absolute;left:320px;top:176px;width:150px;z-index:2}
+  .circuit .res-holder wokwi-resistor{display:block;width:150px}
+  .circuit .led-holder{position:absolute;left:476px;top:138px;z-index:3}
+  .circuit .led-holder wokwi-led{display:block}
+  .circuit .nametag{position:absolute;top:-22px;left:50%;transform:translateX(-50%);background:#fff;border:2px solid var(--ink);
+    border-radius:999px;padding:1px 10px;font-weight:800;font-size:12px;white-space:nowrap;z-index:4;font-family:'Baloo 2'}
+  /* jumper wires, tucked under the parts so their ends hide neatly */
+  .circuit .wires{position:absolute;left:0;top:0;width:520px;height:300px;pointer-events:none;z-index:1}
+  .circuit .wires path{fill:none;stroke-width:5;stroke-linecap:round;transition:filter .15s,opacity .15s}
+  .circuit .wires .red{stroke:#d23b2a}
+  .circuit .wires .blk{stroke:#1b1f22}
+  .circuit.live .wires .red{filter:drop-shadow(0 0 5px rgba(255,160,40,.85))}
 
   /* ---- controls ---- */
   .controls{display:flex;gap:14px;align-items:stretch;flex-wrap:wrap;justify-content:center;
@@ -168,7 +151,17 @@
     border-radius:14px;padding:12px 26px;box-shadow:0 5px 0 #5e8700;cursor:pointer;min-height:52px}
   .modal .ok:active{transform:translateY(3px);box-shadow:0 2px 0 #5e8700}
 
-  .footnote{max-width:960px;margin:14px auto 0;font-size:12.5px;color:#8a7a81;text-align:center;font-weight:600}
+  .footnote{max-width:960px;margin:14px auto 0;font-size:12.5px;color:#8a7a81;text-align:center;font-weight:600;line-height:1.7}
+  .footnote .credit{font-size:10.5px;opacity:.75}
+  .footnote .credit a{color:inherit}
+
+  /* keep the top bar tidy on small phones so nothing (esp. Grown-ups) is clipped */
+  @media (max-width:470px){
+    .bar{flex-wrap:wrap;gap:8px 8px;row-gap:8px}
+    .bar .spacer{flex:1 0 100%;height:0;order:1}
+    .logo{font-size:17px;order:0}
+    .chip-mode,.grownups{font-size:12px;padding:5px 11px;order:2}
+  }
 
   @media (prefers-reduced-motion: reduce){
     .bubble .sp{animation:none}
@@ -198,25 +191,25 @@
       </div>
 
       <div class="scene">
-        <div class="lumi">
-          <span class="nametag">Lumi ✨</span>
-          <div class="bulb" id="bulb" role="img" aria-label="Lumi the light">
-            <span class="eye l"></span><span class="eye r"></span>
-            <span class="cheek l"></span><span class="cheek r"></span>
-            <span class="smile"></span>
+        <!-- Real-looking parts from Wokwi Elements (MIT). Fixed-coordinate circuit, scaled to fit. -->
+        <div class="circuit-wrap">
+          <div class="circuit" id="circuit">
+            <!-- wires sit UNDER the parts so their ends tuck neatly beneath the board/LED -->
+            <svg class="wires" viewBox="0 0 520 300" aria-hidden="true">
+              <!-- D13 -> resistor (left lead) -->
+              <path class="red" d="M125 56 C 118 22, 326 30, 324 185"></path>
+              <!-- resistor (right lead) -> LED anode -->
+              <path class="red" d="M466 185 C 486 185, 498 187, 501 188"></path>
+              <!-- LED cathode -> GND (bottom header) -->
+              <path class="blk" d="M491 188 C 491 272, 258 282, 160 238"></path>
+            </svg>
+            <div class="uno-holder"><wokwi-arduino-uno id="uno" ledPower></wokwi-arduino-uno></div>
+            <div class="res-holder"><wokwi-resistor value="220"></wokwi-resistor></div>
+            <div class="led-holder">
+              <span class="nametag">Lumi ✨</span>
+              <wokwi-led id="bulb" color="yellow" role="img" aria-label="Lumi the light"></wokwi-led>
+            </div>
           </div>
-          <div class="legs"><span></span><span></span></div>
-          <!-- wire drawn under Lumi toward the board -->
-          <svg class="wire" id="wire" viewBox="0 0 98 124" aria-hidden="true">
-            <path d="M80 96 C 120 110, 150 96, 150 70"></path>
-          </svg>
-        </div>
-
-        <div class="board" aria-hidden="true">
-          <span class="pin p13" id="pin13"></span>
-          <span class="pinlbl">13</span>
-          <span class="chip"></span>
-          <span class="lbl">UNO</span>
         </div>
       </div>
     </div>
@@ -252,10 +245,14 @@
 
   </main>
 
-  <p class="footnote">A free Tinkerwith_ Junior toy · Play, then ask a grown-up to save your robot.</p>
+  <p class="footnote">A free Tinkerwith_ Junior toy · Play, then ask a grown-up to save your robot.<br>
+    <span class="credit">Part artwork by <a href="https://github.com/wokwi/wokwi-elements" target="_blank" rel="noopener">Wokwi Elements</a> · MIT License</span></p>
 
   <!-- confetti layer -->
   <div id="confetti" aria-hidden="true"></div>
+
+  <!-- Realistic part artwork: Wokwi Elements, vendored locally (MIT, Uri Shaked). See vendor/wokwi-elements.LICENSE -->
+  <script src="vendor/wokwi-elements.bundle.min.js"></script>
 
   <!-- in-page dialog (stub) -->
   <div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-labelledby="mTitle">
@@ -290,10 +287,19 @@
   };
   var toy = TOYS["blink-lumi"];
 
+  /* ---------- register the vendored Wokwi Elements (MIT) as custom elements ---------- */
+  try {
+    if (window.elements) {
+      if (!customElements.get("wokwi-led"))          customElements.define("wokwi-led", window.elements.LEDElement);
+      if (!customElements.get("wokwi-resistor"))     customElements.define("wokwi-resistor", window.elements.ResistorElement);
+      if (!customElements.get("wokwi-arduino-uno"))  customElements.define("wokwi-arduino-uno", window.elements.ArduinoUnoElement);
+    }
+  } catch(e){}
+
   /* ---------- elements ---------- */
-  var bulb   = document.getElementById("bulb");
-  var pin13  = document.getElementById("pin13");
-  var wire   = document.getElementById("wire");
+  var bulb   = document.getElementById("bulb");   // <wokwi-led>
+  var uno    = document.getElementById("uno");    // <wokwi-arduino-uno>
+  var circuit= document.getElementById("circuit");
   var playBtn= document.getElementById("playBtn");
   var speed  = document.getElementById("speed");
   var goal   = document.getElementById("goal");
@@ -372,9 +378,9 @@
   }
   function setLit(on){
     litState = on;
-    bulb.classList.toggle("on", on);
-    pin13.classList.toggle("on", on);
-    wire.classList.toggle("on", on);
+    if (bulb) bulb.value = on;            // Wokwi LED glows when value is true
+    if (uno)  uno.led13 = on;             // onboard L LED blinks in sync, like a real Uno
+    if (circuit) circuit.classList.toggle("live", on);
   }
   function tick(){ setLit(!litState); }
   function schedule(){
@@ -505,6 +511,22 @@
 
   /* initial narration text (no sound until a tap, so autoplay rules are respected) */
   narration.innerHTML = toy.intro.replace(/\b(PLAY|Lumi)\b/g,"<b>$1</b>");
+
+  /* ---------- scale the fixed-size circuit to fit any screen ---------- */
+  function fitCircuit(){
+    if (!circuit) return;
+    var wrap = circuit.parentElement;             // .circuit-wrap
+    var avail = wrap.clientWidth;
+    var s = Math.min(1, avail / 520);
+    circuit.style.transform = "scale(" + s + ")";
+    wrap.style.height = (300 * s) + "px";          // collapse the empty space transform leaves
+  }
+  window.addEventListener("resize", fitCircuit);
+  fitCircuit();
+  // re-fit once the custom elements have upgraded/rendered
+  if (window.customElements && customElements.whenDefined){
+    customElements.whenDefined("wokwi-arduino-uno").then(function(){ setTimeout(fitCircuit, 0); });
+  }
 })();
 </script>
 </body>
