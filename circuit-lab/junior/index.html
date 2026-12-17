@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Blink Lumi — Tinkerwith Junior Playground</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Tinkerwith Junior Playground — a kid-first free toy where little makers (ages 5-7) make Lumi the LED blink. No wiring, no typing, read-aloud narrator.">
+<meta name="claude:search" content="Tinkerwith Junior Playground: the first kid-first free toy (ages ~5-7) layered on the Circuit Lab Arduino simulator. Children make Lumi the LED character blink on and off, speed it up with one giant slider, hear a read-aloud narrator (Web Speech), earn a Maker Passport sticker, and meet a friendly Save-my-robot sign-up prompt. One self-contained Blink Lumi toy; more toys and the paywall come later.">
+<link rel="icon" href="../../assets/mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700;800&family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#220111; --orange:#FF7F32; --green:#84BD00; --blue:#004C97;
+    --cream:#F7F3F0; --sky:#eaf5ff; --paper:#fffdfb; --line:#efe7df;
+    --soft:0 6px 18px rgba(34,1,17,.08);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;min-height:100vh;
+    background:radial-gradient(1200px 500px at 50% -10%,#fff2e6, var(--cream) 60%);
+    font-family:'Baloo 2',system-ui,sans-serif;color:var(--ink);
+    padding:18px 12px 34px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .app{max-width:960px;margin:0 auto;background:var(--paper);border:3px solid var(--ink);
+    border-radius:28px;overflow:hidden;box-shadow:0 20px 50px rgba(34,1,17,.16)}
+
+  /* ---- top bar ---- */
+  .bar{display:flex;align-items:center;gap:10px;padding:14px 18px;background:#fff;border-bottom:3px solid var(--ink)}
+  .logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:clamp(17px,4.5vw,20px)}
+  .logo .m{width:34px;height:34px;border-radius:50%;background:conic-gradient(var(--orange),var(--green),var(--blue),var(--orange));
+    display:grid;place-items:center;border:2px solid var(--ink);overflow:hidden}
+  .logo .m img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+  .logo i{color:var(--orange);font-style:normal}
+  .logo small{font-family:Jost;font-weight:700;color:var(--blue);font-size:12px;background:#e7f0fb;
+    border-radius:999px;padding:2px 9px;margin-left:1px}
+  .bar .spacer{flex:1}
+  .chip-mode{font-family:'Baloo 2';font-weight:700;background:#eef7d6;color:#4e6b00;border:2px solid var(--ink);
+    border-radius:999px;padding:6px 13px;font-size:14px}
+  .grownups{font-family:Jost;font-weight:700;font-size:13px;color:#7a6a71;background:#fff;border:2px solid var(--line);
+    border-radius:999px;padding:6px 12px;display:flex;gap:6px;align-items:center;cursor:pointer;min-height:38px}
+  .grownups:active{transform:translateY(1px)}
+
+  /* ---- stage ---- */
+  .stage{position:relative;background:linear-gradient(#eaf5ff,#f4fbff 62%,#eaf7e4 62%,#e4f3d8);
+    padding:24px 18px 20px;min-height:300px;overflow:hidden}
+  .cloud{position:absolute;background:#fff;border-radius:50px;opacity:.9;filter:drop-shadow(0 4px 0 #dcecfb)}
+  .c1{width:120px;height:34px;top:24px;left:26px}
+  .c2{width:90px;height:26px;top:50px;right:60px}
+
+  /* narrator bubble */
+  .bubble{position:relative;z-index:5;margin:0 auto 10px;max-width:560px;
+    background:#fff;border:3px solid var(--ink);border-radius:18px;padding:10px 14px;font-weight:700;font-size:15px;
+    box-shadow:var(--soft);display:flex;align-items:center;gap:10px}
+  .bubble .sp{width:34px;height:34px;border-radius:50%;background:var(--orange);border:2px solid var(--ink);
+    display:grid;place-items:center;font-size:18px;flex:0 0 34px;animation:bob 2.4s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+  .bubble .say{flex:1;line-height:1.3}
+  .bubble b{color:var(--blue)}
+  .mute{flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:#fff;border:2px solid var(--ink);
+    font-size:18px;cursor:pointer;display:grid;place-items:center}
+  .mute:active{transform:translateY(1px)}
+  .mute.off{background:#ffe9e4;opacity:.75}
+
+  .scene{display:flex;align-items:flex-end;justify-content:center;gap:34px;position:relative;z-index:2;
+    min-height:200px;padding-top:14px;flex-wrap:wrap}
+
+  /* Lumi the LED character */
+  .lumi{width:98px;height:124px;position:relative}
+  .lumi .nametag{position:absolute;top:-16px;left:50%;transform:translateX(-50%);background:#fff;border:2px solid var(--ink);
+    border-radius:999px;padding:1px 10px;font-weight:800;font-size:12px;white-space:nowrap}
+  .lumi .bulb{width:92px;height:92px;margin:0 auto;border-radius:50% 50% 48% 48%;
+    background:radial-gradient(circle at 36% 32%,#f3efe0,#d9d2bf 55%,#c7bfa8);
+    border:4px solid var(--ink);position:relative;
+    transition:background .12s ease, box-shadow .18s ease, filter .18s ease}
+  .lumi .bulb.on{
+    background:radial-gradient(circle at 36% 32%,#fff6c0,#ffd21e 55%,#ff9e12);
+    box-shadow:0 0 42px 14px rgba(255,183,40,.65);filter:brightness(1.1)}
+  .lumi .eye{position:absolute;top:34px;width:13px;height:16px;border-radius:50%;background:var(--ink)}
+  .lumi .eye.l{left:24px}.lumi .eye.r{right:24px}
+  .lumi .cheek{position:absolute;top:50px;width:12px;height:8px;border-radius:50%;background:#ff8a8a;opacity:.75}
+  .lumi .cheek.l{left:14px}.lumi .cheek.r{right:14px}
+  .lumi .smile{position:absolute;top:52px;left:50%;transform:translateX(-50%);width:26px;height:13px;
+    border:3px solid var(--ink);border-top:none;border-radius:0 0 26px 26px}
+  .lumi .legs{position:absolute;bottom:0;left:50%;transform:translateX(-50%);display:flex;gap:16px}
+  .lumi .legs span{width:5px;height:26px;background:#b8bec4;border:2px solid var(--ink);border-radius:3px}
+
+  /* wire from board to Lumi */
+  .wire{position:absolute;z-index:1;left:0;top:0;width:100%;height:100%;pointer-events:none}
+  .wire path{fill:none;stroke:#c9402a;stroke-width:5;stroke-linecap:round;opacity:.45;transition:stroke .15s,opacity .15s}
+  .wire.on path{stroke:#ffb400;opacity:1;filter:drop-shadow(0 0 6px rgba(255,183,40,.9))}
+
+  /* friendly Uno board */
+  .board{width:220px;height:146px;background:linear-gradient(#13b2b6,#0b9ca0);border:4px solid #0a7f82;
+    border-radius:16px;position:relative;box-shadow:var(--soft)}
+  .board .lbl{position:absolute;bottom:8px;left:0;right:0;text-align:center;color:#eafffb;font-weight:800;letter-spacing:.14em;font-size:13px;opacity:.85}
+  .board .chip{position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);width:70px;height:34px;background:#0a2d2e;border-radius:4px}
+  .board .pin{position:absolute;width:12px;height:12px;border-radius:50%;background:#f2c200;border:2px solid #0a7f82;top:12px}
+  .board .pin.p13{left:150px}
+  .board .pin.on{box-shadow:0 0 10px 3px rgba(255,210,30,.9)}
+  .board .pinlbl{position:absolute;top:26px;left:140px;font-size:10px;font-weight:800;color:#eafffb;opacity:.8}
+
+  /* ---- controls ---- */
+  .controls{display:flex;gap:14px;align-items:stretch;flex-wrap:wrap;justify-content:center;
+    padding:18px;background:var(--paper);border-top:3px solid var(--ink)}
+  .big-play{font-family:'Baloo 2';font-weight:800;font-size:22px;background:var(--green);color:#fff;
+    border:3px solid var(--ink);border-radius:18px;padding:14px 26px;box-shadow:0 6px 0 #5e8700;cursor:pointer;
+    display:flex;align-items:center;gap:10px;min-height:60px;min-width:150px;justify-content:center;
+    transition:transform .05s, box-shadow .05s}
+  .big-play:active{transform:translateY(4px);box-shadow:0 2px 0 #5e8700}
+  .big-play.playing{background:var(--orange);box-shadow:0 6px 0 #b5490f}
+  .big-play.playing:active{box-shadow:0 2px 0 #b5490f}
+
+  .slider{flex:1;min-width:240px;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:12px 16px;box-shadow:var(--soft)}
+  .slider .row{display:flex;justify-content:space-between;font-weight:700;font-size:15px;margin-bottom:8px}
+  .slider .row .mid{color:#7a6a71;font-family:Jost;font-size:13px}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:18px;border-radius:999px;
+    background:linear-gradient(90deg,#cfe8ff,#ffd9bf);border:3px solid var(--ink);margin:0;cursor:pointer}
+  input[type=range]:focus{outline:3px solid var(--blue);outline-offset:3px}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:40px;height:40px;border-radius:50%;
+    background:var(--orange);border:3px solid var(--ink);box-shadow:0 3px 0 #b5490f;cursor:pointer;margin-top:-2px}
+  input[type=range]::-moz-range-thumb{width:40px;height:40px;border-radius:50%;background:var(--orange);
+    border:3px solid var(--ink);box-shadow:0 3px 0 #b5490f;cursor:pointer}
+
+  /* ---- goal + save + passport ---- */
+  .mid-row{display:flex;gap:14px;align-items:stretch;flex-wrap:wrap;justify-content:space-between;
+    padding:16px 18px;background:#fff7f1;border-top:3px dashed #ffd9bf}
+  .goal{display:flex;align-items:center;gap:12px;background:#fff;border:3px solid var(--ink);border-radius:16px;
+    padding:12px 16px;box-shadow:var(--soft);flex:1;min-width:240px}
+  .goal .tick{width:40px;height:40px;flex:0 0 40px;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;
+    font-size:20px;background:#fff;color:transparent;transition:background .2s}
+  .goal.done .tick{background:#eef7d6;color:var(--green)}
+  .goal .txt{font-weight:700;font-size:15px;line-height:1.25}
+  .goal .txt small{display:block;font-family:Jost;font-weight:700;color:#7a6a71;font-size:12px;margin-top:2px}
+  .goal.done .txt small{color:#4e6b00}
+
+  .save{font-family:'Baloo 2';font-weight:800;font-size:18px;background:var(--orange);color:#fff;border:3px solid var(--ink);
+    border-radius:16px;padding:12px 20px;box-shadow:0 6px 0 #b5490f;cursor:pointer;text-align:left;min-height:60px;
+    display:flex;flex-direction:column;justify-content:center;transition:transform .05s, box-shadow .05s}
+  .save:active{transform:translateY(4px);box-shadow:0 2px 0 #b5490f}
+  .save small{display:block;font-size:11px;font-weight:600;opacity:.92;margin-top:2px}
+
+  .passport{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 18px;background:#fff;border-top:3px solid var(--ink)}
+  .passport .ttl{font-family:Jost;font-weight:700;font-size:13px;color:#7a6a71;margin-right:4px}
+  .sticker{width:46px;height:46px;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;
+    font-size:21px;background:#fff;transition:transform .3s}
+  .sticker.got{background:#eef7d6}
+  .sticker.ghost{opacity:.35;border-style:dashed}
+  .sticker.pop{animation:pop .5s ease}
+  @keyframes pop{0%{transform:scale(0)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+
+  /* ---- confetti ---- */
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+  .confetti-bit{position:absolute;width:11px;height:14px;border-radius:2px;will-change:transform,opacity}
+
+  /* ---- dialog ---- */
+  .scrim{position:fixed;inset:0;background:rgba(34,1,17,.45);display:none;place-items:center;z-index:80;padding:18px}
+  .scrim.show{display:grid}
+  .modal{background:var(--paper);border:3px solid var(--ink);border-radius:22px;max-width:380px;width:100%;
+    padding:22px;box-shadow:0 20px 50px rgba(34,1,17,.3);text-align:center}
+  .modal .big{font-size:40px;line-height:1}
+  .modal h2{font-family:'Baloo 2';font-weight:800;margin:10px 0 6px;font-size:22px}
+  .modal p{margin:0 0 16px;font-weight:600;color:#43343b;line-height:1.4;font-size:15px}
+  .modal .ok{font-family:'Baloo 2';font-weight:800;font-size:18px;background:var(--green);color:#fff;border:3px solid var(--ink);
+    border-radius:14px;padding:12px 26px;box-shadow:0 5px 0 #5e8700;cursor:pointer;min-height:52px}
+  .modal .ok:active{transform:translateY(3px);box-shadow:0 2px 0 #5e8700}
+
+  .footnote{max-width:960px;margin:14px auto 0;font-size:12.5px;color:#8a7a81;text-align:center;font-weight:600}
+
+  @media (prefers-reduced-motion: reduce){
+    .bubble .sp{animation:none}
+    .sticker.pop{animation:none}
+  }
+</style>
+</head>
+<body>
+  <main class="app" role="application" aria-label="Blink Lumi playground">
+
+    <!-- top bar -->
+    <div class="bar">
+      <div class="logo"><span class="m"><img src="../../assets/mark.png" alt=""></span>Tinkerwith<i>_</i><small>JUNIOR</small></div>
+      <div class="spacer"></div>
+      <span class="chip-mode">🧩 Playground</span>
+      <button class="grownups" id="grownupsBtn" aria-label="Grown-ups area">🔒 Grown-ups</button>
+    </div>
+
+    <!-- stage -->
+    <div class="stage">
+      <div class="cloud c1"></div><div class="cloud c2"></div>
+
+      <div class="bubble">
+        <span class="sp" aria-hidden="true">🦊</span>
+        <span class="say" id="narration">Tap the big green <b>PLAY</b> button to make <b>Lumi</b> blink!</span>
+        <button class="mute" id="muteBtn" aria-label="Turn narrator voice off" title="Narrator voice">🔊</button>
+      </div>
+
+      <div class="scene">
+        <div class="lumi">
+          <span class="nametag">Lumi ✨</span>
+          <div class="bulb" id="bulb" role="img" aria-label="Lumi the light">
+            <span class="eye l"></span><span class="eye r"></span>
+            <span class="cheek l"></span><span class="cheek r"></span>
+            <span class="smile"></span>
+          </div>
+          <div class="legs"><span></span><span></span></div>
+          <!-- wire drawn under Lumi toward the board -->
+          <svg class="wire" id="wire" viewBox="0 0 98 124" aria-hidden="true">
+            <path d="M80 96 C 120 110, 150 96, 150 70"></path>
+          </svg>
+        </div>
+
+        <div class="board" aria-hidden="true">
+          <span class="pin p13" id="pin13"></span>
+          <span class="pinlbl">13</span>
+          <span class="chip"></span>
+          <span class="lbl">UNO</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- controls -->
+    <div class="controls">
+      <button class="big-play" id="playBtn" aria-pressed="false">▶ PLAY</button>
+      <div class="slider">
+        <div class="row"><span>🐢 Slower</span><span class="mid">Blink speed</span><span>Faster 🐇</span></div>
+        <input type="range" id="speed" min="0" max="100" value="35" step="1"
+               aria-label="Blink speed, slower to faster">
+      </div>
+    </div>
+
+    <!-- goal + save -->
+    <div class="mid-row">
+      <div class="goal" id="goal">
+        <span class="tick" aria-hidden="true">✓</span>
+        <span class="txt">Can you make Lumi blink <b>super fast?</b><small id="goalHint">Slide all the way to the bunny 🐇</small></span>
+      </div>
+      <button class="save" id="saveBtn">💾 Save my robot!<small>— ask a grown-up to make a free account</small></button>
+    </div>
+
+    <!-- maker passport -->
+    <div class="passport">
+      <span class="ttl">Maker Passport</span>
+      <span class="sticker ghost" id="st-blink" title="Blink master">🌟</span>
+      <span class="sticker ghost" title="locked">🎨</span>
+      <span class="sticker ghost" title="locked">🤖</span>
+      <span class="sticker ghost" title="locked">🎵</span>
+      <span class="sticker ghost" title="locked">🏆</span>
+    </div>
+
+  </main>
+
+  <p class="footnote">A free Tinkerwith_ Junior toy · Play, then ask a grown-up to save your robot.</p>
+
+  <!-- confetti layer -->
+  <div id="confetti" aria-hidden="true"></div>
+
+  <!-- in-page dialog (stub) -->
+  <div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="modal">
+      <div class="big" id="mEmoji" aria-hidden="true">🧑‍🔧</div>
+      <h2 id="mTitle">Ask a grown-up!</h2>
+      <p id="mBody">A grown-up can make a free account to save your robot. Saving is coming soon!</p>
+      <button class="ok" id="mOk">OK!</button>
+    </div>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- toys as data (only one in this slice; more drop in later) ---------- */
+  var TOYS = {
+    "blink-lumi": {
+      id: "blink-lumi",
+      name: "Blink Lumi",
+      stickerId: "st-blink",
+      stickerEmoji: "🌟",
+      stickerTitle: "Blink master",
+      intro: "Tap the big green PLAY button to make Lumi blink!",
+      playing: "Lumi is blinking! Slide to the bunny to go super fast.",
+      goal: "Can you make Lumi blink super fast?",
+      win: "Woohoo! Super fast! You earned a star sticker!",
+      minMs: 110,       // fastest blink (half-period) at slider = 100
+      maxMs: 1200,      // slowest blink at slider = 0
+      fastThreshold: 88 // slider value that counts as "super fast"
+    }
+  };
+  var toy = TOYS["blink-lumi"];
+
+  /* ---------- elements ---------- */
+  var bulb   = document.getElementById("bulb");
+  var pin13  = document.getElementById("pin13");
+  var wire   = document.getElementById("wire");
+  var playBtn= document.getElementById("playBtn");
+  var speed  = document.getElementById("speed");
+  var goal   = document.getElementById("goal");
+  var goalHint = document.getElementById("goalHint");
+  var narration = document.getElementById("narration");
+  var muteBtn = document.getElementById("muteBtn");
+  var saveBtn = document.getElementById("saveBtn");
+  var grownupsBtn = document.getElementById("grownupsBtn");
+  var sticker = document.getElementById(toy.stickerId);
+  var confettiLayer = document.getElementById("confetti");
+
+  /* ---------- storage helpers (safe) ---------- */
+  var PASSPORT_KEY = "tw_junior_passport";
+  var MUTE_KEY = "tw_junior_muted";
+
+  function loadPassport(){
+    try {
+      var raw = localStorage.getItem(PASSPORT_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch(e){ return []; }
+  }
+  function savePassport(arr){
+    try { localStorage.setItem(PASSPORT_KEY, JSON.stringify(arr)); } catch(e){}
+  }
+  function hasSticker(id){ return loadPassport().indexOf(id) !== -1; }
+  function addSticker(id){
+    var arr = loadPassport();
+    if (arr.indexOf(id) === -1){ arr.push(id); savePassport(arr); }
+  }
+
+  /* ---------- narrator (Web Speech, degrades silently) ---------- */
+  var speechOK = ("speechSynthesis" in window) && (typeof window.SpeechSynthesisUtterance === "function");
+  var muted = false;
+  try { muted = localStorage.getItem(MUTE_KEY) === "1"; } catch(e){}
+
+  function reflectMute(){
+    if (muted){
+      muteBtn.textContent = "🔇";
+      muteBtn.classList.add("off");
+      muteBtn.setAttribute("aria-label","Turn narrator voice on");
+    } else {
+      muteBtn.textContent = "🔊";
+      muteBtn.classList.remove("off");
+      muteBtn.setAttribute("aria-label","Turn narrator voice off");
+    }
+    if (!speechOK){ muteBtn.style.display = "none"; } // no API → hide toggle, stay silent
+  }
+  function speak(text){
+    if (narration) narration.innerHTML = text.replace(/\b(PLAY|Lumi|super fast|star)\b/g, "<b>$1</b>");
+    if (!speechOK || muted) return;
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.rate = 0.95; u.pitch = 1.15; u.lang = "en-US";
+      window.speechSynthesis.speak(u);
+    } catch(e){}
+  }
+  muteBtn.addEventListener("click", function(){
+    muted = !muted;
+    try { localStorage.setItem(MUTE_KEY, muted ? "1" : "0"); } catch(e){}
+    if (muted && speechOK){ try{ window.speechSynthesis.cancel(); }catch(e){} }
+    reflectMute();
+    if (!muted) speak("Voice on!");
+  });
+  reflectMute();
+
+  /* ---------- blink engine ---------- */
+  var playing = false;
+  var litState = false;
+  var timer = null;
+
+  function halfPeriod(){
+    var v = parseInt(speed.value, 10) || 0;     // 0..100
+    return Math.round(toy.maxMs - (v/100) * (toy.maxMs - toy.minMs));
+  }
+  function setLit(on){
+    litState = on;
+    bulb.classList.toggle("on", on);
+    pin13.classList.toggle("on", on);
+    wire.classList.toggle("on", on);
+  }
+  function tick(){ setLit(!litState); }
+  function schedule(){
+    if (timer){ clearInterval(timer); timer = null; }
+    if (playing){ timer = setInterval(tick, halfPeriod()); }
+  }
+  function play(){
+    playing = true;
+    playBtn.innerHTML = "⏸ PAUSE";
+    playBtn.classList.add("playing");
+    playBtn.setAttribute("aria-pressed","true");
+    setLit(true);
+    schedule();
+    speak(toy.playing);
+  }
+  function pause(){
+    playing = false;
+    playBtn.innerHTML = "▶ PLAY";
+    playBtn.classList.remove("playing");
+    playBtn.setAttribute("aria-pressed","false");
+    if (timer){ clearInterval(timer); timer = null; }
+    setLit(false);
+  }
+  playBtn.addEventListener("click", function(){ playing ? pause() : play(); });
+
+  /* ---------- speed slider + goal ---------- */
+  function onSpeed(){
+    if (playing) schedule();          // live rate change
+    checkGoal();
+  }
+  speed.addEventListener("input", onSpeed);
+  speed.addEventListener("change", onSpeed);
+
+  var goalMet = false;
+  function checkGoal(){
+    var v = parseInt(speed.value, 10) || 0;
+    if (!goalMet && v >= toy.fastThreshold){
+      goalMet = true;
+      goal.classList.add("done");
+      goalHint.textContent = "You did it! Lumi is super fast! 🎉";
+      awardSticker();
+      celebrate();
+      speak(toy.win);
+    }
+  }
+  function awardSticker(){
+    var fresh = !hasSticker(toy.id);
+    addSticker(toy.id);
+    sticker.classList.remove("ghost");
+    sticker.classList.add("got");
+    sticker.setAttribute("title", toy.stickerTitle);
+    if (fresh){
+      sticker.classList.add("pop");
+      setTimeout(function(){ sticker.classList.remove("pop"); }, 600);
+    }
+  }
+
+  /* ---------- confetti (self-contained, reduced-motion aware) ---------- */
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function celebrate(){
+    if (reduceMotion) return;
+    var colors = ["#FF7F32","#84BD00","#004C97","#ffd21e","#ff8a8a"];
+    var n = 70;
+    for (var i=0;i<n;i++){
+      (function(){
+        var bit = document.createElement("span");
+        bit.className = "confetti-bit";
+        var startX = 10 + Math.random()*80;
+        bit.style.left = startX + "vw";
+        bit.style.top = "-20px";
+        bit.style.background = colors[(Math.random()*colors.length)|0];
+        bit.style.transform = "rotate(" + (Math.random()*360) + "deg)";
+        confettiLayer.appendChild(bit);
+        var dx = (Math.random()*2-1)*18;          // vw drift
+        var dur = 1500 + Math.random()*1400;
+        var rot = (Math.random()*720-360);
+        var anim = bit.animate([
+          { transform: bit.style.transform + " translate(0,0)", opacity: 1 },
+          { transform: "translate(" + dx + "vw," + (100+Math.random()*20) + "vh) rotate(" + rot + "deg)", opacity: 0.9 }
+        ], { duration: dur, easing: "cubic-bezier(.2,.6,.4,1)", fill: "forwards" });
+        var done = function(){ if (bit.parentNode) bit.parentNode.removeChild(bit); };
+        if (anim && anim.finished && anim.finished.then){ anim.finished.then(done, done); }
+        else { setTimeout(done, dur + 60); }
+      })();
+    }
+  }
+
+  /* ---------- dialog (stub) ---------- */
+  var scrim = document.getElementById("scrim");
+  var mEmoji = document.getElementById("mEmoji");
+  var mTitle = document.getElementById("mTitle");
+  var mBody  = document.getElementById("mBody");
+  var mOk    = document.getElementById("mOk");
+  var lastFocus = null;
+
+  function openDialog(emoji, title, body){
+    mEmoji.textContent = emoji;
+    mTitle.textContent = title;
+    mBody.textContent = body;
+    lastFocus = document.activeElement;
+    scrim.classList.add("show");
+    mOk.focus();
+    if (playing){ /* keep playing is fine; dialog is non-blocking visually */ }
+  }
+  function closeDialog(){
+    scrim.classList.remove("show");
+    if (lastFocus && lastFocus.focus){ lastFocus.focus(); }
+  }
+  mOk.addEventListener("click", closeDialog);
+  scrim.addEventListener("click", function(e){ if (e.target === scrim) closeDialog(); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && scrim.classList.contains("show")) closeDialog(); });
+
+  saveBtn.addEventListener("click", function(){
+    openDialog("🧑‍🔧","Ask a grown-up!",
+      "A grown-up can make a free account to save your robot and unlock more toys. Saving is coming soon!");
+  });
+  grownupsBtn.addEventListener("click", function(){
+    openDialog("🔒","Grown-ups area",
+      "This is a safe, free playground for kids. Accounts, saving and more toys are coming soon — no sign-up needed to play!");
+  });
+
+  /* ---------- restore passport state on load ---------- */
+  if (hasSticker(toy.id)){
+    sticker.classList.remove("ghost");
+    sticker.classList.add("got");
+    sticker.setAttribute("title", toy.stickerTitle);
+  }
+
+  /* initial narration text (no sound until a tap, so autoplay rules are respected) */
+  narration.innerHTML = toy.intro.replace(/\b(PLAY|Lumi)\b/g,"<b>$1</b>");
+})();
+</script>
+</body>
+</html>
