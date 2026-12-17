@@ -81,6 +81,11 @@
   .chip.act{background:var(--ok-soft);color:var(--ok-deep,#4a6b00);border-color:var(--ok)}
   .chip.stk{background:var(--warn-soft);color:var(--warn);border-color:var(--warn)}
   .chip.idle{background:var(--cream-dim);color:var(--text-2);border-color:var(--border-strong)}
+  .chip.ign{background:var(--cream-dim);color:var(--text-2);border-color:var(--border-strong)}
+  tr.ignored td{opacity:.5}
+  tr.ignored .name{text-decoration:line-through}
+  .btn.mini.star{font-size:14px;line-height:1;padding:5px 9px;color:var(--text-2);border-color:var(--border-strong)}
+  .btn.mini.star.on{color:#B9820A;border-color:#E9A100;background:#FFF6DE;opacity:1}
 
   /* Course bars */
   .courses{display:grid;gap:14px}
@@ -132,7 +137,7 @@
   @media print{
     @page{margin:14mm}
     body{background:#fff}
-    .actions,details.share,.btn,.sample{display:none!important}
+    .actions,details.share,.btn,.sample,.act-col{display:none!important}
     .seats{background:#fff!important;color:#000;border:1.5px solid #000}
     .seats .lbl,.seats .free{color:#333}.seats .free b{color:#000}
     .kpi,.sec{box-shadow:none;border-color:#000;break-inside:avoid}
@@ -142,6 +147,11 @@
     a[href]:after{content:""}
   }
   .printonly{display:none}
+  .acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+  .btn.mini{padding:5px 11px;font-size:12.5px;min-height:0;line-height:1.3;border-radius:99px}
+  .btn.mini.danger{color:var(--warn);border-color:var(--warn)}
+  .btn.mini.danger:hover{background:var(--warn-soft)}
+  th.act-col,td.act-col{text-align:right}
 </style>
 </head>
 <body>
@@ -219,6 +229,7 @@ Brian Kamau,,11,Grade 6"></textarea>
   }
   function pct(v){ return v==null?'—':v+'%'; }
   function status(l){
+    if(l.ignored) return '<span class="chip ign">Ignored</span>';
     if(l.stuck) return '<span class="chip stk">Needs a nudge</span>';
     var d=Math.floor((Date.now()-new Date(l.last_active).getTime())/864e5);
     return d<=7 ? '<span class="chip act">Active</span>' : '<span class="chip idle">Quiet</span>';
@@ -267,15 +278,20 @@ Brian Kamau,,11,Grade 6"></textarea>
     +   '<h2>Learners</h2><p class="cap">Who’s moving, and who needs a nudge. '
     +     '<span class="printonly">Generated '+fmt(new Date().toISOString())+'.</span></p>'
     +   '<div class="tw"><table><thead><tr>'
-    +     '<th>Learner</th><th>Status</th><th>Last active</th><th class="n">Lessons</th><th class="n">Courses</th><th class="n">Avg quiz</th>'
+    +     '<th>Learner</th><th>Status</th><th>Last active</th><th class="n">Lessons</th><th class="n">Courses</th><th class="n">Avg quiz</th>'+(data.sample?'':'<th class="act-col"></th>')
     +   '</tr></thead><tbody>'
-    +   data.learners.map(function(l){ return '<tr>'
+    +   data.learners.map(function(l){ return '<tr'+(l.ignored?' class="ignored"':'')+'>'
     +     '<td class="name">'+esc(l.name)+'</td>'
     +     '<td>'+status(l)+'</td>'
     +     '<td>'+rel(l.last_active)+'</td>'
     +     '<td class="n">'+l.lessons_done+'</td>'
     +     '<td class="n">'+l.courses_done+'</td>'
     +     '<td class="n">'+pct(l.avg_quiz_pct)+'</td>'
+    +     (data.sample ? '' : '<td class="act-col"><div class="acts">'
+    +       '<button class="btn mini star'+(l.ignored?' on':'')+'" data-act="ignore" data-user="'+esc(l.user_id||'')+'" data-ignored="'+(l.ignored?'1':'0')+'" title="'+(l.ignored?'Ignored in stats — click to count again':'Ignore in stats (e.g. a test account)')+'" aria-label="'+(l.ignored?'Stop ignoring':'Ignore in stats')+'">'+(l.ignored?'★':'☆')+'</button>'
+    +       '<button class="btn mini" data-act="nudge" data-name="'+esc(l.name)+'">Nudge</button>'
+    +       '<button class="btn mini danger" data-act="remove" data-user="'+esc(l.user_id||'')+'" data-name="'+esc(l.name)+'">Remove</button>'
+    +     '</div></td>')
     +   '</tr>'; }).join('')
     +   '</tbody></table></div>'
     + '</div>'
@@ -319,6 +335,42 @@ Brian Kamau,,11,Grade 6"></textarea>
     [].forEach.call(document.querySelectorAll('.copy'), function(b){
       b.addEventListener('click', function(){ copyText($(b.getAttribute('data-copy')).textContent, b); });
     });
+    // Per-learner ignore / nudge / remove.
+    [].forEach.call(document.querySelectorAll('.acts [data-act]'), function(btn){
+      btn.addEventListener('click', function(){
+        var act=btn.getAttribute('data-act'), nm=btn.getAttribute('data-name'), uid=btn.getAttribute('data-user');
+        if(act==='nudge') nudgeLearner(nm, btn);
+        else if(act==='ignore') toggleIgnore(uid, btn.getAttribute('data-ignored')==='1', btn);
+        else removeLearner(uid, nm, o.name);
+      });
+    });
+  }
+
+  // Star: mark a learner as ignored (e.g. a test account) so their numbers
+  // drop out of the totals, averages and seat count. They stay listed so you
+  // can un-ignore them. Toggles lms_org_set_ignored, then reloads.
+  function toggleIgnore(uid, isIgnored, btn){
+    if(!uid){ alert('This learner isn’t linked to an account yet, so there are no stats to ignore.'); return; }
+    if(btn) btn.disabled = true;
+    window.LMS.rpc('lms_org_set_ignored', { p_org: ORG_ID, p_user: uid, p_ignored: !isIgnored })
+      .then(function(){ return loadOrg(ORG_ID); })
+      .catch(function(e){ if(btn) btn.disabled=false; alert('Could not update: '+((e&&e.message)||e)); });
+  }
+
+  // Copy a ready-to-send reminder for a learner (paste into WhatsApp / SMS / email).
+  function nudgeLearner(name, btn){
+    var first=(name||'there').split(' ')[0];
+    var msg='Hi '+first+'! 👋 A friendly nudge from Tinkerwith_ — jump back into your robotics & AI courses here: https://tinkerwith.me/learn.html  You’ve got this! 🚀';
+    copyText(msg, btn);   // briefly shows "Copied ✓" on the button
+  }
+
+  // Remove a learner from this group (keeps their account + progress, frees a seat).
+  function removeLearner(uid, name, orgName){
+    if(!uid){ alert('This learner has no linked account yet, so there’s nothing to remove here. Unclaimed seat invites expire on their own.'); return; }
+    if(!confirm('Remove '+name+' from '+(orgName||'this group')+'?\n\nThey keep their Tinkerwith account and their progress — they just leave this group and free up a seat.')) return;
+    window.LMS.rpc('lms_org_remove_member', { p_org: ORG_ID, p_user: uid })
+      .then(function(){ return loadOrg(ORG_ID); })
+      .catch(function(e){ alert('Could not remove '+name+': '+((e&&e.message)||e)); });
   }
 
   function kpi(v,k,cls){ return '<div class="kpi '+(cls||'')+'"><div class="v num">'+v+'</div><div class="k">'+k+'</div></div>'; }
