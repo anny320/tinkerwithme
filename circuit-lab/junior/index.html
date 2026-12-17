@@ -68,40 +68,91 @@
   .scene{display:flex;align-items:flex-end;justify-content:center;gap:34px;position:relative;z-index:2;
     min-height:200px;padding-top:14px;flex-wrap:wrap}
 
-  /* Lumi the LED character */
-  .lumi{width:98px;height:124px;position:relative}
+  /* Lumi — a real 5mm LED: domed body + base flange + two legs (long anode, short cathode) */
+  .lumi{width:118px;height:168px;position:relative;display:flex;flex-direction:column;align-items:center}
   .lumi .nametag{position:absolute;top:-16px;left:50%;transform:translateX(-50%);background:#fff;border:2px solid var(--ink);
-    border-radius:999px;padding:1px 10px;font-weight:800;font-size:12px;white-space:nowrap}
-  .lumi .bulb{width:92px;height:92px;margin:0 auto;border-radius:50% 50% 48% 48%;
-    background:radial-gradient(circle at 36% 32%,#f3efe0,#d9d2bf 55%,#c7bfa8);
-    border:4px solid var(--ink);position:relative;
-    transition:background .12s ease, box-shadow .18s ease, filter .18s ease}
+    border-radius:999px;padding:1px 10px;font-weight:800;font-size:12px;white-space:nowrap;z-index:4}
+  /* the LED dome (bullet shape) */
+  .lumi .bulb{width:82px;height:102px;position:relative;border:4px solid var(--ink);
+    border-radius:50% 50% 20% 20% / 62% 62% 16% 16%;
+    background:
+      radial-gradient(58% 42% at 36% 24%, rgba(255,255,255,.9), rgba(255,255,255,0) 62%),
+      linear-gradient(170deg,#ece7d8,#d7cfbb 56%,#c3bba3);
+    box-shadow:inset 0 -12px 20px rgba(34,1,17,.10);
+    transition:background .12s ease, box-shadow .18s ease, filter .18s ease;z-index:2}
   .lumi .bulb.on{
-    background:radial-gradient(circle at 36% 32%,#fff6c0,#ffd21e 55%,#ff9e12);
-    box-shadow:0 0 42px 14px rgba(255,183,40,.65);filter:brightness(1.1)}
-  .lumi .eye{position:absolute;top:34px;width:13px;height:16px;border-radius:50%;background:var(--ink)}
-  .lumi .eye.l{left:24px}.lumi .eye.r{right:24px}
-  .lumi .cheek{position:absolute;top:50px;width:12px;height:8px;border-radius:50%;background:#ff8a8a;opacity:.75}
-  .lumi .cheek.l{left:14px}.lumi .cheek.r{right:14px}
-  .lumi .smile{position:absolute;top:52px;left:50%;transform:translateX(-50%);width:26px;height:13px;
-    border:3px solid var(--ink);border-top:none;border-radius:0 0 26px 26px}
-  .lumi .legs{position:absolute;bottom:0;left:50%;transform:translateX(-50%);display:flex;gap:16px}
-  .lumi .legs span{width:5px;height:26px;background:#b8bec4;border:2px solid var(--ink);border-radius:3px}
+    background:
+      radial-gradient(58% 42% at 36% 22%, rgba(255,255,255,.95), rgba(255,255,255,0) 58%),
+      linear-gradient(170deg,#fff6c0,#ffd21e 52%,#ff9e12);
+    box-shadow:0 0 46px 16px rgba(255,183,40,.70), inset 0 -10px 18px rgba(255,140,0,.22);
+    filter:brightness(1.06)}
+  /* vertical glossy streak like real moulded plastic */
+  .lumi .bulb .shine{position:absolute;top:12px;left:17px;width:12px;height:44px;border-radius:999px;
+    background:linear-gradient(rgba(255,255,255,.75),rgba(255,255,255,0));transform:rotate(-6deg);pointer-events:none}
+  .lumi .eye{position:absolute;top:36px;width:12px;height:15px;border-radius:50%;background:var(--ink);z-index:3}
+  .lumi .eye.l{left:20px}.lumi .eye.r{right:20px}
+  .lumi .cheek{position:absolute;top:52px;width:12px;height:8px;border-radius:50%;background:#ff8a8a;opacity:.75;z-index:3}
+  .lumi .cheek.l{left:10px}.lumi .cheek.r{right:10px}
+  .lumi .smile{position:absolute;top:54px;left:50%;transform:translateX(-50%);width:24px;height:12px;z-index:3;
+    border:3px solid var(--ink);border-top:none;border-radius:0 0 24px 24px}
+  /* the flange / base lip — flat-sided on the left (cathode key), like a real LED */
+  .lumi .flange{width:98px;height:18px;margin-top:-5px;border:4px solid var(--ink);
+    background:linear-gradient(#dcd4c1,#bfb69c);
+    border-radius:4px 14px 8px 8px / 30% 70% 70% 70%;
+    box-shadow:0 3px 0 rgba(34,1,17,.10), inset 0 4px 6px rgba(255,255,255,.4);position:relative;z-index:3}
+  /* two legs of different length */
+  .lumi .legs{display:flex;gap:26px;justify-content:center;margin-top:-2px;z-index:1}
+  .lumi .legs .leg{width:5px;border:2px solid var(--ink);border-top:none;border-radius:0 0 3px 3px;
+    background:linear-gradient(#d3d8dc,#9aa1a7 70%,#7f868c)}
+  .lumi .legs .leg.long{height:44px}
+  .lumi .legs .leg.short{height:28px}
 
   /* wire from board to Lumi */
   .wire{position:absolute;z-index:1;left:0;top:0;width:100%;height:100%;pointer-events:none}
   .wire path{fill:none;stroke:#c9402a;stroke-width:5;stroke-linecap:round;opacity:.45;transition:stroke .15s,opacity .15s}
   .wire.on path{stroke:#ffb400;opacity:1;filter:drop-shadow(0 0 6px rgba(255,183,40,.9))}
 
-  /* friendly Uno board */
-  .board{width:220px;height:146px;background:linear-gradient(#13b2b6,#0b9ca0);border:4px solid #0a7f82;
-    border-radius:16px;position:relative;box-shadow:var(--soft)}
-  .board .lbl{position:absolute;bottom:8px;left:0;right:0;text-align:center;color:#eafffb;font-weight:800;letter-spacing:.14em;font-size:13px;opacity:.85}
-  .board .chip{position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);width:70px;height:34px;background:#0a2d2e;border-radius:4px}
-  .board .pin{position:absolute;width:12px;height:12px;border-radius:50%;background:#f2c200;border:2px solid #0a7f82;top:12px}
-  .board .pin.p13{left:150px}
-  .board .pin.on{box-shadow:0 0 10px 3px rgba(255,210,30,.9)}
-  .board .pinlbl{position:absolute;top:26px;left:140px;font-size:10px;font-weight:800;color:#eafffb;opacity:.8}
+  /* Arduino Uno — friendly but real: teal PCB, USB, barrel jack, ATmega328P, pin headers */
+  .board{width:252px;height:168px;position:relative;border:3px solid #0a6f73;border-radius:14px;
+    background:
+      radial-gradient(130% 90% at 22% 12%, rgba(255,255,255,.09), transparent 44%),
+      linear-gradient(162deg,#13a7ab,#0b9094 58%,#0a8488);
+    box-shadow:var(--soft)}
+  .board .mount{position:absolute;width:13px;height:13px;border-radius:50%;background:#073436;
+    border:2px solid #0a6f73;box-shadow:inset 0 0 0 2px #c6cfd1}
+  .board .mount.m1{top:8px;right:10px}.board .mount.m2{bottom:9px;right:10px}.board .mount.m3{bottom:9px;left:8px}
+  /* USB (top) + barrel jack (bottom) poke out the board edge, like the real thing */
+  .board .usb{position:absolute;top:-13px;left:40px;width:42px;height:26px;border-radius:5px 5px 2px 2px;
+    background:linear-gradient(#eef2f4,#b7c0c5);border:2px solid #808a90;box-shadow:inset 0 2px 0 #fff}
+  .board .jack{position:absolute;bottom:-10px;left:40px;width:34px;height:24px;border-radius:2px 2px 6px 6px;
+    background:linear-gradient(#2b3034,#0e1113);border:2px solid #000}
+  .board .reset{position:absolute;top:12px;left:98px;width:15px;height:15px;border-radius:4px;
+    background:radial-gradient(circle at 40% 35%,#ff6f5f,#c9372a);border:2px solid #7a2016}
+  /* ATmega328P DIP chip */
+  .board .chip{position:absolute;top:80px;left:108px;width:104px;height:42px;border-radius:5px;
+    background:linear-gradient(#23272d,#0c0e11);border:2px solid #000;box-shadow:inset 0 2px 3px rgba(255,255,255,.08)}
+  .board .chip::before{content:"";position:absolute;top:50%;left:7px;width:9px;height:9px;transform:translateY(-50%);
+    border-radius:50%;border:2px solid #555}
+  .board .xtal{position:absolute;top:86px;left:84px;width:16px;height:28px;border-radius:7px;
+    background:linear-gradient(#cfd6d8,#99a0a5);border:2px solid #6b7276}
+  /* digital pin header along the LEFT edge, facing Lumi */
+  .board .hdr{position:absolute;top:22px;bottom:52px;left:6px;width:15px;border-radius:3px;background:#0a2d2e}
+  .board .hdr::before{content:"";position:absolute;inset:4px 3px;border-radius:2px;
+    background:repeating-linear-gradient(180deg,#f2c200 0 7px,#0a2d2e 7px 13px)}
+  /* the live D13 pin (top of the header) + label */
+  .board .pin{position:absolute;width:13px;height:13px;border-radius:50%;background:#f2c200;border:2px solid #0a6f73;z-index:2}
+  .board .pin.p13{top:24px;left:7px}
+  .board .pin.on{box-shadow:0 0 11px 3px rgba(255,210,30,.95)}
+  .board .pinlbl{position:absolute;top:25px;left:27px;font-size:10px;font-weight:800;color:#eafffb;opacity:.85}
+  /* onboard "L" LED beside pin 13 — blinks in sync, exactly like a real Uno */
+  .board .lLed{position:absolute;top:47px;left:30px;width:12px;height:8px;border-radius:2px;
+    background:#2f6b2f;border:1px solid #0a6f73;transition:box-shadow .15s,background .12s}
+  .board .lLed.on{background:#9dff5a;box-shadow:0 0 9px 2px rgba(150,255,90,.9)}
+  .board .lLbl{position:absolute;top:45px;left:45px;font-size:9px;font-weight:800;color:#eafffb;opacity:.8}
+  /* silkscreen */
+  .board .silk{position:absolute;font-family:Jost;font-weight:700;color:#eafffb;letter-spacing:.14em;opacity:.6}
+  .board .silk.brand{top:62px;left:108px;font-size:10px}
+  .board .lbl{position:absolute;bottom:28px;left:108px;font-weight:800;letter-spacing:.18em;font-size:17px;color:#eafffb;opacity:.9}
 
   /* ---- controls ---- */
   .controls{display:flex;gap:14px;align-items:stretch;flex-wrap:wrap;justify-content:center;
@@ -201,21 +252,31 @@
         <div class="lumi">
           <span class="nametag">Lumi ✨</span>
           <div class="bulb" id="bulb" role="img" aria-label="Lumi the light">
+            <span class="shine"></span>
             <span class="eye l"></span><span class="eye r"></span>
             <span class="cheek l"></span><span class="cheek r"></span>
             <span class="smile"></span>
           </div>
-          <div class="legs"><span></span><span></span></div>
+          <div class="flange"></div>
+          <div class="legs"><span class="leg long"></span><span class="leg short"></span></div>
           <!-- wire drawn under Lumi toward the board -->
-          <svg class="wire" id="wire" viewBox="0 0 98 124" aria-hidden="true">
-            <path d="M80 96 C 120 110, 150 96, 150 70"></path>
+          <svg class="wire" id="wire" viewBox="0 0 118 168" style="overflow:visible" aria-hidden="true">
+            <path d="M58 150 C 96 170, 150 150, 160 118"></path>
           </svg>
         </div>
 
         <div class="board" aria-hidden="true">
-          <span class="pin p13" id="pin13"></span>
-          <span class="pinlbl">13</span>
+          <span class="mount m1"></span><span class="mount m2"></span><span class="mount m3"></span>
+          <span class="usb"></span>
+          <span class="jack"></span>
+          <span class="reset"></span>
+          <span class="xtal"></span>
           <span class="chip"></span>
+          <span class="hdr"></span>
+          <span class="pin p13" id="pin13"></span>
+          <span class="pinlbl">D13</span>
+          <span class="lLed" id="ledL"></span><span class="lLbl">L</span>
+          <span class="silk brand">ARDUINO</span>
           <span class="lbl">UNO</span>
         </div>
       </div>
@@ -294,6 +355,7 @@
   var bulb   = document.getElementById("bulb");
   var pin13  = document.getElementById("pin13");
   var wire   = document.getElementById("wire");
+  var ledL   = document.getElementById("ledL");
   var playBtn= document.getElementById("playBtn");
   var speed  = document.getElementById("speed");
   var goal   = document.getElementById("goal");
@@ -374,6 +436,7 @@
     litState = on;
     bulb.classList.toggle("on", on);
     pin13.classList.toggle("on", on);
+    if (ledL) ledL.classList.toggle("on", on);
     wire.classList.toggle("on", on);
   }
   function tick(){ setLit(!litState); }
