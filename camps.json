@@ -29,7 +29,7 @@
       "venue": "Nairobi",
       "when": "August 2026",
       "kids": 70,
-      "highlight": "70 kids built AI study tools that turn notes and photos into instant summaries, flashcards and quizzes \u2014 and brought their own hand-drawn characters to life with AI animation.",
+      "highlight": "A week of hands-on robotics and AI \u2014 70 kids built AI study tools that turn notes and photos into summaries, flashcards and quizzes, animated their own hand-drawn characters, and got building.",
       "link": "",
       "linkText": "",
       "image": "assets/camps/fireside-ai.jpg",
@@ -44,7 +44,7 @@
       "highlight": "Over 100 kids rotated through our AI Security Agents session, wiring and coding five real Arduino security robots — a motion alarm, a password lock, a Morse signaller, an ask-first consent camera and a people counter.",
       "link": "robot-security-agents.html",
       "linkText": "Explore the build",
-      "image": "",
+      "image": "assets/camps/totofest-ai-security.jpg",
       "published": true
     }
   ]
