@@ -106,6 +106,19 @@
     background:linear-gradient(#d3d8dc,#9aa1a7 70%,#7f868c)}
   .lumi .legs .leg.long{height:44px}
   .lumi .legs .leg.short{height:28px}
+  /* inline 220Ω resistor sitting on the jumper wire (red-red-brown-gold) */
+  .lumi .resistor{position:absolute;left:102px;top:168px;width:52px;height:17px;z-index:2;
+    background:linear-gradient(#ecdcb4,#d7bf88);border:2px solid var(--ink);border-radius:9px;
+    box-shadow:var(--soft)}
+  .lumi .resistor::before,.lumi .resistor::after{content:"";position:absolute;top:50%;width:13px;height:3px;
+    background:linear-gradient(#d6dadd,#9aa1a6);transform:translateY(-50%)}
+  .lumi .resistor::before{left:-13px}
+  .lumi .resistor::after{right:-13px}
+  .lumi .resistor .band{position:absolute;top:-2px;bottom:-2px;width:4px;border-radius:1px}
+  .lumi .resistor .b1{left:11px;background:#c0392b}
+  .lumi .resistor .b2{left:18px;background:#c0392b}
+  .lumi .resistor .b3{left:25px;background:#7a4a1e}
+  .lumi .resistor .b4{right:9px;background:#d4af37}
 
   /* wire from board to Lumi */
   .wire{position:absolute;z-index:1;left:0;top:0;width:100%;height:100%;pointer-events:none}
@@ -132,13 +145,19 @@
   .board .chip{position:absolute;top:80px;left:108px;width:104px;height:42px;border-radius:5px;
     background:linear-gradient(#23272d,#0c0e11);border:2px solid #000;box-shadow:inset 0 2px 3px rgba(255,255,255,.08)}
   .board .chip::before{content:"";position:absolute;top:50%;left:7px;width:9px;height:9px;transform:translateY(-50%);
-    border-radius:50%;border:2px solid #555}
+    border-radius:50%;border:2px solid #555;z-index:1}
+  /* little silver DIP legs top & bottom */
+  .board .chip .pins{position:absolute;left:8px;right:8px;height:5px;
+    background:repeating-linear-gradient(90deg,#cdd3d7 0 4px,transparent 4px 10px)}
+  .board .chip .pins.t{top:-5px}
+  .board .chip .pins.b{bottom:-5px}
   .board .xtal{position:absolute;top:86px;left:84px;width:16px;height:28px;border-radius:7px;
     background:linear-gradient(#cfd6d8,#99a0a5);border:2px solid #6b7276}
   /* digital pin header along the LEFT edge, facing Lumi */
-  .board .hdr{position:absolute;top:22px;bottom:52px;left:6px;width:15px;border-radius:3px;background:#0a2d2e}
+  .board .hdr{position:absolute;top:22px;bottom:52px;left:6px;width:15px;border-radius:3px;
+    background:linear-gradient(#0c3233,#071f20);box-shadow:inset 0 2px 4px rgba(0,0,0,.55),inset 0 -1px 0 rgba(255,255,255,.06)}
   .board .hdr::before{content:"";position:absolute;inset:4px 3px;border-radius:2px;
-    background:repeating-linear-gradient(180deg,#f2c200 0 7px,#0a2d2e 7px 13px)}
+    background:repeating-linear-gradient(180deg,#ffd23a 0 4px,#c79400 4px 7px,#071f20 7px 13px)}
   /* the live D13 pin (top of the header) + label */
   .board .pin{position:absolute;width:13px;height:13px;border-radius:50%;background:#f2c200;border:2px solid #0a6f73;z-index:2}
   .board .pin.p13{top:24px;left:7px}
@@ -151,8 +170,8 @@
   .board .lLbl{position:absolute;top:45px;left:45px;font-size:9px;font-weight:800;color:#eafffb;opacity:.8}
   /* silkscreen */
   .board .silk{position:absolute;font-family:Jost;font-weight:700;color:#eafffb;letter-spacing:.14em;opacity:.6}
-  .board .silk.brand{top:62px;left:108px;font-size:10px}
-  .board .lbl{position:absolute;bottom:28px;left:108px;font-weight:800;letter-spacing:.18em;font-size:17px;color:#eafffb;opacity:.9}
+  .board .silk.brand{top:58px;left:108px;font-size:10px}
+  .board .lbl{position:absolute;bottom:11px;left:108px;font-weight:800;letter-spacing:.18em;font-size:17px;color:#eafffb;opacity:.9}
 
   /* ---- controls ---- */
   .controls{display:flex;gap:14px;align-items:stretch;flex-wrap:wrap;justify-content:center;
@@ -261,8 +280,12 @@
           <div class="legs"><span class="leg long"></span><span class="leg short"></span></div>
           <!-- wire drawn under Lumi toward the board -->
           <svg class="wire" id="wire" viewBox="0 0 118 168" style="overflow:visible" aria-hidden="true">
-            <path d="M58 150 C 96 170, 150 150, 160 118"></path>
+            <path d="M58 148 C 56 172, 84 177, 110 177 L146 177 C 168 177, 172 166, 176 120"></path>
           </svg>
+          <!-- inline 220Ω resistor on the jumper, like the real circuit -->
+          <div class="resistor" aria-hidden="true">
+            <span class="band b1"></span><span class="band b2"></span><span class="band b3"></span><span class="band b4"></span>
+          </div>
         </div>
 
         <div class="board" aria-hidden="true">
@@ -271,7 +294,7 @@
           <span class="jack"></span>
           <span class="reset"></span>
           <span class="xtal"></span>
-          <span class="chip"></span>
+          <span class="chip"><i class="pins t"></i><i class="pins b"></i></span>
           <span class="hdr"></span>
           <span class="pin p13" id="pin13"></span>
           <span class="pinlbl">D13</span>
