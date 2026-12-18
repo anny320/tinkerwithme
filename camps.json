@@ -1,0 +1,51 @@
+{
+  "_comment": "Camps & impact showcase on index.html (the 'Where we've been' section). Edit in admin.html → Camps, which saves to Supabase (site_content key 'camps'); this file is the fallback the page uses if Supabase can't be reached. Set \"published\": false to hide a camp without deleting it.",
+  "_fields": {
+    "title": "the camp / event name",
+    "venue": "where it was — 'Node, Nairobi · with AgentCommons'",
+    "when": "free text — 'Dec 2026', 'August 2026'",
+    "kids": "number of kids (used for the headline total)",
+    "plus": "true to show the count as e.g. '100+'",
+    "highlight": "one or two sentences on what the kids built / did",
+    "link": "optional URL to see more (a showcase, a course page)",
+    "linkText": "optional label for the link — defaults to 'See what they built'",
+    "image": "optional photo path, e.g. assets/camps/your-photo.jpg",
+    "published": true
+  },
+  "camps": [
+    {
+      "title": "AI Kids Hacker Camp",
+      "venue": "Node, Nairobi · with AgentCommons",
+      "when": "Dec 2026 · two cohorts",
+      "kids": 29,
+      "highlight": "In teams, kids turned their own sketches into real playable games and an animated film — Flappy Kitty, Blockbound: Worlds Beyond, Mythfall: Sky Ring, and a 40-second short, Christmas Adventure.",
+      "link": "https://commonlab.agentcommons.io/p/ai-kids-hacker-camp",
+      "linkText": "See what they built",
+      "image": "assets/camps/node-blockbound.jpg",
+      "published": true
+    },
+    {
+      "title": "Fireside AI Camp",
+      "venue": "Nairobi",
+      "when": "August 2026",
+      "kids": 70,
+      "highlight": "A week of hands-on robotics and AI \u2014 70 kids built AI study tools that turn notes and photos into summaries, flashcards and quizzes, animated their own hand-drawn characters, and got building.",
+      "link": "",
+      "linkText": "",
+      "image": "assets/camps/fireside-ai.jpg",
+      "published": true
+    },
+    {
+      "title": "Robot Security Agents — Toto Tech Festival",
+      "venue": "Toto Tech Festival, Nairobi",
+      "when": "Dec 2026",
+      "kids": 100,
+      "plus": true,
+      "highlight": "Over 100 kids rotated through our AI Security Agents session, wiring and coding five real Arduino security robots — a motion alarm, a password lock, a Morse signaller, an ask-first consent camera and a people counter.",
+      "link": "robot-security-agents.html",
+      "linkText": "Explore the build",
+      "image": "assets/camps/totofest-ai-security.jpg",
+      "published": true
+    }
+  ]
+}

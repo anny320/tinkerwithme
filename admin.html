@@ -191,6 +191,7 @@ textarea{resize:vertical;min-height:70px}
     <button class="section-tab active" data-section="courses" onclick="setSection('courses')"><i class="ti ti-list-check"></i> Courses</button>
     <button class="section-tab" data-section="testimonials" onclick="setSection('testimonials')"><i class="ti ti-quote"></i> Testimonials</button>
     <button class="section-tab" data-section="posts" onclick="setSection('posts')"><i class="ti ti-article"></i> Blog posts</button>
+    <button class="section-tab" data-section="camps" onclick="setSection('camps')"><i class="ti ti-campfire"></i> Camps</button>
     <button class="section-tab" data-section="schools" onclick="setSection('schools')"><i class="ti ti-building"></i> Schools</button>
   </div>
 
@@ -246,6 +247,26 @@ textarea{resize:vertical;min-height:70px}
     <table>
       <thead><tr><th>Quote</th><th>Name</th><th>Role</th><th>Source</th><th>Consent</th><th>Live</th><th></th></tr></thead>
       <tbody id="t-table"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ── CAMPS ── -->
+<div id="sec-camps" style="display:none">
+  <div class="notice">
+    <strong>Camps &amp; impact</strong> — the &ldquo;Where we&rsquo;ve been&rdquo; section on the home page.
+    Add each camp, festival or school session with how many kids took part and what they built.
+    Unpublished camps stay saved but never appear on the site.
+  </div>
+  <div class="toolbar">
+    <h2>Camps</h2>
+    <button class="btn btn-secondary btn-sm" onclick="exportJSON('camps')"><i class="ti ti-download"></i> Backup copy</button>
+    <button class="btn btn-primary" onclick="openC()"><i class="ti ti-plus"></i> Add camp</button>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Camp</th><th>When</th><th>Kids</th><th>Link</th><th>Live</th><th></th></tr></thead>
+      <tbody id="c-table"></tbody>
     </table>
   </div>
 </div>
@@ -362,9 +383,9 @@ textarea{resize:vertical;min-height:70px}
 // saved straight away; the public pages read it through site-data.js. The
 // JSON files in the repo are only a backup the pages fall back to.
 let COURSES = { arduino:{ages:[],projects:[]}, ai:{ages:[],projects:[]} };
-let TDATA = [], PDATA = [];
-let TEXTRA = {}, PEXTRA = {};   // the files' _comment/_fields notes, kept as-is
-const FILES = { courses:'courses.json', testimonials:'testimonials.json', posts:'posts.json' };
+let TDATA = [], PDATA = [], CDATA = [];
+let TEXTRA = {}, PEXTRA = {}, CEXTRA = {};   // the files' _comment/_fields notes, kept as-is
+const FILES = { courses:'courses.json', testimonials:'testimonials.json', posts:'posts.json', camps:'camps.json' };
 const OLD_KEYS = { courses:'twm_courses', testimonials:'twm_testimonials', posts:'twm_posts' };
 
 let currentTrack = 'arduino';
@@ -378,11 +399,13 @@ async function fetchFile(file) {
 function setDoc(key, d) {
   if (key === 'courses') { if (d && d.arduino && d.ai) COURSES = d; }
   else if (key === 'testimonials') { const { testimonials = [], ...rest } = d || {}; TDATA = testimonials; TEXTRA = rest; }
+  else if (key === 'camps') { const { camps = [], ...rest } = d || {}; CDATA = camps; CEXTRA = rest; }
   else { const { posts = [], ...rest } = d || {}; PDATA = posts; PEXTRA = rest; }
 }
 function getDoc(key) {
   return key === 'courses' ? COURSES
     : key === 'testimonials' ? { ...TEXTRA, testimonials: TDATA }
+    : key === 'camps' ? { ...CEXTRA, camps: CDATA }
     : { ...PEXTRA, posts: PDATA };
 }
 
@@ -448,7 +471,7 @@ function renderTable() {
 }
 
 function render() { renderStats(); renderTable(); }
-function renderEverything() { render(); renderT(); renderP(); }
+function renderEverything() { render(); renderT(); renderP(); renderC(); }
 
 // ── TRACK ─────────────────────────────────────────────────────────────────
 function setTrack(t) {
@@ -560,7 +583,7 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 function setSection(name) {
   document.querySelectorAll('.section-tab').forEach(b =>
     b.classList.toggle('active', b.dataset.section === name));
-  ['courses','testimonials','posts','schools'].forEach(n =>
+  ['courses','testimonials','posts','camps','schools'].forEach(n =>
     document.getElementById('sec-' + n).style.display = (n === name ? '' : 'none'));
   if (name === 'schools' && !window._schoolsLoaded) {
     window._schoolsLoaded = true; loadLmsCourses(); loadSchools();
@@ -724,6 +747,45 @@ async function genCode(id) {
 
 async function persistT(msg) { renderT(); if (await save('testimonials') && msg) showToast(msg); }
 async function persistP(msg) { renderP(); if (await save('posts') && msg) showToast(msg); }
+async function persistC(msg) { renderC(); if (await save('camps') && msg) showToast(msg); }
+
+// ── CAMPS ───────────────────────────────────────────────────────────
+function renderC() {
+  const el = document.getElementById('c-table'); if (!el) return;
+  el.innerHTML = CDATA.map((c, i) => `
+    <tr>
+      <td><strong>${esc(c.title)}</strong>${c.venue ? `<br><small>${esc(c.venue)}</small>` : ''}</td>
+      <td>${esc(c.when || '—')}</td>
+      <td>${esc((c.kids ?? '') + (c.plus ? '+' : ''))}</td>
+      <td style="font-family:monospace;font-size:11.5px">${c.link ? esc(String(c.link).replace(/^https?:\/\//,'').slice(0,26)) : '—'}</td>
+      <td><span class="${c.published ? 'pill-yes' : 'pill-no'}">${c.published ? 'live' : 'hidden'}</span></td>
+      <td>
+        <button class="btn btn-secondary btn-sm" onclick="toggleC(${i})">${c.published ? 'Hide' : 'Publish'}</button>
+        <button class="btn btn-secondary btn-sm" onclick="openC(${i})">Edit</button>
+        <button class="btn btn-secondary btn-sm" onclick="delC(${i})">Delete</button>
+      </td>
+    </tr>`).join('') || '<tr><td colspan="6" style="padding:1.5rem;text-align:center;color:#B08060">No camps yet.</td></tr>';
+}
+
+function toggleC(i) { CDATA[i].published = !CDATA[i].published; persistC(CDATA[i].published ? 'Camp is live' : 'Camp hidden'); }
+function delC(i) { if (confirm('Delete this camp?')) { CDATA.splice(i,1); persistC('Camp deleted'); } }
+
+function openC(i) {
+  const c = (i === undefined) ? {title:'',venue:'',when:'',kids:'',plus:false,highlight:'',link:'',linkText:'',image:'',published:true} : CDATA[i];
+  const title = prompt('Camp / event name:', c.title); if (title === null) return;
+  const venue = prompt('Where it was (e.g. "Node, Nairobi · with AgentCommons"):', c.venue || ''); if (venue === null) return;
+  const when  = prompt('When (e.g. "Dec 2026", "August 2026"):', c.when || ''); if (when === null) return;
+  const kidsS = prompt('How many kids took part? (a number)', c.kids ?? ''); if (kidsS === null) return;
+  const plus  = confirm('Show the count with a "+" (e.g. "100+")?\n\nOK = yes    Cancel = no');
+  const highlight = prompt('What did the kids build / do? (one or two sentences)', c.highlight || ''); if (highlight === null) return;
+  const link  = prompt('Optional "see more" link — a full URL or a page like robot-security-agents.html. Blank for none:', c.link || ''); if (link === null) return;
+  const linkText = link ? (prompt('Link label:', c.linkText || 'See what they built') ?? 'See what they built') : '';
+  const image = prompt('Optional photo path (e.g. assets/camps/your-photo.jpg). Blank for none. Avoid identifiable kids\u2019 faces.', c.image || ''); if (image === null) return;
+  const kids = parseInt(kidsS, 10);
+  const rec = { title, venue, when, kids: isNaN(kids) ? 0 : kids, plus, highlight, link, linkText, image, published: (i !== undefined ? c.published : true) };
+  if (i === undefined) CDATA.push(rec); else CDATA[i] = rec;
+  persistC('Camp saved');
+}
 
 function renderT() {
   document.getElementById('t-table').innerHTML = TDATA.map((t, i) => `

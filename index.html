@@ -833,6 +833,65 @@
   </div>
 </section>
 
+<!-- ── 7b · CAMPS & IMPACT (edit in admin.html → Camps) ── -->
+<style>
+.camps-stat{font-weight:700;color:var(--ink)}
+.camps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-top:1.6rem}
+.camp-card{display:flex;flex-direction:column;background:#fff;border:2.5px solid var(--ink);border-radius:var(--radius-lg);box-shadow:5px 5px 0 var(--ink);overflow:hidden;text-decoration:none;color:var(--ink);transition:transform .1s ease}
+a.camp-card:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
+.camp-photo{aspect-ratio:16/10;background:var(--cream-dim,#EFE9E4);overflow:hidden}
+.camp-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.camp-body{padding:18px 20px;display:flex;flex-direction:column;gap:7px;flex:1}
+.camp-count{align-self:flex-start;background:#FFD23F;border:2px solid var(--ink);border-radius:999px;font-weight:700;font-size:13px;padding:2px 11px}
+.camp-card h3{font-size:20px;font-weight:700;margin:2px 0 0;line-height:1.15}
+.camp-meta{font-family:var(--font-mono);font-size:12.5px;color:var(--text-2);text-transform:uppercase;letter-spacing:.03em}
+.camp-card p{font-size:15px;color:var(--text-2);line-height:1.55;margin:2px 0 0}
+.camp-link{margin-top:auto;padding-top:8px;font-weight:600;color:var(--blue)}
+</style>
+<section class="tw-section tw-section-tight" id="camps">
+  <div class="tw-container">
+    <div class="tw-section-head">
+      <span class="tw-eyebrow">Out in the world</span>
+      <h2 class="tw-h2"><span class="tw-squiggle">Where we&rsquo;ve been.</span></h2>
+      <p class="tw-lede" id="camps-lede">Camps, festivals and school sessions where kids built real things with their own hands.</p>
+    </div>
+    <div class="camps-grid" id="camps-grid"></div>
+  </div>
+</section>
+<script>
+(function () {
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+  var sec = document.getElementById('camps');
+  if (!window.SiteData || !sec) { if (sec) sec.style.display = 'none'; return; }
+  SiteData.get('camps').then(function (d) {
+    var list = (d && d.camps || []).filter(function (c) { return c.published; });
+    if (!list.length) { sec.style.display = 'none'; return; }
+    var total = list.reduce(function (n, c) { return n + (parseInt(c.kids, 10) || 0); }, 0);
+    if (total >= 20) {
+      var round = Math.floor(total / 10) * 10;
+      document.getElementById('camps-lede').innerHTML =
+        'Over <span class="camps-stat">' + round + '+ young builders</span> across ' + list.length +
+        ' camps, festivals and school sessions &mdash; building real things with their own hands.';
+    }
+    document.getElementById('camps-grid').innerHTML = list.map(function (c) {
+      var count = (parseInt(c.kids, 10) || 0) + (c.plus ? '+' : '') + ' kids';
+      var ext = /^https?:/.test(c.link || '');
+      var openTag = c.link ? '<a class="camp-card" href="' + esc(c.link) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + ' data-ga="camp-' + esc((c.title||'').toLowerCase().replace(/[^a-z0-9]+/g,'-')) + '">' : '<div class="camp-card">';
+      var closeTag = c.link ? '</a>' : '</div>';
+      var photo = c.image ? '<div class="camp-photo"><img src="' + esc(c.image) + '" alt="' + esc(c.title) + '" loading="lazy" onerror="this.closest(\'.camp-photo\').remove()"></div>' : '';
+      var meta = [c.venue, c.when].filter(Boolean).map(esc).join(' &middot; ');
+      var link = c.link ? '<span class="camp-link">' + esc(c.linkText || 'See what they built') + ' &rarr;</span>' : '';
+      return openTag + photo + '<div class="camp-body">' +
+        '<span class="camp-count">' + esc(count) + '</span>' +
+        '<h3>' + esc(c.title) + '</h3>' +
+        (meta ? '<div class="camp-meta">' + meta + '</div>' : '') +
+        (c.highlight ? '<p>' + esc(c.highlight) + '</p>' : '') +
+        link + '</div>' + closeTag;
+    }).join('');
+  }).catch(function () { sec.style.display = 'none'; });
+})();
+</script>
+
 <!-- ── 8 · TESTIMONIALS (kids' builds section deferred until consented builds exist) ── -->
 <section class="tw-section tw-section-tight">
   <div class="tw-container">
