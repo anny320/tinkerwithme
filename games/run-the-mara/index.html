@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Run the Mara!</title>
+<meta name="claude:search" content="A side-scrolling 100 metre sprint game set on a dusty red track in the Maasai Mara at sunset. Tap or press Space to make the sprinter run, jump over rocks, and try to beat an old champion wildebeest and his galloping herd to the finish tape. Realistic sunset art with a ranger waving the start flag, a lioness and a cheetah watching from the grass, three difficulty levels and a best-time record. Similar to tap-to-run track and field arcade games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Nunito:wght@600;800;900&display=swap">
+<style>
+/* VOICE: a dusty, sun-baked kids' arcade race; warm, loud, friendly.
+   IDEA: an old arcade cabinet painted like a Mara sunset; the game is the picture.
+   PICTURE: the live race canvas, full width, with sprites from the art set.
+   COLOUR and TYPE: dusk brown ground, sunset orange, flag red, cream; Anton titles, Nunito text.
+   LAYOUT: modest title row, 16:9 game screen, two huge buttons, one hint line. */
+:root{color-scheme:dark;--bg:#1a0e0a;--panel:#2a1610;--ink:#fbe9d0;--muted:#d9b48f;--sun:#ff8a3d;--red:#d8392b;--gold:#ffc35a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#3a1a10 0%,var(--bg) 60%);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="../../analytics.js"></script>
+</head>
+<body>
+<style>
+.wrap{max-width:1040px;margin:0 auto;padding:clamp(12px,3vw,28px) max(3vw,10px) 28px}
+.top{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+h1{font:400 clamp(34px,6vw,52px)/1.02 Anton,Impact,sans-serif;margin:0;letter-spacing:.5px}
+h1 span{color:var(--sun)}
+.sub{margin:4px 0 0;color:var(--muted);font-weight:700}
+.chip{font:800 15px Nunito,sans-serif;color:var(--ink);background:var(--panel);border:2px solid #5a3020;border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer}
+.chip:focus-visible,.btn:focus-visible,.lvl:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style>
+<div class="wrap">
+<div class="top">
+  <div><h1>Run the Mara<span>!</span></h1><p class="sub">100 metres. One sprinter. One very old, very fast wildebeest.</p></div>
+  <button class="chip" id="snd" aria-pressed="true">Sound on</button>
+</div>
+
+<style>
+.cab{position:relative;border-radius:18px;padding:10px;background:linear-gradient(#4a2416,#2a1610);box-shadow:0 18px 40px #0008,inset 0 2px 0 #7a3f22}
+.screen{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#2a120a;touch-action:none;user-select:none;-webkit-user-select:none}
+.screen canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;left:0;right:0;top:0;padding:1.4% 2%;display:grid;grid-template-columns:1fr auto;gap:2%;align-items:center;pointer-events:none;font-weight:900;font-size:clamp(11px,1.6vw,16px);text-shadow:0 2px 4px #000a}
+.track{position:relative;height:clamp(10px,1.6vw,16px);background:#0007;border-radius:99px;border:2px solid #fff3}
+.dot{position:absolute;top:50%;width:clamp(14px,2.2vw,22px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);border:2px solid #fff;transition:none}
+#dA{background:var(--red)}#dH{background:#6d5a4a;border-radius:4px}
+.flagend{position:absolute;right:-2px;top:-6px;bottom:-6px;width:4px;background:repeating-linear-gradient(#fff 0 4px,#111 4px 8px)}
+.clock{font:400 clamp(16px,2.6vw,26px) Anton,sans-serif;letter-spacing:.5px}
+.tip{position:absolute;left:50%;top:15%;transform:translateX(-50%);background:#fff;color:#3a1408;font-weight:900;padding:.4em 1em;border-radius:999px;font-size:clamp(13px,2.2vw,22px);white-space:nowrap;box-shadow:0 6px 0 #0004;opacity:0;transition:opacity .2s;pointer-events:none}
+.tip.on{opacity:1}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:clamp(6px,1.6vw,16px);padding:4%;background:linear-gradient(#0000 0%,#1a0a06cc 55%,#1a0a06f2 100%),var(--img) center/cover no-repeat}
+.ov[hidden]{display:none}
+.ov h2{font:400 clamp(28px,6vw,64px)/1 Anton,sans-serif;margin:0;text-shadow:0 4px 0 #0008}
+.ov p{margin:0;font-weight:800;font-size:clamp(13px,2vw,19px);max-width:36em;text-shadow:0 2px 4px #000}
+.lvls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.lvl{font:900 clamp(13px,1.8vw,17px) Nunito,sans-serif;padding:.6em 1.1em;min-height:44px;border-radius:12px;border:2px solid #fff6;background:#0006;color:var(--ink);cursor:pointer}
+.lvl[aria-pressed=true]{background:var(--gold);color:#3a1408;border-color:var(--gold)}
+.go{font:400 clamp(20px,3.4vw,34px) Anton,sans-serif;letter-spacing:1px;padding:.35em 1.4em;border:0;border-radius:14px;background:var(--red);color:#fff;box-shadow:0 6px 0 #7a1a10;cursor:pointer;min-height:48px}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 #7a1a10}
+.stars{font-size:clamp(26px,5vw,48px);color:var(--gold);letter-spacing:6px;text-shadow:0 3px 0 #0008}
+.load{position:absolute;inset:0;display:grid;place-items:center;font:400 clamp(18px,3vw,28px) Anton,sans-serif;background:#2a120a}
+.rot{display:none}
+@media (max-width:600px) and (orientation:portrait){.rot{display:block;text-align:center;color:var(--muted);font-weight:800;margin:8px 0 0;font-size:14px}}
+</style>
+<div class="cab">
+  <div class="screen" id="screen">
+    <canvas id="cv" aria-label="Race track"></canvas>
+    <div class="hud" id="hud" hidden>
+      <div class="track" aria-hidden="true"><div class="flagend"></div><div class="dot" id="dH"></div><div class="dot" id="dA"></div></div>
+      <div class="clock" id="clock">0.00 s</div>
+    </div>
+    <div class="tip" id="tip"></div>
+    <div class="ov" id="title" hidden>
+      <h2>Beat Old Horn!</h2>
+      <p>Tap fast to sprint. Jump the rocks. Old Horn starts slow, then charges after 50 metres.</p>
+      <div class="lvls" role="group" aria-label="Difficulty">
+        <button class="lvl" data-l="0" aria-pressed="false">Cub (easy)</button>
+        <button class="lvl" data-l="1" aria-pressed="true">Hunter</button>
+        <button class="lvl" data-l="2" aria-pressed="false">Champion</button>
+      </div>
+      <button class="go" id="start">Start race</button>
+      <p id="best"></p>
+    </div>
+    <div class="ov" id="result" hidden>
+      <div class="stars" id="stars"></div>
+      <h2 id="rTitle"></h2>
+      <p id="rText"></p>
+      <div class="lvls"><button class="go" id="again">Race again</button><button class="lvl" id="menu">Change level</button></div>
+    </div>
+    <div class="load" id="load">Loading the Mara…</div>
+  </div>
+</div>
+<p class="rot">Turn your phone sideways for a bigger track.</p>
+
+<style>
+.pad{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-top:14px}
+.btn{font:400 clamp(22px,4vw,34px) Anton,sans-serif;letter-spacing:1px;border:0;border-radius:16px;min-height:clamp(64px,11vw,96px);color:#fff;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.btn small{font:800 clamp(11px,1.5vw,14px) Nunito,sans-serif;letter-spacing:0;opacity:.85}
+#bRun{background:var(--red);box-shadow:0 7px 0 #7a1a10}
+#bJump{background:#c9742a;box-shadow:0 7px 0 #6e3a10}
+.btn.down{transform:translateY(5px);box-shadow:0 2px 0 #0006!important}
+.hint{margin:16px 0 0;color:var(--muted);font-weight:700;text-align:center}
+</style>
+<div class="pad">
+  <button class="btn" id="bRun">RUN<small>tap fast · Space</small></button>
+  <button class="btn" id="bJump">JUMP<small>↑ · swipe up</small></button>
+</div>
+<p class="hint">Tap in bursts to keep up speed. Jump just before you reach a rock. A perfect start (tap right as the flag drops) gives you a boost.</p>
+</div>
+
+<script>
+{
+const W=960,H=540,PPM=72,FIN=100;
+const cv=document.getElementById('cv'),cx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+const A={achieng_run:[255,300,6],oldhorn_run:[346,240,6],herd_run:[254,200,6],ranger_flag:[174,300,4],achieng_jump:[272,300,1],lioness:[412,160,1],cheetah:[333,190,1],finish_gate:[0,0,1],tape_whole:[0,0,1],tape_left:[0,0,1],tape_right:[0,0,1],background:[0,0,1],scene_finish:[0,0,1]};
+const IMG={};let loaded=0;const total=Object.keys(A).length;
+let store=null;try{store=window.localStorage}catch(e){}
+const getBest=l=>{try{return parseFloat(store.getItem('runmara.best.'+l))||0}catch(e){return 0}};
+const setBest=(l,v)=>{try{store.setItem('runmara.best.'+l,String(v))}catch(e){}};
+
+function fit(){const r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);cx.setTransform(cv.width/W,0,0,cv.height/H,0,0);cx.imageSmoothingQuality='high'}
+const ro=new ResizeObserver(()=>{fit();if(!running)draw()});ro.observe(cv);
+
+for(const k in A){const im=new Image();im.onload=()=>{loaded++;$('load').textContent='Loading the Mara… '+loaded+' / '+total;if(loaded===total)ready()};im.onerror=im.onload;im.src='assets/'+k+'.webp';IMG[k]=im}
+
+/* ---------- sound ---------- */
+let AC=null,soundOn=true;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});return AC}
+function noise(dur,type,freq,vol,q){const a=ac();if(!a||!soundOn)return;const n=a.sampleRate*dur,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const s=a.createBufferSource();s.buffer=b;const f=a.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q||1;const g=a.createGain();const t=a.currentTime;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f).connect(g).connect(a.destination);s.start()}
+function tone(f1,f2,dur,type,vol){const a=ac();if(!a||!soundOn)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(a.destination);o.start();o.stop(t+dur)}
+const sfx={step:()=>noise(.06,'lowpass',900,.25),jump:()=>tone(260,620,.22,'triangle',.18),thud:()=>tone(120,50,.3,'sine',.5),roar:()=>{noise(.9,'bandpass',260,.6,2);tone(110,70,.8,'sawtooth',.08)},cheer:()=>noise(1.6,'highpass',1400,.35),beep:()=>tone(520,520,.18,'square',.08),go:()=>tone(880,880,.35,'square',.1),hoof:()=>noise(.05,'lowpass',300,.18)};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',soundOn)};
+
+/* ---------- state ---------- */
+let level=1;const LV=[{v1:4.2,v2:5.6,rb:1,name:'Cub'},{v1:5.4,v2:7.4,rb:1,name:'Hunter'},{v1:6.4,v2:9.5,rb:0,name:'Champion'}];
+let S,running=false,last=0;
+function newRace(){
+  const rocks=[];let x=13;while(x<93){rocks.push({x:x+Math.random()*3,hit:0,vx:0,vy:0,dx:0,dy:0});x+=11+Math.random()*5}
+  S={phase:'count',t:0,ct:0,goT:0,a:{x:0,v:0,y:0,vy:0,f:0,stum:0,fin:0},h:{x:-1.2,v:0,f:0,fin:0},
+     herd:[-1.5,3,-4,6,1].map((o,i)=>({o,w:Math.random()*6,f:i*1.3,s:.9+Math.random()*.15})),
+     rocks,dust:[],tips:{},tape:0,tapeT:0,lion:0,cheet:0,msg:'',msgT:0,end:0,perfect:0,lastHoof:0};
+  showTip('On your marks…',1.2);
+}
+function showTip(t,d){const e=$('tip');e.textContent=t;e.classList.add('on');S.msgT=d||1.6}
+
+/* ---------- input ---------- */
+function run(){if(!S||!running)return;
+  if(S.phase==='count'){showTip('False start! Wait for the flag.',1.4);sfx.thud();S.ct=0;S.t=0;return}
+  if(S.phase!=='race'||S.a.fin)return;
+  if(S.a.y<0)return;
+  if(!S.perfect&&S.t-S.goT<.28){S.perfect=1;S.a.v+=2.2;showTip('Perfect start!',1.2)}
+  S.perfect=1;S.a.v=Math.min(10.8,S.a.v+(S.a.stum>0?.55:1.1));sfx.step()}
+function jump(){if(!S||!running||S.phase!=='race'||S.a.fin)return;if(S.a.y===0){S.a.vy=-640;S.a.y=-.01;sfx.jump()}}
+function press(id,fn){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('down');fn()});['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,()=>b.classList.remove('down')))}
+press('bRun',run);press('bJump',jump);
+let py=null;
+$('screen').addEventListener('pointerdown',e=>{if(e.target!==cv)return;py=e.clientY;run()});
+$('screen').addEventListener('pointerup',e=>{if(py!==null&&py-e.clientY>35)jump();py=null});
+addEventListener('keydown',e=>{if(['Space','ArrowRight','KeyD'].includes(e.code)){e.preventDefault();if(!e.repeat)run()}else if(['ArrowUp','KeyW'].includes(e.code)){e.preventDefault();if(!e.repeat)jump()}else if(e.code==='Enter'&&!running&&(!$('title').hidden||!$('result').hidden)){startRace()}});
+
+document.querySelectorAll('.lvl[data-l]').forEach(b=>b.onclick=()=>{level=+b.dataset.l;document.querySelectorAll('.lvl[data-l]').forEach(x=>x.setAttribute('aria-pressed',x===b));showBest()});
+function showBest(){const b=getBest(level);$('best').textContent=b?('Your best on '+LV[level].name+': '+b.toFixed(2)+' s'):'Space or tap to run, ↑ or swipe up to jump.'}
+$('start').onclick=startRace;$('again').onclick=startRace;$('menu').onclick=()=>{$('result').hidden=true;$('title').hidden=false;showBest()};
+function startRace(){ac();$('title').hidden=true;$('result').hidden=true;$('hud').hidden=false;newRace();running=true;last=performance.now();requestAnimationFrame(loop)}
+function ready(){$('load').remove();for(const id of ['title','result'])$(id).style.setProperty('--img','url(assets/scene_finish.webp)');$('title').hidden=false;showBest();fit();S=null;draw()}
+
+/* ---------- update ---------- */
+function update(dt){
+  S.t+=dt;const a=S.a,h=S.h,L=LV[level];
+  if(S.msgT>0){S.msgT-=dt;if(S.msgT<=0)$('tip').classList.remove('on')}
+  if(S.phase==='count'){S.ct+=dt;
+    const st=S.ct<1.1?0:S.ct<2.2?1:2;
+    if(st!==S.cst){S.cst=st;if(st===0){showTip('On your marks…',1.1);sfx.beep()}if(st===1){showTip('Get set…',1.1);sfx.beep()}}
+    if(S.ct>=2.2+.6+Math.random()*.02&&S.ct>2.8){S.phase='race';S.goT=S.t;showTip('GO!',.8);sfx.go()}
+    return}
+  /* Achieng */
+  if(a.y<0){a.vy+=2600*dt;a.y+=a.vy*dt;if(a.y>=0){a.y=0;a.vy=0}}
+  else if(!a.fin){a.v=Math.max(0,a.v-(1.5+.05*a.v*a.v)*dt)}
+  if(a.fin){a.v=Math.max(2,a.v-4*dt)}
+  if(a.stum>0)a.stum-=dt;
+  a.x+=a.v*dt;a.f+=dt*a.v*6/3.6;
+  for(const r of S.rocks){if(!r.hit&&a.y>-18&&Math.abs(a.x-r.x)<.42){r.hit=1;r.vx=a.v*.5+2;r.vy=-260;a.v*=.5;a.stum=.6;sfx.thud();showTip('Ouch! Jump the rocks!',1.2)}
+    if(r.hit===1){r.dx+=r.vx*dt;r.vy+=1400*dt;r.dy+=r.vy*dt;if(r.dy>0&&r.vy>0){r.dy=0;r.vy*=-.3;r.vx*=.6;if(Math.abs(r.vy)<30)r.hit=2}}}
+  /* Old Horn */
+  const ht=S.t-S.goT,tired=L.rb&&!a.fin&&h.x-a.x>6;let target=ht<.5?0:(h.x<50?L.v1:L.v2);if(tired){target*=.8;if(!S.tips.tired){S.tips.tired=1;showTip('Old Horn is getting tired. Catch him!',1.8)}}
+  h.v+=Math.sign(target-h.v)*Math.min(Math.abs(target-h.v),(h.x<50?4:2.2)*dt);
+  if(h.fin)h.v=Math.max(3,h.v-3*dt);
+  h.x+=h.v*dt;h.f+=dt*h.v*6/4.2;
+  if(h.v>1&&S.t-S.lastHoof>3.6/Math.max(h.v,1)/2){S.lastHoof=S.t;sfx.hoof()}
+  for(const w of S.herd){w.f+=dt*h.v*w.s*6/3.4}
+  /* events */
+  const tip=(k,c,t)=>{if(c&&!S.tips[k]){S.tips[k]=1;showTip(t,1.8)}};
+  tip('lion',a.x>32,'Lioness in the grass. Keep running!');
+  tip('horn',h.x>50,'Old Horn is charging!');
+  tip('cheet',a.x>68,'A cheetah is watching!');
+  tip('near',a.x>88&&!a.fin,'Almost there!');
+  if(!S.lion&&a.x>36){S.lion=S.t;sfx.roar()}
+  if(!S.cheet&&a.x>71){S.cheet=S.t}
+  if(!a.fin&&a.x>=FIN){a.fin=S.t-S.goT;a.margin=FIN-h.x;if(!S.tape){S.tape=1;S.tapeT=S.t;sfx.cheer()}}
+  if(!h.fin&&h.x>=FIN){h.fin=S.t-S.goT;if(!S.tape){S.tape=1;S.tapeT=S.t}}
+  if(!S.end&&(a.fin&&S.t-S.goT-a.fin>1.6||h.fin&&!a.fin&&S.t-S.goT-h.fin>2.2))S.end=1,finish();
+  /* dust */
+  for(const [x,v,y] of [[a.x,a.v,384],[h.x,h.v,356]])if(v>3&&Math.random()<v*dt*2.2&&(y!==384||a.y===0))S.dust.push({x:x-.6,y:y-4,r:4+Math.random()*6,life:1,vx:-20-Math.random()*30,vy:-15-Math.random()*20});
+  for(const d of S.dust){d.life-=dt*1.4;d.r+=dt*14;d.y+=d.vy*dt;d.vx*=.98}S.dust=S.dust.filter(d=>d.life>0);
+}
+function finish(){running=false;$('hud').hidden=true;$('tip').classList.remove('on');const a=S.a,h=S.h;
+  const win=a.fin&&(!h.fin||a.fin<=h.fin);let st=0,t='',x='';
+  if(win){const m=Math.max(0,a.margin);st=m>8?3:m>3?2:1;t='You beat Old Horn!';x='Achieng broke the tape in '+a.fin.toFixed(2)+' s, '+m.toFixed(1)+' m ahead of the champion.';
+    const b=getBest(level);if(!b||a.fin<b){setBest(level,a.fin);x+=' New best time!'}}
+  else{t='Old Horn wins!';const gap=a.fin?('just '+(a.fin-h.fin).toFixed(2)+' s'):(Math.max(0,FIN-a.x).toFixed(1)+' m');x='He crossed the line first. You were '+gap+' behind. Tap faster after the 50 m mark, and jump every rock.'}
+  $('stars').textContent='★'.repeat(st)+'☆'.repeat(3-st);$('rTitle').textContent=t;$('rText').textContent=x;$('result').hidden=false;draw()}
+
+/* ---------- draw ---------- */
+function strip(im,sy,sh,dy,dh,off){const s=dh/sh,tw=im.width*s;let i=Math.floor(off/tw);for(let x=i*tw-off;x<W;x+=tw,i++)cx.drawImage(im,0,sy,im.width,sh,Math.floor(x),dy,Math.ceil(tw)+1,dh)}
+function spr(k,fr,x,y,hgt,flip,alpha){const m=A[k],im=IMG[k],s=hgt/m[1],w=m[0]*s;cx.save();if(alpha!==undefined)cx.globalAlpha=alpha;if(flip){cx.translate(x,0);cx.scale(-1,1);x=0}cx.drawImage(im,(Math.floor(fr)%m[2])*m[0],0,m[0],m[1],x-w/2,y-hgt,w,hgt);cx.restore()}
+function img(k,x,y,hgt){const im=IMG[k],w=im.width*hgt/im.height;cx.drawImage(im,x-w/2,y-hgt,w,hgt);return w}
+function rock(x,y,s){cx.save();cx.translate(x,y);cx.fillStyle='#0004';cx.beginPath();cx.ellipse(2,0,16*s,4*s,0,0,7);cx.fill();const g=cx.createLinearGradient(0,-18*s,0,0);g.addColorStop(0,'#b58a6a');g.addColorStop(1,'#5a3626');cx.fillStyle=g;cx.beginPath();cx.moveTo(-15*s,0);cx.lineTo(-10*s,-12*s);cx.lineTo(-2*s,-17*s);cx.lineTo(9*s,-13*s);cx.lineTo(15*s,0);cx.closePath();cx.fill();cx.fillStyle='#e6c09a88';cx.beginPath();cx.moveTo(-9*s,-11*s);cx.lineTo(-2*s,-16*s);cx.lineTo(4*s,-13*s);cx.closePath();cx.fill();cx.restore()}
+function draw(){
+  cx.clearRect(0,0,W,H);const bg=IMG.background;if(!bg.width)return;
+  const a=S?S.a:{x:0,v:0,y:0,f:0,stum:0},h=S?S.h:{x:-1.2,f:0},cam=a.x*PPM-300,X=m=>m*PPM-cam;
+  strip(bg,0,608,0,304,cam*.55);strip(bg,608,472,304,236,cam);
+  /* track lines */
+  for(const m of [0,FIN]){const x=X(m);if(x>-40&&x<W+40){cx.fillStyle='#fff';cx.beginPath();cx.moveTo(x-6,306);cx.lineTo(x+2,306);cx.lineTo(x+10,388);cx.lineTo(x-2,388);cx.fill()}}
+  cx.font='800 15px Nunito,sans-serif';cx.textAlign='center';
+  for(let m=10;m<FIN;m+=10){const x=X(m);if(x<-30||x>W+30)continue;cx.fillStyle='#fff9';cx.fillRect(x-1.5,384,3,10);cx.fillStyle='#fff';cx.strokeStyle='#0008';cx.lineWidth=3;cx.strokeText(m+' m',x,410);cx.fillText(m+' m',x,410)}
+  /* gate + tape */
+  const gx=X(FIN);if(gx>-300&&gx<W+300){const gw=img('finish_gate',gx,352,236),ty=352-236*.42,l=gx-gw*.39,r=gx+gw*.39;
+    if(!S||!S.tape){const t=IMG.tape_whole;cx.drawImage(t,l,ty-9,r-l,18)}
+    else{const k=Math.min(1,(S.t-S.tapeT)*1.6),dy=k*k*60;cx.save();cx.translate(l,ty);cx.rotate(k*.9);cx.drawImage(IMG.tape_left,0,-9,(r-l)/2*(1-k*.3),18);cx.restore();cx.save();cx.translate(r,ty);cx.rotate(-k*.9);cx.drawImage(IMG.tape_right,-(r-l)/2*(1-k*.3),-9,(r-l)/2*(1-k*.3),18);cx.restore()}}
+  /* herd */
+  if(S)for(const w of S.herd){const x=X(a.x*.6+h.x*.4+w.o+Math.sin(S.t*.7+w.w)*.8);if(x>-120&&x<W+120)spr('herd_run',h.v>.5?w.f:0,x,328+Math.sin(w.w)*3,74)}
+  else for(const [o,i] of [[-5,0],[-8.5,2],[-3,4]])spr('herd_run',i,X(o),328,74);
+  /* ranger */
+  const rf=!S?0:S.phase==='count'?(S.ct<1.1?0:(Math.floor(S.ct*4)%2?1:3)):(S.t-S.goT<1.2?2:0);
+  const rx=X(-2.6);if(rx>-100)spr('ranger_flag',rf,rx,350,126);
+  /* old horn */
+  const hx=X(h.x);spr('oldhorn_run',S&&h.v>.5?h.f:0,hx,358,112);
+  if(S&&S.phase==='race'&&(hx>W+40||hx<-80)){const ahead=hx>W;cx.font='900 17px Nunito,sans-serif';cx.textAlign=ahead?'right':'left';cx.lineWidth=4;cx.strokeStyle='#0009';cx.fillStyle='#fff';const t=ahead?'Old Horn +'+(h.x-a.x).toFixed(0)+' m ▶':'◀ Old Horn −'+(a.x-h.x).toFixed(0)+' m';cx.strokeText(t,ahead?W-14:14,250);cx.fillText(t,ahead?W-14:14,250)}
+  /* rocks */
+  if(S)for(const r of S.rocks){const x=X(r.x)+r.dx*PPM/10;if(x>-40&&x<W+40)rock(x,388+r.dy,1.45)}
+  /* dust */
+  if(S)for(const d of S.dust){cx.fillStyle='rgba(170,78,40,'+(d.life*.28)+')';cx.beginPath();cx.arc(X(d.x)+d.vx*(1-d.life),d.y,d.r,0,7);cx.fill()}
+  /* achieng */
+  const ax=X(a.x),blink=a.stum>0&&Math.floor(a.stum*12)%2;
+  cx.fillStyle='#0005';cx.beginPath();cx.ellipse(ax,390,34+a.y*.2,7,0,0,7);cx.fill();
+  if(a.y<0)spr('achieng_jump',0,ax,390+a.y,132,false,blink?.45:1);else spr('achieng_run',S&&(a.v>.4||a.fin)?a.f:0,ax,392,136,false,blink?.45:1);
+  /* predators (foreground) */
+  const lx=X(40),cxp=X(75);
+  if(lx>-200&&lx<W+200){const roar=S&&S.lion&&S.t-S.lion<1;spr('lioness',0,lx,500+(roar?-4:0),72+(roar?4:0));if(roar){cx.font='400 30px Anton,sans-serif';cx.fillStyle='#ffc35a';cx.strokeStyle='#3a1408';cx.lineWidth=5;cx.textAlign='center';cx.strokeText('ROAR!',lx-60,420);cx.fillText('ROAR!',lx-60,420)}}
+  if(cxp>-200&&cxp<W+200)spr('cheetah',0,cxp,505,88);
+  /* hud */
+  if(S){$('dA').style.left=Math.min(100,a.x/FIN*100)+'%';$('dH').style.left=Math.max(0,Math.min(100,h.x/FIN*100))+'%';$('clock').textContent=(S.phase==='race'?(a.fin||S.t-S.goT):0).toFixed(2)+' s'}
+}
+function loop(now){if(!running)return;const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);if(running)draw();requestAnimationFrame(loop)}
+}
+</script>
+</body>
+</html>
