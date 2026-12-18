@@ -513,6 +513,7 @@
         <button class="tw-nav-link tw-nav-trigger" type="button" aria-haspopup="true" aria-expanded="false">Free <svg class="tw-nav-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         <div class="tw-nav-menu" role="menu">
           <a class="tw-nav-sublink" role="menuitem" href="free-for-kids.html">Free for kids</a>
+          <a class="tw-nav-sublink" role="menuitem" href="games.html">Play our games</a>
           <a class="tw-nav-sublink" role="menuitem" href="resources.html">Build with recycled parts</a>
           <a class="tw-nav-sublink" role="menuitem" href="for-adults.html">Free for adults</a>
           <a class="tw-nav-sublink" role="menuitem" href="circuit-lab/">Circuit Lab (Arduino simulator)</a>
@@ -617,6 +618,36 @@
         <div class="cl-rung"><span class="n">2</span><div><b>Traffic lights</b><span>Three LEDs, timed &mdash; real sequencing logic.</span></div></div>
         <div class="cl-rung"><span class="n">3</span><div><b>Sensors &amp; sound</b><span>Potentiometer, buzzer, RGB &mdash; make it react.</span></div></div>
         <div class="cl-rung"><span class="n">&rarr;</span><div><b>Then build it for real</b><span>Same code, real parts &mdash; live in the Club.</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PLAY OUR GAMES (links to games.html) ── -->
+<style>
+.home-games{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:center;background:#1a0e0a;border-radius:var(--radius-lg);padding:clamp(18px,3vw,34px)}
+@media(max-width:760px){.home-games{grid-template-columns:1fr}}
+.home-games .hg-cover{border:3px solid #000;border-radius:16px;overflow:hidden;box-shadow:5px 5px 0 #0007;display:block}
+.home-games .hg-cover img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover}
+.home-games h2{color:#fff;font-size:clamp(25px,3.4vw,38px);line-height:1.08;margin:.4rem 0 10px}
+.home-games h2 span{color:#ff8a3d}
+.home-games p{color:#d9b48f;font-size:16px;line-height:1.6;max-width:44ch;margin:0}
+.home-games .hg-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:1.3rem}
+</style>
+<section class="tw-section tw-section-tight">
+  <div class="tw-container">
+    <div class="home-games">
+      <a class="hg-cover" href="games.html" data-ga="home-games-cover" aria-label="Play our games">
+        <img src="assets/games/run-the-mara-trailer.jpg" alt="Run the Mara — a kids' AI-made sprint game set in the Maasai Mara at sunset" loading="lazy">
+      </a>
+      <div>
+        <span class="tw-eyebrow" style="color:#ff8a3d">🎮 Games made with AI</span>
+        <h2>Play <span>Run the Mara</span> &mdash; made by kids, with AI.</h2>
+        <p>Race a very old, very fast wildebeest across the Maasai Mara at sunset. Watch how it was built &mdash; then come make your own at our in-person game camps.</p>
+        <div class="hg-cta">
+          <a class="tw-btn tw-btn-orange" href="games/run-the-mara/" data-ga="home-games-play">▶ Play now</a>
+          <a class="tw-btn tw-btn-white" style="color:var(--ink)" href="games.html" data-ga="home-games-all">All our games &rarr;</a>
+        </div>
       </div>
     </div>
   </div>
